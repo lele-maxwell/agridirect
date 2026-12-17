@@ -81,3 +81,39 @@ export interface ApiSellerReview {
   account_status: ApiProfile['account_status'];
   created_at: string;
 }
+
+export type ApiListingStatus =
+  'draft' | 'pending_review' | 'active' | 'paused' | 'sold' | 'rejected' | 'expired';
+
+export interface ApiListingInput {
+  category: string;
+  title: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  min_order_qty: number;
+  price: number | null;
+  available_until: string; // YYYY-MM-DD
+}
+
+export interface ApiMyListing extends ApiListingInput {
+  id: string;
+  status: ApiListingStatus;
+  updated_at: string;
+}
+
+export interface ApiListingReview {
+  id: string;
+  title: string;
+  description: string;
+  seller_name: string;
+  category: string;
+  quantity: number;
+  unit: string;
+  min_order_qty: number;
+  price: number | null;
+  town: string;
+  available_until: string;
+  status: ApiListingStatus;
+  created_at: string;
+}

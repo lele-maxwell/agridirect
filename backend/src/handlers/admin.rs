@@ -8,7 +8,10 @@ use axum::{
 use serde::Deserialize;
 
 use crate::{
-    auth::AuthUser, error::ApiError, models::profile::SellerReview, services::profiles as service,
+    auth::AuthUser,
+    error::ApiError,
+    models::{my_listing::ListingReview, profile::SellerReview},
+    services::{my_listings as listings, profiles as service},
     state::AppState,
 };
 
@@ -61,5 +64,51 @@ async fn decide(
     }
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
     service::review(db, &user, &id, approve).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `GET /api/v1/admin/listings?status=pending_review|active|rejected`
+pub async fn listings(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Query(q): Query<StatusQuery>,
+) -> Result<Json<Vec<ListingReview>>, ApiError> {
+    if !user.has_role("admin") {
+        return Err(ApiError::Forbidden);
+    }
+    let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
+    let status = q.status.as_deref().unwrap_or("pending_review");
+    Ok(Json(listings::for_review(db, &user, status).await?))
+}
+
+/// `POST /api/v1/admin/listings/{id}/approve`
+pub async fn approve_listing(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(id): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    decide_listing(state, user, id, true).await
+}
+
+/// `POST /api/v1/admin/listings/{id}/reject`
+pub async fn reject_listing(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(id): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    decide_listing(state, user, id, false).await
+}
+
+async fn decide_listing(
+    state: AppState,
+    user: AuthUser,
+    id: String,
+    approve: bool,
+) -> Result<StatusCode, ApiError> {
+    if !user.has_role("admin") {
+        return Err(ApiError::Forbidden);
+    }
+    let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
+    listings::review(db, &user, &id, approve).await?;
     Ok(StatusCode::NO_CONTENT)
 }

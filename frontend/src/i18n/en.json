@@ -237,7 +237,6 @@
     "account": "My account",
     "phone": "Phone number",
     "status": "Account status",
-    "noProfile": "Registration not done yet",
     "account_pending": "Waiting for approval",
     "account_active": "Approved",
     "account_rejected": "Not approved",
@@ -267,11 +266,64 @@
     },
     "pendingTitle": "Your account is being checked",
     "text_pending": "The AgriDirect team reviews every new seller, usually within one working day. You can list produce once you are approved.",
-    "text_active": "You are approved. Adding your produce opens in the next release.",
     "text_rejected": "Your account was not approved. Please contact the AgriDirect team.",
     "text_suspended": "Your account is suspended. Please contact the AgriDirect team.",
     "shop": "Name",
-    "team": "AgriDirect team"
+    "team": "AgriDirect team",
+    "unitName": {
+      "kg": "kg",
+      "tonne": "tonnes",
+      "bag": "bags",
+      "crate": "crates",
+      "bunch": "bunches"
+    },
+    "listingStatus": {
+      "draft": "Draft",
+      "pending_review": "Under review",
+      "active": "Live",
+      "paused": "Paused",
+      "sold": "Sold",
+      "rejected": "Changes needed",
+      "expired": "Expired"
+    },
+    "listingHelp": {
+      "draft": "Not sent yet. Edit it, then send it for review.",
+      "pending_review": "The AgriDirect team is checking this listing. Buyers cannot see it yet.",
+      "active": "Buyers can see this listing.",
+      "paused": "Hidden from buyers for now.",
+      "sold": "Marked as sold.",
+      "rejected": "The team asked for changes. Edit it and send it again.",
+      "expired": "The date has passed. Buyers no longer see it."
+    },
+    "listing": {
+      "add": "+ Add produce",
+      "mine": "My produce",
+      "none": "You have not added any produce yet.",
+      "newTitle": "Add produce",
+      "editTitle": "Your produce",
+      "title": "Produce name",
+      "titleExample": "e.g. Fresh tomatoes",
+      "category": "Category",
+      "quantity": "How much do you have?",
+      "unit": "Counted in",
+      "minOrder": "Smallest order you accept",
+      "minOrderHint": "In the same unit, for example 5.",
+      "until": "Available until",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "price": "Price per unit, in XAF (optional)",
+      "priceHint": "Leave empty to show “Ask the seller”.",
+      "description": "More details (optional)",
+      "descriptionExample": "Variety, quality, packaging, pick-up",
+      "send": "Send for review",
+      "saveDraft": "Save as draft",
+      "signInFirst": "Please sign in first.",
+      "failed": "We could not save this. Please try again.",
+      "problem_title": "Write the name of the produce.",
+      "problem_quantity": "Write how much you have, as a number.",
+      "problem_minOrder": "Write the smallest order as a number, not more than you have.",
+      "problem_price": "Write the price as a number, or leave it empty."
+    }
   },
   "admin": {
     "open": "Review new sellers",
@@ -285,6 +337,14 @@
     "approve": "Approve",
     "reject": "Reject",
     "failed": "This did not work. Please try again.",
-    "forbidden": "Only the AgriDirect team can open this page."
+    "forbidden": "Only the AgriDirect team can open this page.",
+    "section": "Section",
+    "sellers": "New sellers",
+    "listings": "New listings",
+    "listingTab_pending_review": "Waiting",
+    "listingTab_active": "Live",
+    "listingTab_rejected": "Rejected",
+    "askPrice": "Ask the seller",
+    "minOrderShort": "Min. order"
   }
 }

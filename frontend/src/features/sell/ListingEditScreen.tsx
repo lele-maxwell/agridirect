@@ -1,0 +1,65 @@
+import { useTranslation } from 'react-i18next';
+import { StyleSheet } from 'react-native';
+
+import { Page } from '../../components/Page';
+import { StateNotice } from '../../components/StateNotice';
+import { Text } from '../../components/Text';
+import { Wrap } from '../../components/Wrap';
+import { useAuth } from '../../auth/AuthProvider';
+import { useGo } from '../../hooks/useGo';
+import { useMyListings, useSaveListing } from '../../hooks/useMyListings';
+import { ComingSoon } from '../soon/ComingSoon';
+import { ListingForm } from './ListingForm';
+import { ListingSummary } from './ListingSummary';
+
+// Add produce (no id) or change a draft / rejected listing (id).
+export function ListingEditScreen({ id }: { id?: string }) {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  const go = useGo();
+  const mine = useMyListings(auth.status === 'signedIn' && id !== undefined);
+  const save = useSaveListing();
+
+  if (!auth.available) return <ComingSoon />;
+  const current = id ? mine.data?.find((l) => l.id === id) : undefined;
+  const editable = !id || current?.status === 'draft' || current?.status === 'rejected';
+
+  let body;
+  if (auth.status === 'signedOut') {
+    body = <Text size={14}>{t('sell.listing.signInFirst')}</Text>;
+  } else if (id && mine.isPending) {
+    body = <StateNotice kind="loading" />;
+  } else if (id && mine.isError) {
+    body = <StateNotice kind="error" onRetry={() => void mine.refetch()} />;
+  } else if (id && !current) {
+    body = <Text size={14}>{t('listing.notFound')}</Text>;
+  } else if (!editable && current) {
+    body = <ListingSummary listing={current} />;
+  } else {
+    body = (
+      <ListingForm
+        key={current?.id ?? 'new'}
+        initial={current}
+        busy={save.isPending}
+        failed={save.isError}
+        onSave={(input, send) => save.mutate({ id, input, send }, { onSuccess: () => go('/sell') })}
+      />
+    );
+  }
+
+  return (
+    <Page>
+      <Wrap style={styles.wrap}>
+        <Text accessibilityRole="header" size={24} weight={800} style={styles.title}>
+          {t(id ? 'sell.listing.editTitle' : 'sell.listing.newTitle')}
+        </Text>
+        {body}
+      </Wrap>
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { paddingTop: 24, paddingBottom: 40, maxWidth: 480 },
+  title: { marginBottom: 16 },
+});

@@ -1,0 +1,165 @@
+//! SQL for a seller's own listings and for the admin's listing review.
+
+use sqlx::PgPool;
+
+use crate::models::my_listing::{ListingInput, ListingReview, MyListing};
+
+const MINE: &str = "SELECT l.id::text AS id, c.slug AS category, l.title_en AS title,
+        l.description_en AS description, l.quantity::float8 AS quantity, l.unit,
+        l.min_order_qty::float8 AS min_order_qty, l.price::float8 AS price,
+        l.available_until::text AS available_until, l.status, l.updated_at::text AS updated_at
+     FROM listings l JOIN produce_categories c ON c.id = l.category_id";
+
+/// Is this date today or later, and within the next 400 days?
+pub async fn date_ok(db: &PgPool, date: &str) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar("SELECT $1::date >= current_date AND $1::date <= current_date + 400")
+        .bind(date)
+        .fetch_one(db)
+        .await
+}
+
+/// Is this person an approved seller (active profile, with a town and region)?
+pub async fn is_approved_seller(db: &PgPool, id: &str) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM profiles p JOIN seller_profiles s ON s.profile_id = p.id
+         WHERE p.id = $1::uuid AND p.role IN ('farmer', 'cooperative') AND p.account_status = 'active'
+           AND p.region_id IS NOT NULL AND p.town IS NOT NULL)",
+    )
+    .bind(id)
+    .fetch_one(db)
+    .await
+}
+
+pub async fn list_mine(db: &PgPool, owner: &str) -> Result<Vec<MyListing>, sqlx::Error> {
+    sqlx::query_as::<_, MyListing>(&format!(
+        "{MINE} WHERE l.owner_id = $1::uuid ORDER BY l.created_at DESC"
+    ))
+    .bind(owner)
+    .fetch_all(db)
+    .await
+}
+
+pub async fn find_mine(
+    db: &PgPool,
+    owner: &str,
+    id: &str,
+) -> Result<Option<MyListing>, sqlx::Error> {
+    sqlx::query_as::<_, MyListing>(&format!(
+        "{MINE} WHERE l.owner_id = $1::uuid AND l.id = $2::uuid"
+    ))
+    .bind(owner)
+    .bind(id)
+    .fetch_optional(db)
+    .await
+}
+
+/// Creates a draft. Returns its id, or None if the category does not exist.
+pub async fn create(
+    db: &PgPool,
+    owner: &str,
+    l: &ListingInput,
+) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar(
+        "INSERT INTO listings (owner_id, category_id, region_id, town, title_en, title_fr,
+             description_en, description_fr, quantity, unit, min_order_qty, price, price_unit,
+             available_until, status)
+         SELECT p.id, c.id, p.region_id, p.town, $3, $3, $4, $4, $5::float8, $6, $7::float8,
+                $8::float8, CASE WHEN $8::float8 IS NULL THEN NULL ELSE $6 END, $9::date, 'draft'
+         FROM profiles p, produce_categories c
+         WHERE p.id = $1::uuid AND c.slug = $2 AND c.active
+         RETURNING id::text",
+    )
+    .bind(owner)
+    .bind(&l.category)
+    .bind(&l.title)
+    .bind(&l.description)
+    .bind(l.quantity)
+    .bind(&l.unit)
+    .bind(l.min_order_qty)
+    .bind(l.price)
+    .bind(&l.available_until)
+    .fetch_optional(db)
+    .await
+}
+
+/// Changes a draft or a rejected listing (it becomes a draft again). False if there is none.
+pub async fn update(
+    db: &PgPool,
+    owner: &str,
+    id: &str,
+    l: &ListingInput,
+) -> Result<bool, sqlx::Error> {
+    let rows = sqlx::query(
+        "UPDATE listings SET category_id = c.id, title_en = $4, title_fr = $4,
+             description_en = $5, description_fr = $5, quantity = $6::float8, unit = $7,
+             min_order_qty = $8::float8, price = $9::float8,
+             price_unit = CASE WHEN $9::float8 IS NULL THEN NULL ELSE $7 END,
+             available_until = $10::date, status = 'draft', updated_at = now()
+         FROM produce_categories c
+         WHERE listings.owner_id = $1::uuid AND listings.id = $2::uuid AND c.slug = $3 AND c.active
+           AND listings.status IN ('draft', 'rejected')",
+    )
+    .bind(owner)
+    .bind(id)
+    .bind(&l.category)
+    .bind(&l.title)
+    .bind(&l.description)
+    .bind(l.quantity)
+    .bind(&l.unit)
+    .bind(l.min_order_qty)
+    .bind(l.price)
+    .bind(&l.available_until)
+    .execute(db)
+    .await?
+    .rows_affected();
+    Ok(rows > 0)
+}
+
+/// Draft -> waiting for review. False if it is not the owner's draft.
+pub async fn submit(db: &PgPool, owner: &str, id: &str) -> Result<bool, sqlx::Error> {
+    let rows = sqlx::query(
+        "UPDATE listings SET status = 'pending_review', updated_at = now()
+         WHERE owner_id = $1::uuid AND id = $2::uuid AND status = 'draft'",
+    )
+    .bind(owner)
+    .bind(id)
+    .execute(db)
+    .await?
+    .rows_affected();
+    Ok(rows > 0)
+}
+
+pub async fn list_for_review(db: &PgPool, status: &str) -> Result<Vec<ListingReview>, sqlx::Error> {
+    sqlx::query_as::<_, ListingReview>(
+        "SELECT l.id::text AS id, l.title_en AS title, l.description_en AS description,
+                s.display_name AS seller_name, c.slug AS category, l.quantity::float8 AS quantity,
+                l.unit, l.min_order_qty::float8 AS min_order_qty, l.price::float8 AS price,
+                l.town, l.available_until::text AS available_until, l.status,
+                l.created_at::text AS created_at
+         FROM listings l
+         JOIN produce_categories c ON c.id = l.category_id
+         JOIN seller_profiles s ON s.profile_id = l.owner_id
+         WHERE l.status = $1 AND NOT l.is_demo
+         ORDER BY l.updated_at",
+    )
+    .bind(status)
+    .fetch_all(db)
+    .await
+}
+
+/// Waiting listing -> active (public) or rejected. False if it is not waiting.
+pub async fn review(db: &PgPool, id: &str, approve: bool) -> Result<bool, sqlx::Error> {
+    let rows = sqlx::query(
+        "UPDATE listings
+         SET status = CASE WHEN $2 THEN 'active' ELSE 'rejected' END,
+             last_confirmed_at = CASE WHEN $2 THEN now() ELSE last_confirmed_at END,
+             updated_at = now()
+         WHERE id = $1::uuid AND status = 'pending_review'",
+    )
+    .bind(id)
+    .bind(approve)
+    .execute(db)
+    .await?
+    .rows_affected();
+    Ok(rows > 0)
+}

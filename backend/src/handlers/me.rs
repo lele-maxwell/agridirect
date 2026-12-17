@@ -185,4 +185,66 @@ mod tests {
             );
         }
     }
+
+    const LISTING: &str = r#"{"category":"cocoa","title":"Dry cocoa beans","quantity":50,"unit":"bag","min_order_qty":5,"price":1400,"available_until":"2027-03-01"}"#;
+
+    #[tokio::test]
+    async fn seller_listing_routes_check_the_caller_and_the_body() {
+        let id = "00000000-0000-4000-8000-0000000000d1";
+        let routes = [
+            ("POST", "/api/v1/me/listings".to_string()),
+            ("PUT", format!("/api/v1/me/listings/{id}")),
+        ];
+        for (method, uri) in routes {
+            assert_eq!(
+                send(method, &uri, None, LISTING).await,
+                StatusCode::UNAUTHORIZED
+            );
+            for bad in [
+                "nope",
+                "{}",
+                &LISTING.replace("bag", "ton"),
+                &LISTING.replace("50", "0"),
+            ] {
+                assert_eq!(
+                    send(method, &uri, Some(token()), bad).await,
+                    StatusCode::BAD_REQUEST,
+                    "{bad}"
+                );
+            }
+            // A good body reaches the database step.
+            assert_eq!(
+                send(method, &uri, Some(token()), LISTING).await,
+                StatusCode::SERVICE_UNAVAILABLE
+            );
+        }
+        for (method, uri) in [
+            ("GET", "/api/v1/me/listings".to_string()),
+            ("POST", format!("/api/v1/me/listings/{id}/submit")),
+        ] {
+            assert_eq!(send(method, &uri, None, "").await, StatusCode::UNAUTHORIZED);
+        }
+    }
+
+    #[tokio::test]
+    async fn only_admins_review_listings() {
+        let id = "00000000-0000-4000-8000-0000000000d1";
+        for (method, uri) in [
+            ("GET", "/api/v1/admin/listings".to_string()),
+            ("POST", format!("/api/v1/admin/listings/{id}/approve")),
+            ("POST", format!("/api/v1/admin/listings/{id}/reject")),
+        ] {
+            assert_eq!(send(method, &uri, None, "").await, StatusCode::UNAUTHORIZED);
+            let seller = token_with(json!(["farmer"]));
+            assert_eq!(
+                send(method, &uri, Some(seller), "").await,
+                StatusCode::FORBIDDEN
+            );
+            let admin = token_with(json!(["admin"]));
+            assert_eq!(
+                send(method, &uri, Some(admin), "").await,
+                StatusCode::SERVICE_UNAVAILABLE
+            );
+        }
+    }
 }

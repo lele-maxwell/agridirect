@@ -4,7 +4,10 @@ import { colors } from '../theme/colors';
 import { fontFamilies } from '../theme/tokens';
 import { Text } from './Text';
 
-interface FieldProps extends Pick<TextInputProps, 'value' | 'onChangeText' | 'autoComplete' | 'maxLength'> {
+interface FieldProps extends Pick<
+  TextInputProps,
+  'value' | 'onChangeText' | 'autoComplete' | 'maxLength' | 'multiline' | 'keyboardType' | 'placeholder'
+> {
   label: string;
   hint?: string;
 }
@@ -20,7 +23,7 @@ export function Field({ label, hint, ...input }: FieldProps) {
         {...input}
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
-        style={styles.input}
+        style={[styles.input, input.multiline && styles.multiline]}
       />
       {hint ? (
         <Text size={12} muted style={styles.hint}>
@@ -45,5 +48,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: fontFamilies[400],
   },
+  multiline: { height: 96, paddingTop: 12, textAlignVertical: 'top' },
   hint: { marginTop: 4, lineHeight: 17 },
 });

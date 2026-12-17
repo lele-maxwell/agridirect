@@ -2,7 +2,7 @@
 
 use axum::{
     Router, middleware,
-    routing::{get, post},
+    routing::{get, post, put},
 };
 
 use crate::{
@@ -21,6 +21,18 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         // Signed in.
         .route("/api/v1/me", get(handlers::me::me))
         .route("/api/v1/me/registration", post(handlers::me::register))
+        .route(
+            "/api/v1/me/listings",
+            get(handlers::my_listings::list).post(handlers::my_listings::create),
+        )
+        .route(
+            "/api/v1/me/listings/{id}",
+            put(handlers::my_listings::update),
+        )
+        .route(
+            "/api/v1/me/listings/{id}/submit",
+            post(handlers::my_listings::submit),
+        )
         // Admins only: the review queue of new sellers.
         .route("/api/v1/admin/sellers", get(handlers::admin::sellers))
         .route(
@@ -30,6 +42,15 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         .route(
             "/api/v1/admin/sellers/{id}/reject",
             post(handlers::admin::reject),
+        )
+        .route("/api/v1/admin/listings", get(handlers::admin::listings))
+        .route(
+            "/api/v1/admin/listings/{id}/approve",
+            post(handlers::admin::approve_listing),
+        )
+        .route(
+            "/api/v1/admin/listings/{id}/reject",
+            post(handlers::admin::reject_listing),
         )
         // Public, read-only: what buyers see.
         .route("/api/v1/listings", get(handlers::listings::list))

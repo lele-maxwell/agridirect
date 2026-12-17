@@ -1,0 +1,58 @@
+//! A seller's own listings (every status) and the admin's view of listings waiting for review.
+//! Sellers type each text once, so it is stored for both languages and shown the same.
+
+use serde::{Deserialize, Serialize};
+use sqlx::FromRow;
+
+/// What a seller sends to create or change a listing. The owner, town and region come from the
+/// token and the profile, never from here.
+#[derive(Deserialize)]
+pub struct ListingInput {
+    /// A category slug, for example `cocoa`.
+    pub category: String,
+    pub title: String,
+    #[serde(default)]
+    pub description: String,
+    pub quantity: f64,
+    /// `kg`, `tonne`, `bag`, `crate` or `bunch`.
+    pub unit: String,
+    pub min_order_qty: f64,
+    /// XAF per unit; left out means "ask the seller".
+    pub price: Option<f64>,
+    /// `YYYY-MM-DD`.
+    pub available_until: String,
+}
+
+#[derive(FromRow, Serialize)]
+pub struct MyListing {
+    pub id: String,
+    pub category: String,
+    pub title: String,
+    pub description: String,
+    pub quantity: f64,
+    pub unit: String,
+    pub min_order_qty: f64,
+    pub price: Option<f64>,
+    pub available_until: String,
+    /// `draft`, `pending_review`, `active`, `paused`, `sold`, `rejected` or `expired`.
+    pub status: String,
+    pub updated_at: String,
+}
+
+/// One listing in the admin review list.
+#[derive(FromRow, Serialize)]
+pub struct ListingReview {
+    pub id: String,
+    pub title: String,
+    pub description: String,
+    pub seller_name: String,
+    pub category: String,
+    pub quantity: f64,
+    pub unit: String,
+    pub min_order_qty: f64,
+    pub price: Option<f64>,
+    pub town: String,
+    pub available_until: String,
+    pub status: String,
+    pub created_at: String,
+}

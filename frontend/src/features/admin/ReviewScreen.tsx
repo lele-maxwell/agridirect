@@ -14,16 +14,19 @@ import { useAdminSellers, useReview } from '../../hooks/useSeller';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { ComingSoon } from '../soon/ComingSoon';
+import { ListingQueue } from './ListingQueue';
 
 type Tab = 'pending' | 'active' | 'rejected';
+type Section = 'sellers' | 'listings';
 
 // The admin's review queue: new sellers wait here before going public.
 export function ReviewScreen() {
   const { t } = useTranslation();
   const auth = useAuth();
   const [tab, setTab] = useState<Tab>('pending');
+  const [section, setSection] = useState<Section>('sellers');
   const isAdmin = auth.status === 'signedIn' && (auth.user?.roles.includes('admin') ?? false);
-  const sellers = useAdminSellers(tab, isAdmin);
+  const sellers = useAdminSellers(tab, isAdmin && section === 'sellers');
   const review = useReview();
 
   if (!auth.available) return <ComingSoon />;
@@ -51,6 +54,11 @@ export function ReviewScreen() {
     label: t(`admin.tab_${v}`),
   }));
 
+  const sections: SelectOption<Section>[] = [
+    { value: 'sellers', label: t('admin.sellers') },
+    { value: 'listings', label: t('admin.listings') },
+  ];
+
   return (
     <Page>
       <Wrap style={styles.wrap}>
@@ -61,28 +69,36 @@ export function ReviewScreen() {
           {t('admin.lead')}
         </Text>
         <View style={styles.tabs}>
-          <SelectPill label={t('admin.tabs')} value={tab} options={tabs} onChange={setTab} />
+          <SelectPill label={t('admin.section')} value={section} options={sections} onChange={setSection} />
         </View>
-        {sellers.isPending ? <StateNotice kind="loading" /> : null}
-        {sellers.isError ? <StateNotice kind="error" onRetry={() => void sellers.refetch()} /> : null}
-        {review.isError ? (
-          <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">
-            {t('admin.failed')}
-          </Text>
+        {section === 'listings' ? <ListingQueue /> : null}
+        {section === 'sellers' ? (
+          <>
+            <View style={styles.tabs}>
+              <SelectPill label={t('admin.tabs')} value={tab} options={tabs} onChange={setTab} />
+            </View>
+            {sellers.isPending ? <StateNotice kind="loading" /> : null}
+            {sellers.isError ? <StateNotice kind="error" onRetry={() => void sellers.refetch()} /> : null}
+            {review.isError ? (
+              <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">
+                {t('admin.failed')}
+              </Text>
+            ) : null}
+            {sellers.data?.length === 0 ? (
+              <Text size={13} muted style={styles.empty}>
+                {t('admin.empty')}
+              </Text>
+            ) : null}
+            {sellers.data?.map((s) => (
+              <SellerRow
+                key={s.id}
+                seller={s}
+                busy={review.isPending}
+                onDecide={(approve) => review.mutate({ id: s.id, approve })}
+              />
+            ))}
+          </>
         ) : null}
-        {sellers.data?.length === 0 ? (
-          <Text size={13} muted style={styles.empty}>
-            {t('admin.empty')}
-          </Text>
-        ) : null}
-        {sellers.data?.map((s) => (
-          <SellerRow
-            key={s.id}
-            seller={s}
-            busy={review.isPending}
-            onDecide={(approve) => review.mutate({ id: s.id, approve })}
-          />
-        ))}
       </Wrap>
     </Page>
   );

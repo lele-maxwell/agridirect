@@ -237,7 +237,6 @@
     "account": "Mon compte",
     "phone": "Numéro de téléphone",
     "status": "État du compte",
-    "noProfile": "Inscription pas encore faite",
     "account_pending": "En attente d'approbation",
     "account_active": "Approuvé",
     "account_rejected": "Non approuvé",
@@ -267,11 +266,64 @@
     },
     "pendingTitle": "Votre compte est en cours de vérification",
     "text_pending": "L'équipe AgriDirect vérifie chaque nouveau vendeur, en général sous un jour ouvré. Vous pourrez publier des produits une fois approuvé.",
-    "text_active": "Vous êtes approuvé. L'ajout de vos produits ouvrira dans la prochaine version.",
     "text_rejected": "Votre compte n'a pas été approuvé. Veuillez contacter l'équipe AgriDirect.",
     "text_suspended": "Votre compte est suspendu. Veuillez contacter l'équipe AgriDirect.",
     "shop": "Nom",
-    "team": "Équipe AgriDirect"
+    "team": "Équipe AgriDirect",
+    "unitName": {
+      "kg": "kg",
+      "tonne": "tonnes",
+      "bag": "sacs",
+      "crate": "caisses",
+      "bunch": "régimes"
+    },
+    "listingStatus": {
+      "draft": "Brouillon",
+      "pending_review": "En vérification",
+      "active": "En ligne",
+      "paused": "En pause",
+      "sold": "Vendu",
+      "rejected": "Changements demandés",
+      "expired": "Expiré"
+    },
+    "listingHelp": {
+      "draft": "Pas encore envoyée. Modifiez-la, puis envoyez-la pour vérification.",
+      "pending_review": "L'équipe AgriDirect vérifie cette annonce. Les acheteurs ne la voient pas encore.",
+      "active": "Les acheteurs peuvent voir cette annonce.",
+      "paused": "Cachée aux acheteurs pour le moment.",
+      "sold": "Marquée comme vendue.",
+      "rejected": "L'équipe demande des changements. Modifiez-la et renvoyez-la.",
+      "expired": "La date est passée. Les acheteurs ne la voient plus."
+    },
+    "listing": {
+      "add": "+ Ajouter un produit",
+      "mine": "Mes produits",
+      "none": "Vous n'avez pas encore ajouté de produit.",
+      "newTitle": "Ajouter un produit",
+      "editTitle": "Votre produit",
+      "title": "Nom du produit",
+      "titleExample": "ex. Tomates fraîches",
+      "category": "Catégorie",
+      "quantity": "Quelle quantité avez-vous ?",
+      "unit": "Compté en",
+      "minOrder": "Plus petite commande acceptée",
+      "minOrderHint": "Dans la même unité, par exemple 5.",
+      "until": "Disponible jusqu'au",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "price": "Prix par unité, en XAF (facultatif)",
+      "priceHint": "Laissez vide pour afficher « Demander au vendeur ».",
+      "description": "Plus de détails (facultatif)",
+      "descriptionExample": "Variété, qualité, emballage, retrait",
+      "send": "Envoyer pour vérification",
+      "saveDraft": "Enregistrer en brouillon",
+      "signInFirst": "Veuillez d'abord vous connecter.",
+      "failed": "Nous n'avons pas pu enregistrer. Veuillez réessayer.",
+      "problem_title": "Écrivez le nom du produit.",
+      "problem_quantity": "Écrivez la quantité, en chiffres.",
+      "problem_minOrder": "Écrivez la plus petite commande en chiffres, sans dépasser votre quantité.",
+      "problem_price": "Écrivez le prix en chiffres, ou laissez vide."
+    }
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",
@@ -285,6 +337,14 @@
     "approve": "Approuver",
     "reject": "Rejeter",
     "failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
-    "forbidden": "Seule l'équipe AgriDirect peut ouvrir cette page."
+    "forbidden": "Seule l'équipe AgriDirect peut ouvrir cette page.",
+    "section": "Section",
+    "sellers": "Nouveaux vendeurs",
+    "listings": "Nouvelles annonces",
+    "listingTab_pending_review": "En attente",
+    "listingTab_active": "En ligne",
+    "listingTab_rejected": "Rejetées",
+    "askPrice": "Demander au vendeur",
+    "minOrderShort": "Commande min."
   }
 }

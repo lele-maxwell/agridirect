@@ -11,6 +11,7 @@ import { useGo } from '../../hooks/useGo';
 import { useMe } from '../../hooks/useMe';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
+import { MyProduce } from './MyProduce';
 import { RegisterForm } from './RegisterForm';
 
 // Signed in: register (first time), wait for approval, or see the account.
@@ -35,11 +36,12 @@ export function AccountPanel() {
       <Text accessibilityRole="header" size={26} weight={800} style={styles.title}>
         {t(status === 'pending' ? 'sell.pendingTitle' : 'sell.account')}
       </Text>
-      {status ? (
+      {status && status !== 'active' ? (
         <Text size={14} muted style={styles.lead}>
           {t(`sell.text_${status}`)}
         </Text>
       ) : null}
+      {status === 'active' ? <MyProduce /> : null}
       <View style={styles.card}>
         {profile ? (
           <>

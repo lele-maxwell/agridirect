@@ -1,0 +1,63 @@
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Button } from '../../components/Button';
+import { StateNotice } from '../../components/StateNotice';
+import { Text } from '../../components/Text';
+import { useGo } from '../../hooks/useGo';
+import { useMyListings } from '../../hooks/useMyListings';
+import { colors } from '../../theme/colors';
+import { radii } from '../../theme/tokens';
+import { ListingStatus } from './ListingStatus';
+
+// An approved seller's produce: a big Add button and their listings.
+export function MyProduce() {
+  const { t } = useTranslation();
+  const go = useGo();
+  const mine = useMyListings(true);
+  return (
+    <View style={styles.box}>
+      <Button label={t('sell.listing.add')} height={64} size={18} onPress={() => go('/sell/new')} />
+      <Text size={19} weight={800} style={styles.heading}>
+        {t('sell.listing.mine')}
+      </Text>
+      {mine.isPending ? <StateNotice kind="loading" /> : null}
+      {mine.isError ? <StateNotice kind="error" onRetry={() => void mine.refetch()} /> : null}
+      {mine.data?.length === 0 ? (
+        <Text size={14} muted>
+          {t('sell.listing.none')}
+        </Text>
+      ) : null}
+      {mine.data?.map((l) => (
+        <Pressable
+          key={l.id}
+          accessibilityRole="button"
+          onPress={() => go(`/sell/${l.id}`)}
+          style={styles.card}
+        >
+          <Text size={17} weight={700}>
+            {l.title}
+          </Text>
+          <Text size={14} muted style={styles.qty}>
+            {t(`unit.${l.unit}`, { count: l.quantity, n: l.quantity })}
+          </Text>
+          <ListingStatus status={l.status} />
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { marginTop: 6, marginBottom: 20 },
+  heading: { marginTop: 22, marginBottom: 10 },
+  card: {
+    backgroundColor: colors.white,
+    borderRadius: radii.hero,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+    marginBottom: 10,
+  },
+  qty: { marginTop: 3, marginBottom: 4 },
+});
