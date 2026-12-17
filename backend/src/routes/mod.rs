@@ -29,6 +29,7 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
             "/api/v1/me/listings/{id}",
             put(handlers::my_listings::update),
         )
+        .route("/api/v1/me/quota", get(handlers::my_listings::quota))
         .route(
             "/api/v1/me/listings/{id}/submit",
             post(handlers::my_listings::submit),

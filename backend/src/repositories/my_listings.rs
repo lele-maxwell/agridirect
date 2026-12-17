@@ -132,17 +132,60 @@ pub async fn update(
     Ok(rows > 0)
 }
 
-/// Draft -> waiting for review. False if it is not the owner's draft.
-pub async fn submit(db: &PgPool, owner: &str, id: &str) -> Result<bool, sqlx::Error> {
-    let rows = sqlx::query(
-        "UPDATE listings SET status = 'pending_review', updated_at = now()
-         WHERE owner_id = $1::uuid AND id = $2::uuid AND status = 'draft'",
+/// Statuses that use up one of a seller's listing spaces. A draft (or a rejected listing being
+/// changed) does not; deleting a listing frees its space.
+const COUNTED: &str = "'pending_review', 'active', 'paused', 'sold', 'expired'";
+
+/// How many spaces this seller has used.
+pub async fn used_spaces(db: &PgPool, owner: &str) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar(&format!(
+        "SELECT count(*) FROM listings WHERE owner_id = $1::uuid AND status IN ({COUNTED})"
+    ))
+    .bind(owner)
+    .fetch_one(db)
+    .await
+}
+
+/// The seller's own limit, if an admin set one.
+pub async fn limit_override(db: &PgPool, owner: &str) -> Result<Option<i32>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT listing_limit_override FROM seller_profiles WHERE profile_id = $1::uuid",
     )
     .bind(owner)
+    .fetch_optional(db)
+    .await
+    .map(Option::flatten)
+}
+
+/// Draft -> waiting for review, only while the seller has a free space. False if it is not the
+/// owner's draft, or the seller is full. The seller row is locked while counting, so two sends
+/// at once cannot both take the last space.
+pub async fn submit(
+    db: &PgPool,
+    owner: &str,
+    id: &str,
+    default_limit: i32,
+) -> Result<bool, sqlx::Error> {
+    let mut tx = db.begin().await?;
+    sqlx::query("SELECT 1 FROM seller_profiles WHERE profile_id = $1::uuid FOR UPDATE")
+        .bind(owner)
+        .execute(&mut *tx)
+        .await?;
+    let rows = sqlx::query(&format!(
+        "UPDATE listings SET status = 'pending_review', updated_at = now()
+         WHERE owner_id = $1::uuid AND id = $2::uuid AND status = 'draft'
+           AND (SELECT count(*) FROM listings
+                WHERE owner_id = $1::uuid AND status IN ({COUNTED}))
+               < COALESCE((SELECT listing_limit_override FROM seller_profiles
+                           WHERE profile_id = $1::uuid), $3)"
+    ))
+    .bind(owner)
     .bind(id)
-    .execute(db)
+    .bind(default_limit)
+    .execute(&mut *tx)
     .await?
     .rows_affected();
+    tx.commit().await?;
     Ok(rows > 0)
 }
 

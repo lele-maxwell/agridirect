@@ -10,7 +10,7 @@ use serde::Deserialize;
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::my_listing::{ListingInput, MyListing},
+    models::my_listing::{ListingInput, MyListing, Quota},
     services::{my_listings as service, photos},
     state::AppState,
     storage::UploadForm,
@@ -25,6 +25,12 @@ pub async fn list(
     Ok(Json(
         service::list_mine(db, state.storage.as_deref(), &user).await?,
     ))
+}
+
+/// `GET /api/v1/me/quota`: free listing spaces and how many are used.
+pub async fn quota(State(state): State<AppState>, user: AuthUser) -> Result<Json<Quota>, ApiError> {
+    let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
+    Ok(Json(service::quota(db, &user).await?))
 }
 
 /// `POST /api/v1/me/listings`: creates a draft.

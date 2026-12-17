@@ -5,7 +5,7 @@ use sqlx::PgPool;
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::my_listing::{ListingInput, ListingReview, MyListing},
+    models::my_listing::{ListingInput, ListingReview, MyListing, Quota},
     repositories::my_listings as repo,
     services::{listings::is_uuid, photos::attach},
     storage::Storage,
@@ -80,6 +80,23 @@ fn check_id(user: &AuthUser) -> Result<(), ApiError> {
 }
 
 /// Only approved sellers (not admins, not people still waiting) have listings.
+/// Free listings per seller until the admin "Platform rules" page can change it.
+pub const DEFAULT_FREE_LISTINGS: i32 = 10;
+
+/// How many spaces the seller has and has used.
+pub async fn quota(db: &PgPool, user: &AuthUser) -> Result<Quota, ApiError> {
+    require_seller(db, user).await?;
+    let limit = repo::limit_override(db, &user.id)
+        .await?
+        .unwrap_or(DEFAULT_FREE_LISTINGS);
+    let used = repo::used_spaces(db, &user.id).await?;
+    Ok(Quota {
+        limit,
+        used,
+        left: (i64::from(limit) - used).max(0),
+    })
+}
+
 pub async fn require_seller(db: &PgPool, user: &AuthUser) -> Result<(), ApiError> {
     check_id(user)?;
     if repo::is_approved_seller(db, &user.id).await? {
@@ -180,9 +197,11 @@ pub async fn submit(
     if !is_uuid(id) {
         return Err(ApiError::NotFound);
     }
-    if !repo::submit(db, &user.id, id).await? {
+    if !repo::submit(db, &user.id, id, DEFAULT_FREE_LISTINGS).await? {
         return match repo::find_mine(db, &user.id, id).await? {
             None => Err(ApiError::NotFound),
+            // A draft that could not be sent: the seller has used every free space.
+            Some(m) if m.status == "draft" => Err(ApiError::Conflict("listing_limit_reached")),
             Some(_) => Err(ApiError::Conflict("not_a_draft")),
         };
     }

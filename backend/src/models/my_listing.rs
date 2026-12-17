@@ -66,3 +66,11 @@ pub struct ListingReview {
     #[sqlx(skip)]
     pub photos: Vec<Photo>,
 }
+
+/// How many free listing spaces a seller has, and how many are used.
+#[derive(Serialize)]
+pub struct Quota {
+    pub limit: i32,
+    pub used: i64,
+    pub left: i64,
+}
