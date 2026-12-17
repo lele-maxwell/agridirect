@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Card } from '../../components/Card';
 import { Grid } from '../../components/Grid';
@@ -20,9 +20,17 @@ export function SellerAvatar({
 }) {
   return (
     <View style={[styles.avatar, { width: size, height: size }]}>
-      <Text size={fontSize} weight={800} color={colors.white}>
-        {seller.initials}
-      </Text>
+      {seller.photoUrl ? (
+        <Image
+          source={{ uri: seller.photoUrl }}
+          style={{ width: size, height: size }}
+          accessibilityIgnoresInvertColors
+        />
+      ) : (
+        <Text size={fontSize} weight={800} color={colors.white}>
+          {seller.initials}
+        </Text>
+      )}
     </View>
   );
 }
@@ -84,5 +92,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+    overflow: 'hidden',
   },
 });

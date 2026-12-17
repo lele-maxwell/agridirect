@@ -260,7 +260,7 @@
       "region": "Région",
       "town": "Ville ou village",
       "submit": "Envoyer pour approbation",
-      "missing": "Veuillez remplir chaque case (au moins 2 lettres).",
+      "missing": "Remplissez toutes les cases (2 lettres au minimum). Une coopérative doit aussi donner ses papiers : une année depuis 1900 et un nombre de membres.",
       "failed": "Nous n'avons pas pu envoyer ceci. Vérifiez vos informations et réessayez.",
       "note": "Votre numéro de téléphone n'est jamais affiché sur le site. Les acheteurs vous joignent avec les boutons Appeler et WhatsApp."
     },
@@ -416,6 +416,37 @@
       "none": "Aucune pour l’instant",
       "week_one": "{{count}} cette semaine",
       "week_other": "{{count}} cette semaine"
+    },
+    "coop": {
+      "title": "Les papiers de votre coopérative",
+      "role": "Votre rôle",
+      "type": "Type de groupe",
+      "number": "Numéro d'enregistrement",
+      "numberHint": "Tel qu'écrit sur votre certificat d'enregistrement.",
+      "year": "Année d'enregistrement",
+      "members": "Nombre de membres",
+      "office": "Siège",
+      "officeHint": "Ville et rue ou quartier.",
+      "role_president": "Président(e)",
+      "role_secretary": "Secrétaire",
+      "role_manager": "Gérant(e)",
+      "role_treasurer": "Trésorier(ère)",
+      "type_scoops": "SCOOPS",
+      "type_coop_ca": "COOP-CA",
+      "type_gic": "GIC",
+      "type_union": "Union ou fédération"
+    },
+    "media": {
+      "photoTitle": "Photo de profil ou logo (facultatif)",
+      "add": "Ajouter une photo",
+      "change": "Changer la photo",
+      "remove": "Retirer la photo",
+      "photoHint": "Les acheteurs la voient sur la page de votre boutique.",
+      "certTitle": "Certificat d'enregistrement",
+      "certAdd": "Ajouter une photo du certificat",
+      "certChange": "Envoyer une nouvelle photo",
+      "certSent": "Certificat envoyé",
+      "certHint": "Seule l'équipe AgriDirect peut le voir. Il n'est jamais montré aux acheteurs."
     }
   },
   "admin": {
@@ -491,6 +522,18 @@
       "action_buyer_unblock": "Acheteur débloqué",
       "action_listing_approve": "Annonce approuvée",
       "action_listing_reject": "Annonce refusée"
+    },
+    "coop": {
+      "certSent": "Photo du certificat envoyée",
+      "certNone": "Pas encore de photo du certificat",
+      "view": "Voir le certificat",
+      "opening": "Ouverture…",
+      "viewHint": "Le lien marche 5 minutes. Chaque ouverture est notée dans la liste d'activité.",
+      "viewFailed": "Impossible d'ouvrir le certificat. Réessayez.",
+      "checkTitle": "Avant de vérifier",
+      "check1": "Vérifiez le numéro d'enregistrement et le nom dans le registre officiel.",
+      "check2": "Vérifiez que la photo du certificat correspond au numéro et au nom.",
+      "check3": "Appelez la personne de contact sur son numéro."
     }
   },
   "contact": {

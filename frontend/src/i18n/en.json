@@ -260,7 +260,7 @@
       "region": "Region",
       "town": "Town or village",
       "submit": "Send for approval",
-      "missing": "Please fill in every box (at least 2 letters).",
+      "missing": "Please fill in every box (at least 2 letters). A cooperative also needs its papers: a year from 1900 and a number of members.",
       "failed": "We could not send this. Check your details and try again.",
       "note": "Your phone number is never shown on the site. Buyers reach you through the Call and WhatsApp buttons."
     },
@@ -416,6 +416,37 @@
       "none": "None yet",
       "week_one": "{{count}} this week",
       "week_other": "{{count}} this week"
+    },
+    "coop": {
+      "title": "Your cooperative's papers",
+      "role": "Your role",
+      "type": "Type of group",
+      "number": "Registration number",
+      "numberHint": "As written on your registration certificate.",
+      "year": "Year registered",
+      "members": "Number of members",
+      "office": "Head office",
+      "officeHint": "Town and street or area.",
+      "role_president": "President",
+      "role_secretary": "Secretary",
+      "role_manager": "Manager",
+      "role_treasurer": "Treasurer",
+      "type_scoops": "SCOOPS",
+      "type_coop_ca": "COOP-CA",
+      "type_gic": "GIC",
+      "type_union": "Union or federation"
+    },
+    "media": {
+      "photoTitle": "Profile photo or logo (optional)",
+      "add": "Add a photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "photoHint": "Buyers see this on your shop page.",
+      "certTitle": "Registration certificate",
+      "certAdd": "Add a photo of the certificate",
+      "certChange": "Send a new photo",
+      "certSent": "Certificate sent",
+      "certHint": "Only the AgriDirect team can see this. It is never shown to buyers."
     }
   },
   "admin": {
@@ -491,6 +522,18 @@
       "action_buyer_unblock": "Buyer unblocked",
       "action_listing_approve": "Listing approved",
       "action_listing_reject": "Listing rejected"
+    },
+    "coop": {
+      "certSent": "Certificate photo sent",
+      "certNone": "No certificate photo yet",
+      "view": "View certificate",
+      "opening": "Opening…",
+      "viewHint": "The link works for 5 minutes. Each time you open it is written to the activity list.",
+      "viewFailed": "Could not open the certificate. Try again.",
+      "checkTitle": "Before you verify",
+      "check1": "Check the registration number and the name against the official register.",
+      "check2": "Check that the certificate photo matches the number and the name.",
+      "check3": "Call the contact person on their phone number."
     }
   },
   "contact": {

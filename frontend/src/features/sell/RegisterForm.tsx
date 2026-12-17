@@ -11,6 +11,7 @@ import type { ApiRegistration } from '../../api/types';
 import { useEditRegistration, useRegister } from '../../hooks/useSeller';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
+import { CoopFields, emptyCoop, toCooperative } from './CoopFields';
 
 type Kind = 'farmer' | 'cooperative';
 
@@ -48,6 +49,7 @@ export function RegisterForm({ initial, onCancel, onSaved }: RegisterFormProps) 
   const [displayName, setDisplayName] = useState(initial?.display_name ?? '');
   const [region, setRegion] = useState(initial?.region ?? 'west');
   const [town, setTown] = useState(initial?.town ?? '');
+  const [coop, setCoop] = useState(emptyCoop(initial?.cooperative));
   const [missing, setMissing] = useState(false);
 
   const options: SelectOption<string>[] = regions.map((r) => ({
@@ -56,7 +58,9 @@ export function RegisterForm({ initial, onCancel, onSaved }: RegisterFormProps) 
   }));
 
   const submit = () => {
-    const filled = [fullName, displayName, town].every((v) => v.trim().length >= 2);
+    const papers = kind === 'cooperative' ? toCooperative(coop) : null;
+    const filled =
+      [fullName, displayName, town].every((v) => v.trim().length >= 2) && (kind === 'farmer' || papers);
     setMissing(!filled);
     if (!filled) return;
     register.mutate(
@@ -67,6 +71,7 @@ export function RegisterForm({ initial, onCancel, onSaved }: RegisterFormProps) 
         region,
         town: town.trim(),
         language: lang,
+        ...(papers ? { cooperative: papers } : null),
       },
       { onSuccess: onSaved },
     );
@@ -123,6 +128,7 @@ export function RegisterForm({ initial, onCancel, onSaved }: RegisterFormProps) 
           />
         </View>
         <Field label={t('sell.register.town')} value={town} onChangeText={setTown} maxLength={80} />
+        {kind === 'cooperative' ? <CoopFields value={coop} onChange={setCoop} /> : null}
       </View>
       {missing ? (
         <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">

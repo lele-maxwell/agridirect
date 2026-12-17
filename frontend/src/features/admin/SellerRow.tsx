@@ -8,6 +8,7 @@ import { Field } from '../../components/Field';
 import { Text } from '../../components/Text';
 import type { Decision } from '../../hooks/useSeller';
 import { colors } from '../../theme/colors';
+import { CoopDetails } from './CoopDetails';
 import { radii } from '../../theme/tokens';
 
 // One seller in the review queue. Ask for changes and Reject need a reason the seller will read.
@@ -47,6 +48,7 @@ export function SellerRow({
       <Text size={13} muted>
         {place}
       </Text>
+      <CoopDetails seller={seller} />
       {seller.review_note ? (
         <Text size={13} style={styles.note}>
           {t('admin.lastReason', { reason: seller.review_note })}

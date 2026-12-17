@@ -49,6 +49,16 @@ export interface ApiSeller {
   usual_reply_minutes: number | null;
   active_listings: number;
   demo: boolean;
+  photo?: string | null;
+}
+
+export interface ApiCooperative {
+  contact_role: 'president' | 'secretary' | 'manager' | 'treasurer';
+  org_type: 'scoops' | 'coop_ca' | 'gic' | 'union';
+  registration_number: string;
+  year_registered: number;
+  members: number;
+  head_office: string;
 }
 
 export interface ApiProfile {
@@ -60,6 +70,9 @@ export interface ApiProfile {
   account_status: 'pending' | 'active' | 'rejected' | 'suspended';
   display_name: string | null;
   review_note: string | null;
+  cooperative?: ApiCooperative | null;
+  photo_url?: string | null;
+  has_certificate?: boolean;
 }
 
 export interface ApiMe {
@@ -76,6 +89,7 @@ export interface ApiRegistration {
   region: string;
   town: string;
   language: 'en' | 'fr';
+  cooperative?: ApiCooperative;
 }
 
 export interface ApiSellerReview {
@@ -89,6 +103,8 @@ export interface ApiSellerReview {
   account_status: ApiProfile['account_status'];
   review_note: string | null;
   created_at: string;
+  cooperative?: ApiCooperative | null;
+  has_certificate?: boolean;
 }
 
 export type ApiListingStatus =

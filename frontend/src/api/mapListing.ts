@@ -108,5 +108,6 @@ export function toSeller(a: ApiSeller, lang: Lang): Seller {
     about: a.bio[lang],
     activeListings: a.active_listings,
     demo: a.demo,
+    photoUrl: a.photo ?? undefined,
   };
 }

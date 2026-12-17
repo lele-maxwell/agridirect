@@ -27,6 +27,7 @@ export interface ListingSeller {
   badge: string; // "Verified by AgriDirect"
   town: string;
   regionName: string; // the region in the reader's language
+  photoUrl?: string; // the shop's own photo or logo, when it has one
 }
 
 // A seller page as the screens show it.

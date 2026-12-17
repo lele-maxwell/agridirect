@@ -13,6 +13,7 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { MyProduce } from './MyProduce';
 import { RegisterForm } from './RegisterForm';
+import { SellerMedia } from './SellerMedia';
 import { needsWelcome, Welcome } from './Welcome';
 
 // Signed in: register (first time), wait for approval, or see the account.
@@ -47,6 +48,7 @@ export function AccountPanel() {
           display_name: profile.display_name ?? '',
           region: profile.region ?? 'west',
           town: profile.town ?? '',
+          cooperative: profile.cooperative ?? undefined,
         }}
         onCancel={() => setEditing(false)}
         onSaved={() => setEditing(false)}
@@ -96,6 +98,7 @@ export function AccountPanel() {
           {t('sell.buyerNote')}
         </Text>
       ) : null}
+      {profile && !isBuyer && status !== 'suspended' ? <SellerMedia profile={profile} /> : null}
       {status === 'active' && !isBuyer ? <MyProduce /> : null}
       <View style={styles.card}>
         {profile ? (
