@@ -12,7 +12,7 @@ You need Docker with Compose.
 git clone https://github.com/lele-maxwell/agridirect.git
 cd agridirect
 cp .env.example .env          # then replace every change-me with your own values
-./scripts/stack.sh up         # build and start all containers
+./scripts/stack.sh            # open the menu, type 1 to start everything
 ```
 
 Then open:
@@ -24,9 +24,9 @@ Then open:
 | Keycloak (sign-in) | <http://localhost:8180/auth> |
 | MinIO (photos) | <http://localhost:9001> |
 
-Sign-in codes are not sent by SMS in development: `./scripts/stack.sh codes` shows them.
+Sign-in codes are not sent by SMS in development: menu option 8 (or `./scripts/stack.sh codes`) shows them.
 
-Useful commands:
+Running `./scripts/stack.sh` with nothing after it opens a menu: type a number and press Enter (start, stop, restart, rebuild, status, logs, sign-in codes, reset). The same actions as direct commands, for scripts and CI:
 
 ```sh
 ./scripts/stack.sh restart [service]   # restart all or some containers
