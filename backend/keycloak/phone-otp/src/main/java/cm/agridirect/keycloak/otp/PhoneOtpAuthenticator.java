@@ -14,8 +14,8 @@ import org.keycloak.sessions.AuthenticationSessionModel;
  * One sign-in step: phone number, then a one-time code. Finds the user by phone, or creates
  * one (phone-only, no password). Used for farmers, cooperatives and buyers.
  *
- * <p>Still to do before launch (see docs/architecture/architecture.md, "Auth"):
- * rate limits per phone and per IP, resend with a delay, and the real OTP channel.
+ * <p>Codes go out by SMS (WhatsApp is "coming soon"). Sending is limited per phone and per IP
+ * address (see {@link SendLimiter}), and a code can be sent again after 30 seconds.
  */
 public class PhoneOtpAuthenticator implements Authenticator {
 
@@ -29,6 +29,9 @@ public class PhoneOtpAuthenticator implements Authenticator {
     private static final String NOTE_EXPIRES = "agridirect.otp.expires";
     private static final String NOTE_ATTEMPTS = "agridirect.otp.attempts";
 
+    static final String CHANNEL_SMS = "sms";
+    static final String CHANNEL_WHATSAPP = "whatsapp";
+
     static final String PHONE_FORM = "agridirect-phone.ftl";
     static final String CODE_FORM = "agridirect-code.ftl";
 
@@ -40,17 +43,40 @@ public class PhoneOtpAuthenticator implements Authenticator {
     @Override
     public void action(AuthenticationFlowContext context) {
         MultivaluedMap<String, String> form = context.getHttpRequest().getDecodedFormParameters();
-        if (form.containsKey("code")) {
+        if (form.containsKey("resend")) {
+            // "Send again" on the code page: the phone is the one already given.
+            String phone = context.getAuthenticationSession().getAuthNote(NOTE_PHONE);
+            sendCode(context, phone, CHANNEL_SMS, true);
+        } else if (form.containsKey("code")) {
             checkCode(context, form.getFirst("code"));
         } else {
-            sendCode(context, form.getFirst("phone"));
+            sendCode(context, form.getFirst("phone"), form.getFirst("channel"), false);
         }
     }
 
-    private void sendCode(AuthenticationFlowContext context, String phone) {
+    private void sendCode(AuthenticationFlowContext context, String phone, String channel, boolean resend) {
+        if (CHANNEL_WHATSAPP.equals(channel)) {
+            // Shown as "coming soon"; refuse here too, in case the button is forced.
+            Response page = context.form().setError("agridirectWhatsappSoon").createForm(PHONE_FORM);
+            context.challenge(page);
+            return;
+        }
         if (!OtpCodes.isValidPhone(phone)) {
             Response page = context.form().setError("agridirectInvalidPhone").createForm(PHONE_FORM);
             context.failureChallenge(AuthenticationFlowError.INVALID_USER, page);
+            return;
+        }
+        SendLimiter.Result allowed =
+                SendLimiter.SHARED.tryAcquire(phone, context.getConnection().getRemoteAddr(), now());
+        if (allowed != SendLimiter.Result.OK) {
+            // A plain challenge, not a failure: the person is not locked out, just asked to wait.
+            String message = allowed == SendLimiter.Result.TOO_SOON
+                    ? "agridirectWaitBeforeResend"
+                    : "agridirectTooManyCodes";
+            boolean onCodePage = resend && allowed == SendLimiter.Result.TOO_SOON;
+            context.challenge(onCodePage
+                    ? context.form().setAttribute("phone", phone).setError(message).createForm(CODE_FORM)
+                    : context.form().setError(message).createForm(PHONE_FORM));
             return;
         }
         AuthenticationSessionModel session = context.getAuthenticationSession();
@@ -61,7 +87,13 @@ public class PhoneOtpAuthenticator implements Authenticator {
         session.setAuthNote(NOTE_ATTEMPTS, "0");
 
         String language = session.getAuthNote("kc_locale");
-        OtpSender.fromEnvironment().send(phone, code, language == null ? "en" : language);
+        try {
+            OtpSender.fromEnvironment().send(phone, code, language == null ? "en" : language);
+        } catch (RuntimeException e) {
+            // The provider is down or refused: say so instead of waiting for a code that will not come.
+            context.challenge(context.form().setError("agridirectSendFailed").createForm(PHONE_FORM));
+            return;
+        }
         context.challenge(context.form().setAttribute("phone", phone).createForm(CODE_FORM));
     }
 

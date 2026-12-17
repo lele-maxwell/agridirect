@@ -8,6 +8,7 @@
       <label for="code">${msg("agridirectCodeLabel")}</label>
       <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" autofocus required />
       <button type="submit">${msg("agridirectConfirm")}</button>
+      <button type="submit" name="resend" value="1" formnovalidate>${msg("agridirectResend")}</button>
     </form>
   </#if>
 </@layout.registrationLayout>
