@@ -14,6 +14,10 @@ pub struct Profile {
     pub language: String,
     /// `pending`, `active`, `rejected` or `suspended`.
     pub account_status: String,
+    /// The shop name buyers see (sellers only).
+    pub display_name: Option<String>,
+    /// What the team asked the seller to fix, or why the account was not approved.
+    pub review_note: Option<String>,
 }
 
 /// `GET /api/v1/me`: who the token says you are, and your profile if you have one yet.
@@ -53,5 +57,12 @@ pub struct SellerReview {
     pub region: Option<String>,
     pub town: Option<String>,
     pub account_status: String,
+    pub review_note: Option<String>,
     pub created_at: String,
+}
+
+/// `POST /api/v1/admin/sellers/{id}/changes` and `/reject`: why.
+#[derive(Deserialize)]
+pub struct Reason {
+    pub reason: String,
 }

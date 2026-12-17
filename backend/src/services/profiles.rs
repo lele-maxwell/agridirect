@@ -5,8 +5,8 @@ use sqlx::PgPool;
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::profile::{Me, Registration, SellerReview},
-    repositories::profiles::{self as repo, Created},
+    models::profile::{Me, Reason, Registration, SellerReview},
+    repositories::profiles::{self as repo, Created, Edited},
     services::listings::is_uuid,
 };
 
@@ -94,15 +94,68 @@ pub async fn sellers_for_review(
     Ok(repo::list_sellers(db, status).await?)
 }
 
-pub async fn review(db: &PgPool, user: &AuthUser, id: &str, approve: bool) -> Result<(), ApiError> {
+/// The reason an admin gives: 3 to 300 characters, no control characters.
+pub fn clean_reason(r: Reason) -> Result<String, ApiError> {
+    let text = r.reason.trim().to_string();
+    if (3..=300).contains(&text.chars().count()) && !text.chars().any(char::is_control) {
+        Ok(text)
+    } else {
+        Err(ApiError::BadRequest("invalid_reason"))
+    }
+}
+
+pub async fn approve(db: &PgPool, user: &AuthUser, id: &str) -> Result<(), ApiError> {
+    require_admin(user)?;
+    found(repo::review_seller(db, id, true, None), id).await
+}
+
+pub async fn reject(db: &PgPool, user: &AuthUser, id: &str, reason: &str) -> Result<(), ApiError> {
+    require_admin(user)?;
+    found(repo::review_seller(db, id, false, Some(reason)), id).await
+}
+
+pub async fn ask_changes(
+    db: &PgPool,
+    user: &AuthUser,
+    id: &str,
+    reason: &str,
+) -> Result<(), ApiError> {
     require_admin(user)?;
     if !is_uuid(id) {
         return Err(ApiError::NotFound);
     }
-    if repo::review_seller(db, id, approve).await? {
+    if repo::ask_changes(db, id, reason).await? {
+        Ok(())
+    } else {
+        Err(ApiError::Conflict("not_pending"))
+    }
+}
+
+async fn found(
+    done: impl std::future::Future<Output = Result<bool, sqlx::Error>>,
+    id: &str,
+) -> Result<(), ApiError> {
+    if !is_uuid(id) {
+        return Err(ApiError::NotFound);
+    }
+    if done.await? {
         Ok(())
     } else {
         Err(ApiError::NotFound)
+    }
+}
+
+/// A waiting or rejected seller fixes their own details.
+pub async fn edit(db: &PgPool, user: AuthUser, reg: Registration) -> Result<Me, ApiError> {
+    check_id(&user)?;
+    let reg = clean_registration(reg)?;
+    let region = repo::region_id(db, &reg.region)
+        .await?
+        .ok_or(ApiError::BadRequest("invalid_region"))?;
+    match repo::edit_seller(db, &user.id, &reg, &region).await? {
+        Edited::Yes => me(db, user).await,
+        Edited::NoProfile => Err(ApiError::NotFound),
+        Edited::Locked => Err(ApiError::Conflict("not_editable")),
     }
 }
 
@@ -126,6 +179,15 @@ mod tests {
         let r = clean_registration(reg()).unwrap();
         assert_eq!(r.full_name, "Paul Mbarga");
         assert_eq!(r.region, "west");
+    }
+
+    #[test]
+    fn reasons_are_trimmed_and_limited() {
+        let ok = |t: &str| clean_reason(Reason { reason: t.into() });
+        assert_eq!(ok("  Add your town  ").unwrap(), "Add your town");
+        assert!(ok("no").is_err());
+        assert!(ok(&"x".repeat(301)).is_err());
+        assert!(ok("bad\u{7}text").is_err());
     }
 
     #[test]

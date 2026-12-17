@@ -20,7 +20,10 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         .route("/api/ready", get(handlers::health::ready))
         // Signed in.
         .route("/api/v1/me", get(handlers::me::me))
-        .route("/api/v1/me/registration", post(handlers::me::register))
+        .route(
+            "/api/v1/me/registration",
+            post(handlers::me::register).put(handlers::me::edit_registration),
+        )
         .route(
             "/api/v1/me/listings",
             get(handlers::my_listings::list).post(handlers::my_listings::create),
@@ -62,6 +65,10 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         .route(
             "/api/v1/admin/sellers/{id}/reject",
             post(handlers::admin::reject),
+        )
+        .route(
+            "/api/v1/admin/sellers/{id}/changes",
+            post(handlers::admin::changes),
         )
         .route("/api/v1/admin/requests", get(handlers::contacts::all))
         .route("/api/v1/admin/listings", get(handlers::admin::listings))

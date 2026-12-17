@@ -2,7 +2,7 @@
 
 use axum::{
     Json,
-    extract::{Path, Query, State},
+    extract::{Path, Query, State, rejection::JsonRejection},
     http::StatusCode,
 };
 use serde::Deserialize;
@@ -10,7 +10,10 @@ use serde::Deserialize;
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::{my_listing::ListingReview, profile::SellerReview},
+    models::{
+        my_listing::ListingReview,
+        profile::{Reason, SellerReview},
+    },
     services::{my_listings as listings, profiles as service},
     state::AppState,
 };
@@ -41,30 +44,50 @@ pub async fn approve(
     user: AuthUser,
     Path(id): Path<String>,
 ) -> Result<StatusCode, ApiError> {
-    decide(state, user, id, true).await
-}
-
-/// `POST /api/v1/admin/sellers/{id}/reject`
-pub async fn reject(
-    State(state): State<AppState>,
-    user: AuthUser,
-    Path(id): Path<String>,
-) -> Result<StatusCode, ApiError> {
-    decide(state, user, id, false).await
-}
-
-async fn decide(
-    state: AppState,
-    user: AuthUser,
-    id: String,
-    approve: bool,
-) -> Result<StatusCode, ApiError> {
     if !user.has_role("admin") {
         return Err(ApiError::Forbidden);
     }
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
-    service::review(db, &user, &id, approve).await?;
+    service::approve(db, &user, &id).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// `POST /api/v1/admin/sellers/{id}/reject` with `{ "reason": "..." }`
+pub async fn reject(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(id): Path<String>,
+    body: Result<Json<Reason>, JsonRejection>,
+) -> Result<StatusCode, ApiError> {
+    if !user.has_role("admin") {
+        return Err(ApiError::Forbidden);
+    }
+    let reason = reason_of(body)?;
+    let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
+    service::reject(db, &user, &id, &reason).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `POST /api/v1/admin/sellers/{id}/changes` with `{ "reason": "..." }`: asks a waiting seller
+/// to fix something; they stay in the queue and see the reason.
+pub async fn changes(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(id): Path<String>,
+    body: Result<Json<Reason>, JsonRejection>,
+) -> Result<StatusCode, ApiError> {
+    if !user.has_role("admin") {
+        return Err(ApiError::Forbidden);
+    }
+    let reason = reason_of(body)?;
+    let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
+    service::ask_changes(db, &user, &id, &reason).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+fn reason_of(body: Result<Json<Reason>, JsonRejection>) -> Result<String, ApiError> {
+    let Json(r) = body.map_err(|_| ApiError::BadRequest("invalid_body"))?;
+    service::clean_reason(r)
 }
 
 /// `GET /api/v1/admin/listings?status=pending_review|active|rejected`

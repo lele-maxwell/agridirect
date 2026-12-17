@@ -31,6 +31,18 @@ pub async fn register(
     Ok(Json(service::register(db, user, reg).await?))
 }
 
+/// `PUT /api/v1/me/registration`: a waiting or rejected seller fixes their details.
+pub async fn edit_registration(
+    State(state): State<AppState>,
+    user: AuthUser,
+    body: Result<Json<Registration>, JsonRejection>,
+) -> Result<Json<Me>, ApiError> {
+    let Json(reg) = body.map_err(|_| ApiError::BadRequest("invalid_body"))?;
+    let reg = service::clean_registration(reg)?;
+    let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
+    Ok(Json(service::edit(db, user, reg).await?))
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
@@ -169,7 +181,6 @@ mod tests {
         let routes = [
             ("GET", "/api/v1/admin/sellers".to_string()),
             ("POST", format!("/api/v1/admin/sellers/{id}/approve")),
-            ("POST", format!("/api/v1/admin/sellers/{id}/reject")),
         ];
         for (method, uri) in routes {
             assert_eq!(send(method, &uri, None, "").await, StatusCode::UNAUTHORIZED);
@@ -185,6 +196,51 @@ mod tests {
                 StatusCode::SERVICE_UNAVAILABLE
             );
         }
+    }
+
+    #[tokio::test]
+    async fn deciding_with_a_reason_needs_the_admin_and_a_reason() {
+        let id = "00000000-0000-4000-8000-0000000000d1";
+        let good = r#"{"reason":"Please add your town"}"#;
+        for what in ["reject", "changes"] {
+            let uri = format!("/api/v1/admin/sellers/{id}/{what}");
+            assert_eq!(
+                send("POST", &uri, None, good).await,
+                StatusCode::UNAUTHORIZED
+            );
+            let seller = token_with(json!(["farmer"]));
+            assert_eq!(
+                send("POST", &uri, Some(seller), good).await,
+                StatusCode::FORBIDDEN
+            );
+            let admin = || Some(token_with(json!(["admin"])));
+            for bad in ["", "{}", r#"{"reason":"no"}"#, r#"{"reason":"   "}"#] {
+                assert_eq!(
+                    send("POST", &uri, admin(), bad).await,
+                    StatusCode::BAD_REQUEST,
+                    "{what} {bad}"
+                );
+            }
+            assert_eq!(
+                send("POST", &uri, admin(), good).await,
+                StatusCode::SERVICE_UNAVAILABLE
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn editing_details_needs_a_token_and_a_sensible_body() {
+        let uri = "/api/v1/me/registration";
+        assert_eq!(send("PUT", uri, None, GOOD).await, StatusCode::UNAUTHORIZED);
+        let t = || Some(token());
+        assert_eq!(
+            send("PUT", uri, t(), &GOOD.replace("Paul Mbarga", "P")).await,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            send("PUT", uri, t(), GOOD).await,
+            StatusCode::SERVICE_UNAVAILABLE
+        );
     }
 
     const LISTING: &str = r#"{"category":"cocoa","title":"Dry cocoa beans","quantity":50,"unit":"bag","min_order_qty":5,"price":1400,"available_until":"2027-03-01"}"#;

@@ -6,9 +6,11 @@ use crate::models::profile::{Profile, Registration, SellerReview};
 
 pub async fn find_profile(db: &PgPool, id: &str) -> Result<Option<Profile>, sqlx::Error> {
     sqlx::query_as::<_, Profile>(
-        "SELECT p.role, p.full_name, p.town, r.slug AS region, p.language, p.account_status
+        "SELECT p.role, p.full_name, p.town, r.slug AS region, p.language, p.account_status,
+                s.display_name, s.review_note
          FROM profiles p
          LEFT JOIN regions r ON r.id = p.region_id
+         LEFT JOIN seller_profiles s ON s.profile_id = p.id
          WHERE p.id = $1::uuid",
     )
     .bind(id)
@@ -68,7 +70,8 @@ pub async fn create_seller(
 pub async fn list_sellers(db: &PgPool, status: &str) -> Result<Vec<SellerReview>, sqlx::Error> {
     sqlx::query_as::<_, SellerReview>(
         "SELECT p.id::text AS id, p.role AS kind, p.full_name, s.display_name, p.phone,
-                r.slug AS region, p.town, p.account_status, p.created_at::text AS created_at
+                r.slug AS region, p.town, p.account_status, s.review_note,
+                p.created_at::text AS created_at
          FROM profiles p
          JOIN seller_profiles s ON s.profile_id = p.id
          LEFT JOIN regions r ON r.id = p.region_id
@@ -80,8 +83,14 @@ pub async fn list_sellers(db: &PgPool, status: &str) -> Result<Vec<SellerReview>
     .await
 }
 
-/// Approve (public from now on) or reject (not public). Returns false if there is no such seller.
-pub async fn review_seller(db: &PgPool, id: &str, approve: bool) -> Result<bool, sqlx::Error> {
+/// Approve (public from now on) or reject with a reason (not public). Returns false if there is
+/// no such seller. Approving clears any earlier reason.
+pub async fn review_seller(
+    db: &PgPool,
+    id: &str,
+    approve: bool,
+    reason: Option<&str>,
+) -> Result<bool, sqlx::Error> {
     let mut tx = db.begin().await?;
     let changed = sqlx::query(
         "UPDATE profiles SET account_status = $2, updated_at = now()
@@ -98,13 +107,86 @@ pub async fn review_seller(db: &PgPool, id: &str, approve: bool) -> Result<bool,
     sqlx::query(
         "UPDATE seller_profiles
          SET verified_at = CASE WHEN $2 THEN COALESCE(verified_at, now()) ELSE NULL END,
+             review_note = CASE WHEN $2 THEN NULL ELSE $3 END,
              updated_at = now()
          WHERE profile_id = $1::uuid",
     )
     .bind(id)
     .bind(approve)
+    .bind(reason)
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
     Ok(true)
+}
+
+/// Ask a waiting seller for changes: the account stays `pending` and carries the reason.
+/// False if the seller is not waiting.
+pub async fn ask_changes(db: &PgPool, id: &str, reason: &str) -> Result<bool, sqlx::Error> {
+    let rows = sqlx::query(
+        "UPDATE seller_profiles SET review_note = $2, updated_at = now()
+         WHERE profile_id = $1::uuid AND EXISTS (
+             SELECT 1 FROM profiles WHERE id = $1::uuid AND account_status = 'pending'
+               AND role IN ('farmer', 'cooperative'))",
+    )
+    .bind(id)
+    .bind(reason)
+    .execute(db)
+    .await?
+    .rows_affected();
+    Ok(rows > 0)
+}
+
+pub enum Edited {
+    Yes,
+    /// No registration of this person.
+    NoProfile,
+    /// Already approved (or suspended): details are not edited here.
+    Locked,
+}
+
+/// The seller fixes their own details while waiting or after a rejection. The account goes (back)
+/// to the queue and the team's reason is cleared.
+pub async fn edit_seller(
+    db: &PgPool,
+    id: &str,
+    reg: &Registration,
+    region_id: &str,
+) -> Result<Edited, sqlx::Error> {
+    let mut tx = db.begin().await?;
+    let status: Option<String> = sqlx::query_scalar(
+        "SELECT account_status FROM profiles
+         WHERE id = $1::uuid AND role IN ('farmer', 'cooperative') FOR UPDATE",
+    )
+    .bind(id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    match status.as_deref() {
+        None => return Ok(Edited::NoProfile),
+        Some("pending" | "rejected") => {}
+        Some(_) => return Ok(Edited::Locked),
+    }
+    sqlx::query(
+        "UPDATE profiles SET role = $2, full_name = $3, region_id = $4::uuid, town = $5,
+             language = $6, account_status = 'pending', updated_at = now()
+         WHERE id = $1::uuid",
+    )
+    .bind(id)
+    .bind(&reg.kind)
+    .bind(&reg.full_name)
+    .bind(region_id)
+    .bind(&reg.town)
+    .bind(&reg.language)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query(
+        "UPDATE seller_profiles SET display_name = $2, review_note = NULL, updated_at = now()
+         WHERE profile_id = $1::uuid",
+    )
+    .bind(id)
+    .bind(&reg.display_name)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(Edited::Yes)
 }
