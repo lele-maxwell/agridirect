@@ -2,7 +2,11 @@
 
 use sqlx::PgPool;
 
-use crate::models::profile::{Profile, Registration, SellerReview};
+use std::collections::HashMap;
+
+use crate::models::profile::{
+    CooperativeInput, CooperativeRow, Profile, Registration, SellerReview,
+};
 
 pub async fn find_profile(db: &PgPool, id: &str) -> Result<Option<Profile>, sqlx::Error> {
     sqlx::query_as::<_, Profile>(
@@ -63,6 +67,9 @@ pub async fn create_seller(
         .bind(&reg.display_name)
         .execute(&mut *tx)
         .await?;
+    if let Some(c) = &reg.cooperative {
+        save_cooperative(&mut tx, id, c).await?;
+    }
     tx.commit().await?;
     Ok(Created::Yes)
 }
@@ -187,6 +194,75 @@ pub async fn edit_seller(
     .bind(&reg.display_name)
     .execute(&mut *tx)
     .await?;
+    match &reg.cooperative {
+        Some(c) => save_cooperative(&mut tx, id, c).await?,
+        None => {
+            sqlx::query("DELETE FROM cooperative_details WHERE profile_id = $1::uuid")
+                .bind(id)
+                .execute(&mut *tx)
+                .await?;
+        }
+    }
     tx.commit().await?;
     Ok(Edited::Yes)
+}
+
+const COOP_COLUMNS: &str =
+    "contact_role, org_type, registration_number, year_registered, members, head_office";
+
+/// A cooperative's own details, if it has any.
+pub async fn cooperative_of(
+    db: &PgPool,
+    id: &str,
+) -> Result<Option<CooperativeInput>, sqlx::Error> {
+    sqlx::query_as::<_, CooperativeInput>(&format!(
+        "SELECT {COOP_COLUMNS} FROM cooperative_details WHERE profile_id = $1::uuid"
+    ))
+    .bind(id)
+    .fetch_optional(db)
+    .await
+}
+
+/// The details of several cooperatives at once, by profile id.
+pub async fn cooperatives_of(
+    db: &PgPool,
+    ids: &[String],
+) -> Result<HashMap<String, CooperativeInput>, sqlx::Error> {
+    let rows = sqlx::query_as::<_, CooperativeRow>(&format!(
+        "SELECT profile_id::text AS profile_id, {COOP_COLUMNS} FROM cooperative_details
+         WHERE profile_id = ANY($1::uuid[])"
+    ))
+    .bind(ids)
+    .fetch_all(db)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|r| (r.profile_id, r.details))
+        .collect())
+}
+
+/// Saves (or replaces) a cooperative's details inside the caller's transaction.
+async fn save_cooperative(
+    tx: &mut sqlx::PgConnection,
+    id: &str,
+    c: &CooperativeInput,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO cooperative_details (profile_id, contact_role, org_type, registration_number,
+             year_registered, members, head_office)
+         VALUES ($1::uuid, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (profile_id) DO UPDATE SET contact_role = $2, org_type = $3,
+             registration_number = $4, year_registered = $5, members = $6, head_office = $7,
+             updated_at = now()",
+    )
+    .bind(id)
+    .bind(&c.contact_role)
+    .bind(&c.org_type)
+    .bind(&c.registration_number)
+    .bind(c.year_registered)
+    .bind(c.members)
+    .bind(&c.head_office)
+    .execute(tx)
+    .await?;
+    Ok(())
 }

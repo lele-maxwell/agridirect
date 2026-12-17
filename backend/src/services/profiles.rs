@@ -5,7 +5,7 @@ use sqlx::PgPool;
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::profile::{Me, Reason, Registration, SellerReview},
+    models::profile::{CooperativeInput, Me, Reason, Registration, SellerReview},
     repositories::profiles::{self as repo, Created, Edited},
     services::{audit, listings::is_uuid},
 };
@@ -21,7 +21,10 @@ fn check_id(user: &AuthUser) -> Result<(), ApiError> {
 
 pub async fn me(db: &PgPool, user: AuthUser) -> Result<Me, ApiError> {
     check_id(&user)?;
-    let profile = repo::find_profile(db, &user.id).await?;
+    let mut profile = repo::find_profile(db, &user.id).await?;
+    if let Some(p) = profile.as_mut().filter(|p| p.role == "cooperative") {
+        p.cooperative = repo::cooperative_of(db, &user.id).await?;
+    }
     Ok(Me {
         id: user.id,
         phone: user.phone,
@@ -53,7 +56,45 @@ pub fn clean_registration(mut reg: Registration) -> Result<Registration, ApiErro
     if reg.language != "en" && reg.language != "fr" {
         return Err(ApiError::BadRequest("invalid_language"));
     }
+    // Papers belong to a cooperative, and a cooperative must give them.
+    match (reg.kind.as_str(), reg.cooperative.take()) {
+        ("cooperative", Some(c)) => reg.cooperative = Some(clean_cooperative(c)?),
+        ("cooperative", None) => return Err(ApiError::BadRequest("invalid_cooperative")),
+        (_, Some(_)) => return Err(ApiError::BadRequest("invalid_cooperative")),
+        _ => {}
+    }
     Ok(reg)
+}
+
+const ROLES: [&str; 4] = ["president", "secretary", "manager", "treasurer"];
+const ORG_TYPES: [&str; 4] = ["scoops", "coop_ca", "gic", "union"];
+
+/// The year now, from the clock (good enough to refuse a year in the future).
+fn this_year() -> i32 {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    1970 + i32::try_from(secs / 31_556_952).unwrap_or(0)
+}
+
+/// Trims and checks a cooperative's papers.
+pub fn clean_cooperative(mut c: CooperativeInput) -> Result<CooperativeInput, ApiError> {
+    c.registration_number = c.registration_number.trim().to_string();
+    c.head_office = c.head_office.trim().to_string();
+    let text = |t: &str, min: usize, max: usize| {
+        (min..=max).contains(&t.chars().count()) && !t.chars().any(char::is_control)
+    };
+    let ok = ROLES.contains(&c.contact_role.as_str())
+        && ORG_TYPES.contains(&c.org_type.as_str())
+        && text(&c.registration_number, 2, 40)
+        && text(&c.head_office, 3, 120)
+        && (1900..=this_year()).contains(&c.year_registered)
+        && (1..=100_000).contains(&c.members);
+    if ok {
+        Ok(c)
+    } else {
+        Err(ApiError::BadRequest("invalid_cooperative"))
+    }
 }
 
 pub async fn register(db: &PgPool, user: AuthUser, reg: Registration) -> Result<Me, ApiError> {
@@ -91,7 +132,17 @@ pub async fn sellers_for_review(
     if !REVIEW_STATUSES.contains(&status) {
         return Err(ApiError::BadRequest("invalid_status"));
     }
-    Ok(repo::list_sellers(db, status).await?)
+    let mut sellers = repo::list_sellers(db, status).await?;
+    let ids: Vec<String> = sellers
+        .iter()
+        .filter(|s| s.kind == "cooperative")
+        .map(|s| s.id.clone())
+        .collect();
+    let mut papers = repo::cooperatives_of(db, &ids).await?;
+    for s in &mut sellers {
+        s.cooperative = papers.remove(&s.id);
+    }
+    Ok(sellers)
 }
 
 /// The reason an admin gives: 3 to 300 characters, no control characters.
@@ -176,6 +227,18 @@ mod tests {
             region: " west ".into(),
             town: "Foumbot".into(),
             language: "en".into(),
+            cooperative: None,
+        }
+    }
+
+    fn papers() -> CooperativeInput {
+        CooperativeInput {
+            contact_role: "president".into(),
+            org_type: "scoops".into(),
+            registration_number: " SCOOPS-0123 ".into(),
+            year_registered: 2015,
+            members: 120,
+            head_office: " Rue 1.20, Foumbot ".into(),
         }
     }
 
@@ -184,6 +247,38 @@ mod tests {
         let r = clean_registration(reg()).unwrap();
         assert_eq!(r.full_name, "Paul Mbarga");
         assert_eq!(r.region, "west");
+    }
+
+    #[test]
+    fn a_cooperative_gives_papers_and_a_farmer_does_not() {
+        let mut coop = reg();
+        coop.kind = "cooperative".into();
+        assert!(clean_registration(coop.clone()).is_err()); // papers missing
+        coop.cooperative = Some(papers());
+        let ok = clean_registration(coop.clone()).unwrap();
+        assert_eq!(ok.cooperative.unwrap().registration_number, "SCOOPS-0123");
+        let mut farmer = reg();
+        farmer.cooperative = Some(papers());
+        assert!(clean_registration(farmer).is_err()); // a farmer has none
+    }
+
+    #[test]
+    fn bad_papers_are_refused() {
+        let cases: Vec<fn(&mut CooperativeInput)> = vec![
+            |c| c.contact_role = "chief".into(),
+            |c| c.org_type = "company".into(),
+            |c| c.registration_number = "x".into(),
+            |c| c.head_office = "ab".into(),
+            |c| c.year_registered = 1899,
+            |c| c.year_registered = 2999,
+            |c| c.members = 0,
+            |c| c.members = 100_001,
+        ];
+        for change in cases {
+            let mut c = papers();
+            change(&mut c);
+            assert!(clean_cooperative(c).is_err());
+        }
     }
 
     #[test]

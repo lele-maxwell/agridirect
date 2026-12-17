@@ -3,6 +3,28 @@
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 
+/// What a cooperative or farmer group tells us so the team can check it. Private: only the seller
+/// and the admins ever receive it.
+#[derive(Clone, Debug, FromRow, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CooperativeInput {
+    /// `president`, `secretary`, `manager` or `treasurer`.
+    pub contact_role: String,
+    /// `scoops`, `coop_ca`, `gic` or `union`.
+    pub org_type: String,
+    pub registration_number: String,
+    pub year_registered: i32,
+    pub members: i32,
+    pub head_office: String,
+}
+
+/// One cooperative's details with the id they belong to (for the admin list).
+#[derive(FromRow)]
+pub struct CooperativeRow {
+    pub profile_id: String,
+    #[sqlx(flatten)]
+    pub details: CooperativeInput,
+}
+
 #[derive(FromRow, Serialize)]
 pub struct Profile {
     /// `farmer`, `cooperative`, `buyer` or `admin`.
@@ -18,6 +40,9 @@ pub struct Profile {
     pub display_name: Option<String>,
     /// What the team asked the seller to fix, or why the account was not approved.
     pub review_note: Option<String>,
+    /// A cooperative's own details, so they can edit them.
+    #[sqlx(skip)]
+    pub cooperative: Option<CooperativeInput>,
 }
 
 /// `GET /api/v1/me`: who the token says you are, and your profile if you have one yet.
@@ -31,7 +56,7 @@ pub struct Me {
 
 /// `POST /api/v1/me/registration`: what a new seller tells us. Who they are (id, phone) comes
 /// from the token, never from here.
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct Registration {
     /// `farmer` or `cooperative`.
     pub kind: String,
@@ -44,6 +69,9 @@ pub struct Registration {
     pub town: String,
     /// `en` or `fr`.
     pub language: String,
+    /// Required for a cooperative, refused for a farmer.
+    #[serde(default)]
+    pub cooperative: Option<CooperativeInput>,
 }
 
 /// One seller in the admin review list. The phone is for the AgriDirect team only.
@@ -59,6 +87,9 @@ pub struct SellerReview {
     pub account_status: String,
     pub review_note: Option<String>,
     pub created_at: String,
+    /// A cooperative's papers, for the admin's check.
+    #[sqlx(skip)]
+    pub cooperative: Option<CooperativeInput>,
 }
 
 /// `POST /api/v1/admin/sellers/{id}/changes` and `/reject`: why.
