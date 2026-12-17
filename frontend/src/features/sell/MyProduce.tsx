@@ -5,7 +5,7 @@ import { Button } from '../../components/Button';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useGo } from '../../hooks/useGo';
-import { useMyListings, useOutboxSync } from '../../hooks/useMyListings';
+import { useMyListings, useOutboxSync, useQuota } from '../../hooks/useMyListings';
 import { useOnline } from '../../hooks/useOnline';
 import { useQueued } from './outbox/queue';
 import { colors } from '../../theme/colors';
@@ -17,12 +17,21 @@ export function MyProduce() {
   const { t } = useTranslation();
   const go = useGo();
   const mine = useMyListings(true);
+  const quota = useQuota(true);
   const online = useOnline();
   const waiting = useQueued();
   useOutboxSync(true, online);
   return (
     <View style={styles.box}>
       <Button label={t('sell.listing.add')} height={64} size={18} onPress={() => go('/sell/new')} />
+      {quota.data ? (
+        <Text size={13} weight={700} style={quota.data.left === 0 ? styles.full : styles.spaces}>
+          {t(quota.data.left === 0 ? 'sell.quota.none' : 'sell.quota.left', {
+            left: quota.data.left,
+            limit: quota.data.limit,
+          })}
+        </Text>
+      ) : null}
       <Text size={19} weight={800} style={styles.heading}>
         {t('sell.listing.mine')}
       </Text>
@@ -71,6 +80,8 @@ export function MyProduce() {
 const styles = StyleSheet.create({
   box: { marginTop: 6, marginBottom: 20 },
   heading: { marginTop: 22, marginBottom: 10 },
+  spaces: { marginTop: 12, color: colors.textSecondary },
+  full: { marginTop: 12, color: colors.warning },
   card: {
     backgroundColor: colors.white,
     borderRadius: radii.hero,

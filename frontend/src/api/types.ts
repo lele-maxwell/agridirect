@@ -134,3 +134,10 @@ export interface ApiContactReply {
   seller_phone: string;
   buyer_name: string;
 }
+
+/** Free listing spaces of a seller (GET /api/v1/me/quota). */
+export interface ApiQuota {
+  limit: number;
+  used: number;
+  left: number;
+}

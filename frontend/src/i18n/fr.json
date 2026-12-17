@@ -342,7 +342,12 @@
       "photoKept": "Enregistrée sur ce téléphone. Elle sera envoyée dès que vous serez en ligne."
     },
     "buyerNote": "Vous êtes connecté en tant qu'acheteur. Les comptes vendeur sont pour les agriculteurs et les coopératives.",
-    "buyerName": "Nom"
+    "buyerName": "Nom",
+    "quota": {
+      "left": "Il vous reste {{left}} annonce(s) gratuite(s) sur {{limit}}.",
+      "none": "Vous avez utilisé vos {{limit}} annonces gratuites. Supprimez-en une dont vous n'avez plus besoin pour libérer une place. Plus de place arrive bientôt.",
+      "full": "Vous avez utilisé toutes vos annonces gratuites : celle-ci est seulement enregistrée en brouillon. Supprimez une annonce inutile, puis envoyez-la à nouveau."
+    }
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",

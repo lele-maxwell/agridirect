@@ -6,6 +6,7 @@ import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { Wrap } from '../../components/Wrap';
 import { useAuth } from '../../auth/AuthProvider';
+import { ApiError } from '../../api/client';
 import { useGo } from '../../hooks/useGo';
 import { useMyListings, useSaveListing } from '../../hooks/useMyListings';
 import { ComingSoon } from '../soon/ComingSoon';
@@ -51,6 +52,7 @@ export function ListingEditScreen({ id }: { id?: string }) {
           initial={current}
           busy={save.isPending}
           failed={save.isError}
+          full={save.error instanceof ApiError && save.error.code === 'listing_limit_reached'}
           onSave={(input, send) =>
             save.mutate(
               { id, input, send },

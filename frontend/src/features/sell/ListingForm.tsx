@@ -18,11 +18,13 @@ interface Props {
   initial?: ApiMyListing;
   busy: boolean;
   failed: boolean;
+  /** The seller has used every free listing space. */
+  full?: boolean;
   onSave: (input: ApiListingInput, send: boolean) => void;
 }
 
 // One screen with few boxes: what, how much, minimum, until when, price (optional).
-export function ListingForm({ initial, busy, failed, onSave }: Props) {
+export function ListingForm({ initial, busy, failed, full, onSave }: Props) {
   const { t } = useTranslation();
   const [v, setV] = useState<FormValues>({
     category: initial?.category ?? 'vegetables',
@@ -117,7 +119,7 @@ export function ListingForm({ initial, busy, failed, onSave }: Props) {
       ) : null}
       {failed ? (
         <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">
-          {t('sell.listing.failed')}
+          {t(full ? 'sell.quota.full' : 'sell.listing.failed')}
         </Text>
       ) : null}
       <Button label={t('sell.listing.send')} disabled={busy} onPress={() => submit(true)} />

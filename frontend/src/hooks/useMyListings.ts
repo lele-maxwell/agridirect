@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 
 import { getJson, sendJson } from '../api/client';
-import type { ApiListingInput, ApiListingReview, ApiMyListing } from '../api/types';
+import type { ApiListingInput, ApiListingReview, ApiMyListing, ApiQuota } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { enqueue, flushQueue, useQueued } from '../features/sell/outbox/queue';
 import { newId } from '../features/sell/outbox/ids';
@@ -30,6 +30,16 @@ export function useMyListings(enabled: boolean) {
     queryKey: ['my-listings'],
     enabled,
     queryFn: () => withToken((token) => getJson<ApiMyListing[]>('/me/listings', token)),
+  });
+}
+
+// How many free listing spaces the seller has left.
+export function useQuota(enabled: boolean) {
+  const withToken = useWithToken();
+  return useQuery({
+    queryKey: ['quota'],
+    enabled,
+    queryFn: () => withToken((token) => getJson<ApiQuota>('/me/quota', token)),
   });
 }
 
