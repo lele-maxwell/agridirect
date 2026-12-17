@@ -45,6 +45,9 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
             "/api/v1/me/listings/{id}/photos/{photo_id}",
             delete(handlers::my_listings::photo_remove),
         )
+        // Buyers: log a Call or WhatsApp tap and get the seller's number. Sellers: who contacted them.
+        .route("/api/v1/contact-requests", post(handlers::contacts::create))
+        .route("/api/v1/me/requests", get(handlers::contacts::mine))
         // Admins only: the review queue of new sellers.
         .route("/api/v1/admin/sellers", get(handlers::admin::sellers))
         .route(
@@ -55,6 +58,7 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
             "/api/v1/admin/sellers/{id}/reject",
             post(handlers::admin::reject),
         )
+        .route("/api/v1/admin/requests", get(handlers::contacts::all))
         .route("/api/v1/admin/listings", get(handlers::admin::listings))
         .route(
             "/api/v1/admin/listings/{id}/approve",
