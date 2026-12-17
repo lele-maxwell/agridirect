@@ -4,7 +4,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 
 ## Phase 1 – Setup
 
-- [x] Public monorepo: `app/`, `api/`, `keycloak/`, `deploy/`, `docs/`
+- [x] Public monorepo: `frontend/`, `backend/`, `backend/keycloak/`, `deploy/`, `docs/`
 - [x] Docs copied in: spec, product and design, architecture
 - [x] Rust API starter (`/health`, `/ready`, first migration)
 - [x] Expo app starter, exported as a PWA

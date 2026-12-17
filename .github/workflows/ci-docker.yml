@@ -6,10 +6,10 @@ name: CI Docker
 on:
   pull_request:
     branches: [develop, main]
-    paths: ["app/**", "api/**", "keycloak/**", "deploy/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
+    paths: ["frontend/**", "backend/**", "deploy/**", "scripts/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
   push:
     branches: [develop]
-    paths: ["app/**", "api/**", "keycloak/**", "deploy/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
+    paths: ["frontend/**", "backend/**", "deploy/**", "scripts/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
 
 permissions:
   contents: read
@@ -26,16 +26,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: agridirect-app
-            context: app
+          - name: agridirect-frontend
+            context: frontend
             smoke: "8080 /"
             blocking: "1"
-          - name: agridirect-api
-            context: api
+          - name: agridirect-backend
+            context: backend
             smoke: "3000 /health"
             blocking: "1"
           - name: agridirect-keycloak
-            context: keycloak
+            context: backend/keycloak
             smoke: ""          # needs PostgreSQL to start; started in the compose job instead
             blocking: "0"      # upstream Keycloak image: report, do not block
     steps:
@@ -43,7 +43,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
 
       - name: Build image (not pushed)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
           load: true
@@ -86,14 +86,21 @@ jobs:
             -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine \
             caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
+  scripts:
+    name: Shell scripts (shellcheck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck scripts/*.sh deploy/*.sh deploy/*/*.sh
+
   stack:
     name: Whole stack starts (docker compose up)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: sed 's/=change-me$/=ci0only0value/' .env.example > .env
-      - name: Build and start every container
-        run: docker compose up -d --build --wait --wait-timeout 300 postgres minio keycloak api app
+      - name: Build and start every container (with the start script)
+        run: ./scripts/stack.sh up
       - name: Check each service answers
         run: |
           curl -fsS http://localhost:3000/ready

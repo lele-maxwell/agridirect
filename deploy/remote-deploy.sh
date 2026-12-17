@@ -30,10 +30,10 @@ docker image prune -f >/dev/null
 
 domain=$(grep '^AGRIDIRECT_DOMAIN=' .env | cut -d= -f2 | cut -d' ' -f1)
 echo "Waiting for https://$domain/api/ready ..."
-for i in $(seq 1 40); do
+for _ in $(seq 1 40); do
   if curl -fsS "https://$domain/api/ready"; then echo; echo "Deployed $version."; exit 0; fi
   sleep 3
 done
 echo "The API did not become ready. Recent logs:" >&2
-docker compose logs --tail 80 api keycloak >&2
+docker compose logs --tail 80 backend keycloak >&2
 exit 1

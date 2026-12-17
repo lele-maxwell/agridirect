@@ -18,7 +18,7 @@
 	respond @kcadmin 404
 
 	handle /api/* {
-		reverse_proxy api:3000
+		reverse_proxy backend:3000
 	}
 
 	handle /auth/* {
@@ -34,6 +34,6 @@
 	}
 
 	handle {
-		reverse_proxy app:8080
+		reverse_proxy frontend:8080
 	}
 }

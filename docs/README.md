@@ -17,7 +17,7 @@ Start here. Everything we decided about the product, the design and the technica
 
 | Decision | Where the placeholder is |
 |---|---|
-| OTP channel (SMS gateway, Twilio, WhatsApp) | `OTP_CHANNEL` in `.env.example`; `keycloak/phone-otp/.../OtpSender.java` |
+| OTP channel (SMS gateway, Twilio, WhatsApp) | `OTP_CHANNEL` in `.env.example`; `backend/keycloak/phone-otp/.../OtpSender.java` |
 | Mobile Money provider | `MOMO_PROVIDER` in `.env.example` |
 | Server size, 4 GB or 8 GB | memory limits in `.env.example` and `deploy/compose.prod.yml` |
 | Domain | `AGRIDIRECT_DOMAIN` in `.env.example` |

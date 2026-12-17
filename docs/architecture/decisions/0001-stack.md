@@ -10,7 +10,7 @@ A first proposal used Next.js, Supabase and Vercel. Their monthly fees grow with
 ## Decision
 
 - API: Rust (Axum, SQLx) on PostgreSQL 17.
-- Sign-in: Keycloak 26 with our own phone + one-time code extension (`keycloak/phone-otp/`), because the community plugin only supports Keycloak 21.
+- Sign-in: Keycloak 26 with our own phone + one-time code extension (`backend/keycloak/phone-otp/`), because the community plugin only supports Keycloak 21.
 - Files: MinIO (S3 API).
 - App: React Native + Expo, exported to the web as an installable PWA. Play Store maybe later from the same code.
 - Hosting: all containers on one small VPS with Docker Compose, Caddy in front. Images are built in GitHub Actions, never on the server.

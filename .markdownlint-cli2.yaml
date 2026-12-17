@@ -15,7 +15,7 @@ globs:
   - "**/*.md"
 ignores:
   - "**/node_modules/**"
-  - "api/target/**"
-  - "keycloak/phone-otp/target/**"
-  - "app/dist/**"
+  - "backend/target/**"
+  - "backend/keycloak/phone-otp/target/**"
+  - "frontend/dist/**"
   - ".claude/**"

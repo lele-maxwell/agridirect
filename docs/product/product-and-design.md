@@ -1,6 +1,6 @@
 # AgriDirect product and design documentation
 
-> Copied on 2026-12-17 from the Claude doc "AgriDirect product and design documentation", which stays the working copy while the product is designed. Update both when something changes. Links to the prototype point to a private Claude artifact.
+> This file is the reference for the product and the design. Change it here, in the repository, when a decision changes.
 
 Dec 17, 2026
 
@@ -23,8 +23,8 @@ AgriDirect is a Cameroon-first marketplace where verified farmers and cooperativ
 
 ### Sources and precedence
 
-- Clickable prototype (final for this round): [AgriDirect clickable prototype](https://claude.ai/artifact/FSzUpRJDxPtsWYNRyzVZ1C), six frames: Web and Phone for Buyer, Farmer and Admin.
-- Spec: “AgriDirect project description by Goody pro” (v1.0, 10 Dec 2026), in the project files.
+- Clickable prototype (final for this round): six frames, Web and Phone for Buyer, Farmer and Admin. Every screen and flow in it is described in this file, so the build follows this file.
+- Spec: the founder's requirements brief (v1.0, 10 Dec 2026): [original-spec.md](original-spec.md).
 - Decisions from maxwell, 11 to 16 Dec 2026.
 
 Where the prototype and the spec disagree, the prototype and the later decisions win. The main differences: buyers have no password account (the spec had buyer accounts); contact happens by Call and WhatsApp instead of in-app offers, counter-offers and orders; sellers sign in by phone instead of email; and paid listing bundles exist (the spec ruled out in-app payment for produce, which stays true).
@@ -80,7 +80,24 @@ The first time a buyer taps Call or WhatsApp anywhere, a “Before you contact t
 - **Install:** the Home banner or footer link opens the Install sheet (Tap Install, confirm “Add to Home screen”, open from the home screen).
 - **Offline:** a banner says “No internet connection. Showing listings from your last visit.” Listings already opened still work.
 
-> Diagram (kept in the original Claude doc): Buyers confirm their phone once, then reach any seller directly (Buyer contact flow · one-time verification branch)
+```mermaid
+---
+title: Buyers confirm their phone once, then reach any seller directly
+---
+flowchart LR
+  find["Find produce<br/>search or filter"] --> open["Open a listing<br/>or a seller shop"]
+  open --> add["Add to my list<br/>any number of items"]
+  add --> list["My list<br/>one message per seller"]
+  open -- "Call or WhatsApp" --> ok{"Phone confirmed<br/>on this device?"}
+  list -- "Send on WhatsApp" --> ok
+  ok -- "no, first time" --> verify["Confirm once<br/>name, phone, SMS code<br/>registers the buyer silently, no password"]
+  verify --> sheet
+  ok -- yes --> sheet["Contact sheet<br/>Sending as you · Change"]
+  sheet --> contact["Call or WhatsApp<br/>seller reached directly"]
+  contact --> agree(["Agree directly<br/>price, payment, delivery"])
+```
+
+Each contact is logged as a request (buyer, seller, Call or WhatsApp, time) for the seller and the admin team.
 
 The verification step appears only on a buyer’s first contact; after that every Call and WhatsApp goes straight to the contact sheet.
 
@@ -164,7 +181,35 @@ This is a mock: no money is taken and the payment provider and prices are not de
 - **Alerts:** confirmation reminders, views and contact taps, approvals, review status, free space left. Mark all read.
 - **Log out:** sheet says drafts saved on this device stay for next time.
 
-> Diagram (kept in the original Claude doc): A listing stays live only while the seller keeps confirming it (Listing lifecycle · 9 states)
+```mermaid
+---
+title: A listing stays live only while the seller keeps confirming it
+---
+stateDiagram-v2
+  direction LR
+  [*] --> Draft
+  Draft --> PendingReview: Submit
+  PendingReview --> Active: Approved
+  PendingReview --> ChangesRequested: Admin asks changes
+  ChangesRequested --> PendingReview: seller edits, resubmits
+  PendingReview --> Rejected: Admin rejects
+  Rejected --> PendingReview: seller edits, resubmits
+  Active --> Paused: Pause
+  Paused --> Active: Resume
+  Active --> NeedsConfirmation: after 14 days
+  NeedsConfirmation --> Active: Yes, still have it / Renew
+  NeedsConfirmation --> HiddenAutomatically: no answer by day 21
+  NeedsConfirmation --> SoldOut: No, it is sold
+  Paused --> SoldOut: Mark sold out
+  SoldOut --> Active: Renew
+  PendingReview: Pending review
+  ChangesRequested: Changes requested
+  NeedsConfirmation: Needs confirmation
+  HiddenAutomatically: Hidden automatically
+  SoldOut: Sold out
+```
+
+Sold out comes back with Renew. Editing a live listing sends it back to Pending review. Day counts are the default platform rules.
 
 Only Active and Needs confirmation listings are visible to buyers; every other state is hidden from search.
 
@@ -207,7 +252,21 @@ Each report shows the listing or seller, report count, reason quote and status (
 - **Categories & regions:** turn produce categories on or off (Visible / Hidden), add a category, choose pilot regions.
 - **Platform rules:** Free listings per seller (default 10, range 1 to 50), Ask to confirm after (default 14 days, 3 to 60), Hide unconfirmed after (default 21 days, 7 to 90), Review new listings (on during the pilot). Changing the free limit updates every seller’s dashboard.
 
-> Diagram (kept in the original Claude doc): No seller goes live without an AgriDirect check (Seller account approval · admin review loop)
+```mermaid
+---
+title: No seller goes live without an AgriDirect check
+---
+flowchart LR
+  reg["Register<br/>5 steps, coop 7"] --> review["Under review<br/>phone verified by SMS"]
+  review --> queue["Admin review queue<br/>papers, certificate, call"]
+  queue --> decision{Decision}
+  decision -- Approve --> live(["Approved<br/>SMS, onboarding, sell"])
+  decision -- "Ask changes or Reject" --> reason["Reason sent<br/>by SMS and in the app"]
+  reason --> edit["Edit my details<br/>when changes are asked"]
+  edit -- "back to review" --> review
+```
+
+Listings follow the same queue: Approve makes them Active; Ask changes or Reject returns them to the seller with the reason.
 
 A rejected seller account is set to Suspended; a seller asked for changes stays Pending until they edit and the team checks again.
 

@@ -30,7 +30,7 @@ Keep it short: if a rule is only about one folder, put it in that folder's `READ
 
 ## 4. How the code is organised
 
-- `app/` talks to `api/` only through the HTTP API, and to Keycloak only for sign-in.
+- `frontend/` talks to `backend/` only through the HTTP API, and to Keycloak only for sign-in.
 - API layers, in this order: **route → handler → service → repository → database**. Handlers stay thin. SQL lives only in repositories.
 - The API takes the user and role from the Keycloak token, never from the request body.
 - App: screens assemble components; data access goes through hooks; nothing in a screen calls the API directly.
