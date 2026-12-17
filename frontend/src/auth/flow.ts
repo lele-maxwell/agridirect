@@ -18,6 +18,7 @@ export async function beginSignIn(p: {
   origin: string;
   lang: 'en' | 'fr';
   returnTo: string;
+  offline?: boolean;
 }): Promise<string> {
   const verifier = randomString(48);
   const state = randomString(16);
@@ -29,6 +30,7 @@ export async function beginSignIn(p: {
     state,
     challenge: await challengeFor(verifier),
     lang: p.lang,
+    offline: p.offline,
   });
 }
 

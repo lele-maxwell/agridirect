@@ -11,13 +11,13 @@ import { Pill } from '../../components/Pill';
 import { ProductCard } from '../../components/ProductCard';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
-import { useToast } from '../../components/Toast';
 import { Wrap } from '../../components/Wrap';
 import { useGo, useGoBack } from '../../hooks/useGo';
 import { useSeller, useSellerListings } from '../../hooks/useListings';
 import { colors } from '../../theme/colors';
 import { useBreakpoint } from '../../theme/useBreakpoint';
 import { SellerAvatar } from '../produce/SellerHits';
+import { useContactFlow } from '../contact/useContactFlow';
 import { NotFound } from '../soon/NotFound';
 
 function Stat({ children }: { children: React.ReactNode }) {
@@ -38,8 +38,8 @@ export function SellerScreen() {
   const { t } = useTranslation();
   const go = useGo();
   const back = useGoBack('/produce');
-  const toast = useToast();
   const { isWeb } = useBreakpoint();
+  const contact = useContactFlow({ sellerId: String(id) }, seller?.name ?? '');
 
   if (!seller) {
     if (notFound) return <NotFound message={t('seller.notFound')} />;
@@ -51,7 +51,6 @@ export function SellerScreen() {
       </Page>
     );
   }
-  const soon = () => toast(t('soon.contact'));
   const bold = (value: string) => (
     <Text size={12} weight={700} color={colors.textSecondary}>
       {value}
@@ -101,7 +100,7 @@ export function SellerScreen() {
                 height={46}
                 size={14}
                 icon={<Icon name="call" size={20} color={colors.primary} strokeWidth={2.2} />}
-                onPress={soon}
+                onPress={() => contact.start('call')}
                 style={styles.flex}
               />
               <Button
@@ -110,7 +109,7 @@ export function SellerScreen() {
                 height={46}
                 size={14}
                 icon={<WhatsAppIcon />}
-                onPress={soon}
+                onPress={() => contact.start('whatsapp')}
                 style={styles.flex}
               />
             </View>
@@ -139,6 +138,7 @@ export function SellerScreen() {
           ))}
         </Grid>
       </Wrap>
+      {contact.sheet}
     </Page>
   );
 }

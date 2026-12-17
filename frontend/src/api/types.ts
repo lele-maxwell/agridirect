@@ -125,3 +125,12 @@ export interface ApiListingReview {
   created_at: string;
   photos: ApiPhoto[];
 }
+
+/** The answer to a logged contact request: the one place a seller's number is sent. */
+export interface ApiContactReply {
+  id: string;
+  channel: 'call' | 'whatsapp';
+  seller_name: string;
+  seller_phone: string;
+  buyer_name: string;
+}

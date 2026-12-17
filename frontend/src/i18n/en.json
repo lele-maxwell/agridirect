@@ -363,5 +363,27 @@
     "listingTab_rejected": "Rejected",
     "askPrice": "Ask the seller",
     "minOrderShort": "Min. order"
+  },
+  "contact": {
+    "title": "Before you contact the seller",
+    "before": "Tell us your name, then confirm your phone number with a code. You do this once on this phone. The seller's number stays hidden until you press the button.",
+    "yourName": "Your name",
+    "sendCode": "Send me a code",
+    "sendingAs": "Sending as {{name}} · {{phone}}",
+    "callTip": "Your phone will dial the seller. Say which produce you saw on AgriDirect.",
+    "whatsappTip": "WhatsApp opens with a message ready. You send it from your own WhatsApp.",
+    "callNow": "Call now",
+    "openWhatsapp": "Open WhatsApp",
+    "waMessage": "Hello, I saw your listing \"{{title}}\" on AgriDirect. Is it still available, and what is your price?",
+    "adminNo": "Team accounts cannot contact sellers.",
+    "webOnly": "Contacting sellers works in the web app for now.",
+    "error": {
+      "own_listing": "This is your own produce.",
+      "too_many_requests": "You have contacted many sellers in the last hour. Please wait a little.",
+      "name_needed": "Please type your name.",
+      "phone_in_use": "This phone number already belongs to another account.",
+      "not_found": "This produce is no longer available.",
+      "unknown": "It did not work. Please try again."
+    }
   }
 }

@@ -363,5 +363,27 @@
     "listingTab_rejected": "Rejetées",
     "askPrice": "Demander au vendeur",
     "minOrderShort": "Commande min."
+  },
+  "contact": {
+    "title": "Avant de contacter le vendeur",
+    "before": "Indiquez votre nom, puis confirmez votre numéro avec un code. Vous ne le faites qu'une fois sur ce téléphone. Le numéro du vendeur reste caché jusqu'à ce que vous appuyiez sur le bouton.",
+    "yourName": "Votre nom",
+    "sendCode": "Envoyez-moi un code",
+    "sendingAs": "Envoi en tant que {{name}} · {{phone}}",
+    "callTip": "Votre téléphone va appeler le vendeur. Dites quel produit vous avez vu sur AgriDirect.",
+    "whatsappTip": "WhatsApp s'ouvre avec un message prêt. Vous l'envoyez depuis votre propre WhatsApp.",
+    "callNow": "Appeler maintenant",
+    "openWhatsapp": "Ouvrir WhatsApp",
+    "waMessage": "Bonjour, j'ai vu votre annonce « {{title}} » sur AgriDirect. Est-elle toujours disponible, et quel est votre prix ?",
+    "adminNo": "Les comptes de l'équipe ne peuvent pas contacter les vendeurs.",
+    "webOnly": "Contacter les vendeurs fonctionne pour l'instant dans l'application web.",
+    "error": {
+      "own_listing": "C'est votre propre produit.",
+      "too_many_requests": "Vous avez contacté beaucoup de vendeurs en une heure. Veuillez patienter un peu.",
+      "name_needed": "Veuillez saisir votre nom.",
+      "phone_in_use": "Ce numéro appartient déjà à un autre compte.",
+      "not_found": "Ce produit n'est plus disponible.",
+      "unknown": "Cela n'a pas fonctionné. Veuillez réessayer."
+    }
   }
 }

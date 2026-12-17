@@ -18,7 +18,8 @@ export interface Auth {
   failed: boolean;
   /** Sign-in runs in the web app for now. */
   available: boolean;
-  signIn: (returnTo?: string) => Promise<void>;
+  /** `offline` keeps the device signed in without asking for a code again (buyers). */
+  signIn: (returnTo?: string, options?: { offline?: boolean }) => Promise<void>;
   signOut: () => void;
   /** A token that works now (renewed if it ran out), or null when signed out. */
   getAccessToken: () => Promise<string | null>;
@@ -58,8 +59,7 @@ const readStored = (): Stored | null => {
 // and the app's own redirect from "/" to "/en" would otherwise remove it first.
 const arrivalSearch = isWeb ? window.location.search : '';
 
-// Keeps who is signed in and a working access token. Sellers' and admins' sign-in only: buyers
-// (one code per device) come in a later step.
+// Keeps who is signed in and a working access token, for sellers, admins and buyers.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const lang = useLang();
@@ -133,13 +133,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [accept, forget]);
 
   const signIn = useCallback(
-    async (returnTo?: string) => {
+    async (returnTo?: string, options?: { offline?: boolean }) => {
       if (!isWeb) return;
       setFailed(false);
       const url = await beginSignIn({
         origin: window.location.origin,
         lang,
         returnTo: returnTo ?? `/${lang}/sell`,
+        offline: options?.offline,
       });
       window.location.assign(url);
     },

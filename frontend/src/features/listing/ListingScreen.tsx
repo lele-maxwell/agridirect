@@ -19,6 +19,8 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { useBreakpoint } from '../../theme/useBreakpoint';
 import type { Listing } from '../listings/types';
+import { useContactFlow } from '../contact/useContactFlow';
+import type { Channel } from '../contact/links';
 import { NotFound } from '../soon/NotFound';
 import { SellerAvatar } from '../produce/SellerHits';
 
@@ -35,7 +37,13 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function ContactButtons({ onContact, compact }: { onContact: () => void; compact?: boolean }) {
+function ContactButtons({
+  onContact,
+  compact,
+}: {
+  onContact: (channel: Channel) => void;
+  compact?: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <View style={styles.contact}>
@@ -43,21 +51,21 @@ function ContactButtons({ onContact, compact }: { onContact: () => void; compact
         label={compact ? t('listing.call') : t('listing.callSeller')}
         variant="secondary"
         icon={<Icon name="call" size={20} color={colors.primary} strokeWidth={2.2} />}
-        onPress={onContact}
+        onPress={() => onContact('call')}
         style={styles.call}
       />
       <Button
         label={compact ? t('listing.whatsapp') : t('listing.whatsappSeller')}
         variant="whatsapp"
         icon={<WhatsAppIcon />}
-        onPress={onContact}
+        onPress={() => onContact('whatsapp')}
         style={styles.whatsapp}
       />
     </View>
   );
 }
 
-function Details({ listing }: { listing: Listing }) {
+function Details({ listing, onContact }: { listing: Listing; onContact: (c: Channel) => void }) {
   const { t } = useTranslation();
   const go = useGo();
   const toast = useToast();
@@ -151,7 +159,7 @@ function Details({ listing }: { listing: Listing }) {
         </Card>
       </Pressable>
       <Button label={t('listing.addToList')} variant="secondary" onPress={soon} style={styles.addToList} />
-      {isPhone ? null : <ContactButtons onContact={soon} />}
+      {isPhone ? null : <ContactButtons onContact={onContact} />}
       <Text size={12} muted style={styles.saved}>
         {t('listing.saved')}
       </Text>
@@ -177,8 +185,8 @@ export function ListingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: listing, isPending, notFound, refetch } = useListing(String(id));
   const { t } = useTranslation();
-  const toast = useToast();
   const back = useGoBack('/produce');
+  const contact = useContactFlow({ listingId: String(id) }, listing?.title ?? '');
   const { isWeb, isPhone } = useBreakpoint();
 
   if (!listing) {
@@ -193,7 +201,7 @@ export function ListingScreen() {
   }
   const footer = isPhone ? (
     <View style={styles.bar}>
-      <ContactButtons compact onContact={() => toast(t('soon.contact'))} />
+      <ContactButtons compact onContact={contact.start} />
     </View>
   ) : undefined;
 
@@ -228,10 +236,11 @@ export function ListingScreen() {
             </Photo>
           </View>
           <View style={[styles.half, isWeb && styles.halfWeb]}>
-            <Details listing={listing} />
+            <Details listing={listing} onContact={contact.start} />
           </View>
         </View>
       </Wrap>
+      {contact.sheet}
     </Page>
   );
 }

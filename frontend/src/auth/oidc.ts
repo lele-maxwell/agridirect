@@ -20,12 +20,14 @@ export function authorizeUrl(p: {
   state: string;
   challenge: string;
   lang: 'en' | 'fr';
+  /** Ask for a long-lived device session (buyers: one code per device). */
+  offline?: boolean;
 }): string {
   const q = new URLSearchParams({
     client_id: clientId,
     redirect_uri: p.redirectUri,
     response_type: 'code',
-    scope: 'openid',
+    scope: p.offline ? 'openid offline_access' : 'openid',
     state: p.state,
     code_challenge: p.challenge,
     code_challenge_method: 'S256',
