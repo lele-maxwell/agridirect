@@ -37,7 +37,7 @@ Order of precedence: the prototype, then [product-and-design.md](../product/prod
 | Icons | `IC` paths | Line icons, 2 px stroke, dark text colour. Paths copied from the prototype. |
 | App shell | | Web: top header with pill nav. Phone: slim top bar plus bottom tabs. |
 
-4. **Languages**: i18next with EN and FR files, a language switch (globe icon), and locale formatting of dates, numbers and XAF. The French wording comes from the prototype (about 780 strings), moved into translation keys.
+**4. Languages**: i18next with EN and FR files, a language switch (globe icon), and locale formatting of dates, numbers and XAF. The French wording comes from the prototype (about 780 strings), moved into translation keys.
 
 ## What the user sees
 
