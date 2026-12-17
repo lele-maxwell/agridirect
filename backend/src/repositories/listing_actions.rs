@@ -10,6 +10,8 @@ pub enum Action {
     Resume,
     Sold,
     Renew,
+    /// "Yes, I still have it": a live listing counts as updated today.
+    Confirm,
 }
 
 /// Moves the listing to its new state, only from a state that allows it. False if the listing is
@@ -30,6 +32,7 @@ pub async fn apply(
             "available_until >= current_date",
         ),
         Action::Sold => ("status = 'sold'", "'active', 'paused'", "true"),
+        Action::Confirm => ("last_confirmed_at = now()", "'active'", "true"),
         Action::Renew => (
             "status = 'active', last_confirmed_at = now(),
              available_until = GREATEST(available_until, current_date + 30)",
@@ -71,6 +74,10 @@ mod tests {
         assert_eq!(
             serde_json::from_str::<Action>("\"sold\"").unwrap(),
             Action::Sold
+        );
+        assert_eq!(
+            serde_json::from_str::<Action>("\"confirm\"").unwrap(),
+            Action::Confirm
         );
         assert!(serde_json::from_str::<Action>("\"delete\"").is_err());
     }

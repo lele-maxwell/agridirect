@@ -6,6 +6,7 @@ mod config;
 mod cors;
 mod error;
 mod handlers;
+mod jobs;
 mod models;
 mod repositories;
 mod routes;
@@ -47,6 +48,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             None
         }
     };
+
+    if let Some(pool) = &db {
+        jobs::start(pool.clone());
+    }
 
     let auth = config.keycloak_issuer_url.as_ref().map(|base| {
         let base = base.trim_end_matches('/');

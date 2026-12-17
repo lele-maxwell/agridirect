@@ -42,6 +42,8 @@ pub struct MyListing {
     pub available_until: String,
     /// `draft`, `pending_review`, `active`, `paused`, `sold`, `rejected` or `expired`.
     pub status: String,
+    /// A live listing not confirmed for a while: its seller is asked "still available?".
+    pub needs_confirmation: bool,
     pub updated_at: String,
     #[sqlx(skip)]
     pub photos: Vec<Photo>,

@@ -4,11 +4,22 @@ use sqlx::PgPool;
 
 use crate::models::my_listing::{ListingInput, ListingReview, MyListing};
 
-const MINE: &str = "SELECT l.id::text AS id, c.slug AS category, l.title_en AS title,
+/// A live listing asks its seller "still available?" after this many days without a confirmation,
+/// and hides by itself after `HIDE_DAYS`. Platform defaults until the admin rules page exists.
+pub const REMINDER_DAYS: i32 = 14;
+pub const HIDE_DAYS: i32 = 21;
+
+fn mine() -> String {
+    format!(
+        "SELECT l.id::text AS id, c.slug AS category, l.title_en AS title,
         l.description_en AS description, l.quantity::float8 AS quantity, l.unit,
         l.min_order_qty::float8 AS min_order_qty, l.price::float8 AS price,
-        l.available_until::text AS available_until, l.status, l.updated_at::text AS updated_at
-     FROM listings l JOIN produce_categories c ON c.id = l.category_id";
+        l.available_until::text AS available_until, l.status,
+        (l.status = 'active' AND l.last_confirmed_at < now() - make_interval(days => {REMINDER_DAYS})) AS needs_confirmation,
+        l.updated_at::text AS updated_at
+     FROM listings l JOIN produce_categories c ON c.id = l.category_id"
+    )
+}
 
 /// Is this date today or later, and within the next 400 days?
 pub async fn date_ok(db: &PgPool, date: &str) -> Result<bool, sqlx::Error> {
@@ -32,7 +43,8 @@ pub async fn is_approved_seller(db: &PgPool, id: &str) -> Result<bool, sqlx::Err
 
 pub async fn list_mine(db: &PgPool, owner: &str) -> Result<Vec<MyListing>, sqlx::Error> {
     sqlx::query_as::<_, MyListing>(&format!(
-        "{MINE} WHERE l.owner_id = $1::uuid ORDER BY l.created_at DESC"
+        "{} WHERE l.owner_id = $1::uuid ORDER BY l.created_at DESC",
+        mine()
     ))
     .bind(owner)
     .fetch_all(db)
@@ -45,7 +57,8 @@ pub async fn find_mine(
     id: &str,
 ) -> Result<Option<MyListing>, sqlx::Error> {
     sqlx::query_as::<_, MyListing>(&format!(
-        "{MINE} WHERE l.owner_id = $1::uuid AND l.id = $2::uuid"
+        "{} WHERE l.owner_id = $1::uuid AND l.id = $2::uuid",
+        mine()
     ))
     .bind(owner)
     .bind(id)
