@@ -1,0 +1,189 @@
+{
+  "common": {
+    "back": "Back",
+    "demo": "Demo",
+    "verified": "Verified",
+    "askSeller": "Ask the seller",
+    "updated": "Updated",
+    "availableNow": "Available now",
+    "minOrder": "Minimum order",
+    "availableUntil": "Available until",
+    "price": "Price",
+    "min": "Min",
+    "until": "Until"
+  },
+  "nav": {
+    "home": "Home",
+    "produce": "Produce",
+    "prices": "Prices",
+    "sell": "Sell"
+  },
+  "bar": {
+    "notifications": "Notifications",
+    "myList": "My list",
+    "language": "Change language",
+    "online": "Online",
+    "offline": "Offline"
+  },
+  "offline": {
+    "banner": "No internet connection. Showing listings from your last visit."
+  },
+  "home": {
+    "heroA": "Buy fresh produce straight from",
+    "heroB": "farmers and cooperatives",
+    "heroText": "No account needed. Find what you need, then call or WhatsApp the seller and agree directly.",
+    "heroAlt": "Sacks and baskets of grains, beans and fresh produce on a farm",
+    "search": "Search cocoa, maize, plantain…",
+    "searchPhoto": "Search by photo",
+    "trust1": "Sellers checked by our team",
+    "trust2": "No buyer account",
+    "trust3": "Works on weak network"
+  },
+  "install": {
+    "title": "Add AgriDirect to your home screen",
+    "text": "No Play Store needed. Opens fast and works offline.",
+    "button": "Install",
+    "dismiss": "Dismiss",
+    "sheetTitle": "Install AgriDirect",
+    "sheetText": "No Play Store needed. The app is small and keeps the listings you open, so they work offline.",
+    "step1a": "1. Tap",
+    "step1b": "Install",
+    "step1c": "below",
+    "step2": "2. Confirm \"Add to Home screen\"",
+    "step3": "3. Open AgriDirect from your home screen",
+    "unavailable": "To install, open the browser menu and choose Add to Home screen."
+  },
+  "shop": {
+    "title": "Shop by produce",
+    "seeAll": "See all"
+  },
+  "fresh": {
+    "title": "Fresh listings",
+    "subtitle": "Updated by sellers this week",
+    "seeAll": "See all",
+    "prev": "Previous listings",
+    "next": "Next listings"
+  },
+  "why": {
+    "eyebrow": "WHY BUY DIRECT",
+    "title": "Know who grows your food, and pay the person who grew it",
+    "text": "Every seller on AgriDirect is a farmer or cooperative checked by our team. You talk to them directly, with no middlemen in between.",
+    "imgAlt": "A farmer and a buyer shaking hands in a green field",
+    "p1t": "Fresh, confirmed stock",
+    "p1d": "Sellers confirm their produce is still available, so old listings don't waste your time.",
+    "p2t": "Clear quantities",
+    "p2d": "See how much is available, the minimum order and until when, before you call.",
+    "p3t": "Better deals for farmers",
+    "p3d": "Buying direct means more of what you pay goes to the people who grow it."
+  },
+  "how": {
+    "title": "How AgriDirect works",
+    "s1t": "Find produce",
+    "s1d": "Search by product or region. See quantity, minimum order and how long it's available.",
+    "s2t": "Contact the seller",
+    "s2d": "Call or WhatsApp in one tap. No sign-up for buyers.",
+    "s3t": "Agree directly",
+    "s3d": "Inspect the produce and settle price, payment and delivery with the seller."
+  },
+  "band": {
+    "title": "Are you a farmer or cooperative?",
+    "text": "List your produce for free and get calls from serious buyers.",
+    "button": "Start selling"
+  },
+  "footer": {
+    "tagline": "Connecting Cameroon's farmers and cooperatives directly with serious buyers.",
+    "marketplace": "MARKETPLACE",
+    "browse": "Browse produce",
+    "prices": "Market prices",
+    "install": "Install the app",
+    "sellers": "FOR SELLERS",
+    "start": "Start selling",
+    "signin": "Seller sign in",
+    "help": "HELP",
+    "how": "How it works",
+    "support": "Contact support",
+    "copy": "© 2026 AgriDirect. All rights reserved.",
+    "demo": "Demo prototype · All listings are sample data"
+  },
+  "produce": {
+    "title": "All produce",
+    "search": "Search produce or seller",
+    "searchLabel": "Search produce",
+    "filter": "Filter",
+    "allProduce": "All produce",
+    "allRegions": "All regions",
+    "allSellers": "All sellers",
+    "farmers": "Farmers",
+    "coops": "Cooperatives & groups",
+    "sortLabel": "Sort by",
+    "sortRecent": "Recently updated",
+    "sortQty": "Largest quantity",
+    "sortUntil": "Available longest",
+    "produceLabel": "Produce",
+    "regionLabel": "Region",
+    "sellerLabel": "Seller",
+    "clearAll": "Clear all",
+    "sellers": "Sellers",
+    "viewShop": "View shop",
+    "noMatch": "No listings match",
+    "noMatchHelp": "Try another word or remove some filters.",
+    "clearFilters": "Clear filters",
+    "results_one": "{{count}} listing · only live listings are shown",
+    "results_other": "{{count}} listings · only live listings are shown",
+    "resultsOffline_one": "{{count}} listing from your last visit (offline)",
+    "resultsOffline_other": "{{count}} listings from your last visit (offline)"
+  },
+  "listing": {
+    "about": "About this produce",
+    "pickup": "Pick-up / delivery:",
+    "region": "{{town}}, {{region}} region",
+    "addToList": "+ Add to my list",
+    "callSeller": "Call seller",
+    "whatsappSeller": "WhatsApp seller",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "saved": "✓ Saved for offline viewing on this device",
+    "disclaimer": "AgriDirect connects buyers and sellers. Check quality and agree price, payment and delivery directly with the seller.",
+    "report": "Report this listing",
+    "demoOnly": "Demo listing",
+    "updatedAgo": "Updated {{when}}",
+    "notFound": "This listing was not found."
+  },
+  "seller": {
+    "produceFrom": "Produce from this seller",
+    "activeListings": "active listings",
+    "since": "Member since",
+    "replies": "Usually replies",
+    "notFound": "This seller was not found."
+  },
+  "soon": {
+    "title": "Coming soon",
+    "text": "This part of AgriDirect is not open yet.",
+    "contact": "Contacting sellers opens in the next release."
+  },
+  "category": {
+    "cocoa": "Cocoa",
+    "coffee": "Coffee",
+    "grains": "Grains",
+    "plantain": "Plantain",
+    "vegetables": "Vegetables",
+    "roots": "Roots",
+    "beans": "Beans",
+    "rice": "Rice"
+  },
+  "region": {
+    "adamawa": "Adamawa",
+    "centre": "Centre",
+    "east": "East",
+    "farnorth": "Far North",
+    "littoral": "Littoral",
+    "north": "North",
+    "northwest": "North West",
+    "south": "South",
+    "southwest": "South West",
+    "west": "West"
+  },
+  "kind": {
+    "farm": "Farmers"
+  }
+}

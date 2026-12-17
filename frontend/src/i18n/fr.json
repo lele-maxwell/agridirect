@@ -1,0 +1,189 @@
+{
+  "common": {
+    "back": "Retour",
+    "demo": "Démo",
+    "verified": "Vérifié",
+    "askSeller": "Demandez au vendeur",
+    "updated": "Mis à jour",
+    "availableNow": "Disponible maintenant",
+    "minOrder": "Commande minimum",
+    "availableUntil": "Disponible jusqu'au",
+    "price": "Prix",
+    "min": "Min.",
+    "until": "Jusqu'au"
+  },
+  "nav": {
+    "home": "Accueil",
+    "produce": "Produits",
+    "prices": "Prix",
+    "sell": "Vendre"
+  },
+  "bar": {
+    "notifications": "Notifications",
+    "myList": "Ma liste",
+    "language": "Changer de langue",
+    "online": "En ligne",
+    "offline": "Hors ligne"
+  },
+  "offline": {
+    "banner": "Pas de connexion internet. Annonces de votre dernière visite."
+  },
+  "home": {
+    "heroA": "Achetez des produits frais directement auprès des",
+    "heroB": "agriculteurs et coopératives",
+    "heroText": "Aucun compte nécessaire. Trouvez ce qu'il vous faut, puis appelez ou écrivez au vendeur sur WhatsApp et entendez-vous directement.",
+    "heroAlt": "Sacs et paniers de céréales, haricots et produits frais dans une ferme",
+    "search": "Cherchez cacao, maïs, plantain…",
+    "searchPhoto": "Rechercher par photo",
+    "trust1": "Vendeurs vérifiés par notre équipe",
+    "trust2": "Aucun compte acheteur",
+    "trust3": "Fonctionne avec un réseau faible"
+  },
+  "install": {
+    "title": "Ajoutez AgriDirect à votre écran d'accueil",
+    "text": "Pas besoin du Play Store. S'ouvre vite et fonctionne hors ligne.",
+    "button": "Installer",
+    "dismiss": "Ignorer",
+    "sheetTitle": "Installer AgriDirect",
+    "sheetText": "Pas besoin du Play Store. L'application est légère et garde les annonces ouvertes pour les consulter hors ligne.",
+    "step1a": "1. Appuyez sur",
+    "step1b": "Installer",
+    "step1c": "ci-dessous",
+    "step2": "2. Confirmez « Ajouter à l'écran d'accueil »",
+    "step3": "3. Ouvrez AgriDirect depuis votre écran d'accueil",
+    "unavailable": "Pour installer, ouvrez le menu du navigateur et choisissez Ajouter à l'écran d'accueil."
+  },
+  "shop": {
+    "title": "Acheter par produit",
+    "seeAll": "Tout voir"
+  },
+  "fresh": {
+    "title": "Annonces récentes",
+    "subtitle": "Mises à jour par les vendeurs cette semaine",
+    "seeAll": "Tout voir",
+    "prev": "Annonces précédentes",
+    "next": "Annonces suivantes"
+  },
+  "why": {
+    "eyebrow": "POURQUOI ACHETER EN DIRECT",
+    "title": "Sachez qui cultive vos aliments, et payez celui qui les a cultivés",
+    "text": "Chaque vendeur sur AgriDirect est un agriculteur ou une coopérative vérifié par notre équipe. Vous leur parlez directement, sans intermédiaire.",
+    "imgAlt": "Un agriculteur et un acheteur se serrant la main dans un champ vert",
+    "p1t": "Stock frais et confirmé",
+    "p1d": "Les vendeurs confirment que leurs produits sont toujours disponibles : pas de temps perdu avec de vieilles annonces.",
+    "p2t": "Des quantités claires",
+    "p2d": "Voyez la quantité disponible, la commande minimum et jusqu'à quand, avant d'appeler.",
+    "p3t": "De meilleurs revenus pour les agriculteurs",
+    "p3d": "Acheter en direct, c'est payer davantage ceux qui cultivent."
+  },
+  "how": {
+    "title": "Comment fonctionne AgriDirect",
+    "s1t": "Trouvez des produits",
+    "s1d": "Cherchez par produit ou région. Voyez la quantité, la commande minimum et la durée de disponibilité.",
+    "s2t": "Contactez le vendeur",
+    "s2d": "Appel ou WhatsApp en un geste. Aucune inscription pour les acheteurs.",
+    "s3t": "Entendez-vous directement",
+    "s3d": "Inspectez le produit et réglez prix, paiement et livraison avec le vendeur."
+  },
+  "band": {
+    "title": "Vous êtes agriculteur ou coopérative ?",
+    "text": "Publiez vos produits gratuitement et recevez des appels d'acheteurs sérieux.",
+    "button": "Commencer à vendre"
+  },
+  "footer": {
+    "tagline": "Nous relions directement les agriculteurs et coopératives du Cameroun à des acheteurs sérieux.",
+    "marketplace": "MARCHÉ",
+    "browse": "Parcourir les produits",
+    "prices": "Prix du marché",
+    "install": "Installer l'application",
+    "sellers": "POUR LES VENDEURS",
+    "start": "Commencer à vendre",
+    "signin": "Connexion vendeur",
+    "help": "AIDE",
+    "how": "Comment ça marche",
+    "support": "Contacter l'assistance",
+    "copy": "© 2026 AgriDirect. Tous droits réservés.",
+    "demo": "Prototype de démo · Toutes les annonces sont des exemples"
+  },
+  "produce": {
+    "title": "Tous les produits",
+    "search": "Rechercher un produit ou un vendeur",
+    "searchLabel": "Rechercher un produit",
+    "filter": "Filtrer",
+    "allProduce": "Tous les produits",
+    "allRegions": "Toutes les régions",
+    "allSellers": "Tous les vendeurs",
+    "farmers": "Agriculteurs",
+    "coops": "Coopératives et groupements",
+    "sortLabel": "Trier par",
+    "sortRecent": "Mis à jour récemment",
+    "sortQty": "Plus grande quantité",
+    "sortUntil": "Disponible le plus longtemps",
+    "produceLabel": "Produits",
+    "regionLabel": "Région",
+    "sellerLabel": "Vendeur",
+    "clearAll": "Tout effacer",
+    "sellers": "Vendeurs",
+    "viewShop": "Voir la boutique",
+    "noMatch": "Aucune annonce ne correspond",
+    "noMatchHelp": "Essayez un autre mot ou retirez des filtres.",
+    "clearFilters": "Effacer les filtres",
+    "results_one": "{{count}} annonce · seules les annonces en ligne sont affichées",
+    "results_other": "{{count}} annonces · seules les annonces en ligne sont affichées",
+    "resultsOffline_one": "{{count}} annonce de votre dernière visite (hors ligne)",
+    "resultsOffline_other": "{{count}} annonces de votre dernière visite (hors ligne)"
+  },
+  "listing": {
+    "about": "À propos de ce produit",
+    "pickup": "Retrait / livraison :",
+    "region": "{{town}}, région {{region}}",
+    "addToList": "+ Ajouter à ma liste",
+    "callSeller": "Appeler le vendeur",
+    "whatsappSeller": "WhatsApp au vendeur",
+    "call": "Appeler",
+    "whatsapp": "WhatsApp",
+    "saved": "✓ Enregistré pour consultation hors ligne sur cet appareil",
+    "disclaimer": "AgriDirect met en relation acheteurs et vendeurs. Vérifiez la qualité et convenez du prix, du paiement et de la livraison directement avec le vendeur.",
+    "report": "Signaler cette annonce",
+    "demoOnly": "Annonce de démo",
+    "updatedAgo": "Mis à jour {{when}}",
+    "notFound": "Cette annonce est introuvable."
+  },
+  "seller": {
+    "produceFrom": "Produits de ce vendeur",
+    "activeListings": "annonces actives",
+    "since": "Membre depuis",
+    "replies": "Répond généralement",
+    "notFound": "Ce vendeur est introuvable."
+  },
+  "soon": {
+    "title": "Bientôt disponible",
+    "text": "Cette partie d'AgriDirect n'est pas encore ouverte.",
+    "contact": "Le contact avec les vendeurs ouvre dans la prochaine version."
+  },
+  "category": {
+    "cocoa": "Cacao",
+    "coffee": "Café",
+    "grains": "Céréales",
+    "plantain": "Plantain",
+    "vegetables": "Légumes",
+    "roots": "Tubercules",
+    "beans": "Haricots",
+    "rice": "Riz"
+  },
+  "region": {
+    "adamawa": "Adamaoua",
+    "centre": "Centre",
+    "east": "Est",
+    "farnorth": "Extrême-Nord",
+    "littoral": "Littoral",
+    "north": "Nord",
+    "northwest": "Nord-Ouest",
+    "south": "Sud",
+    "southwest": "Sud-Ouest",
+    "west": "Ouest"
+  },
+  "kind": {
+    "farm": "Agriculteurs"
+  }
+}

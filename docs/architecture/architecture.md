@@ -15,7 +15,7 @@ AgriDirect is built as a Rust API (Axum) on PostgreSQL, with Keycloak for sign-i
 | Layer | Choice | Why |
 | --- | --- | --- |
 | App | React Native + Expo (Expo Router), TypeScript | One codebase: exported to web as the PWA today, built for Android (Play Store) later with no rewrite. |
-| Styling | NativeWind (Tailwind for React Native) + a small in-house component set | Holds the prototype’s theme (dark green #14532D, Inter, pill buttons) on web and Android alike. |
+| Styling | React Native `StyleSheet` + design tokens + a small in-house component set (see decision 0003) | Holds the prototype’s theme (dark green #14532D, Inter, pill buttons) on web and Android alike. |
 | PWA and offline | Workbox service worker + TanStack Query cache + an outbox in IndexedDB | Expo does not generate a service worker; Workbox is the route Expo’s docs recommend. |
 | i18n | i18next + expo-localization, EN and FR files | Translation keys everywhere, as the spec asks. |
 | API | Rust, Axum, Tokio, SQLx | Fast and small on memory, so a cheap server goes a long way; SQLx checks SQL at compile time. |

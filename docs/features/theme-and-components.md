@@ -67,7 +67,7 @@ Yes. Fonts and icons are in the app bundle; translations are bundled JSON. No ne
 
 ## Open questions
 
-1. **Scaling instead of `zoom`.** Proposal: a `scale` value per breakpoint (0.92 / 1 / 1.12) that multiplies font sizes and fixed heights in the tokens. To confirm by side-by-side check against the prototype.
-2. **Produce circles.** The prototype code holds tinted colour tiles with icons for the 8 categories, but the design guide forbids colourful tiles and says products are shown by photo. Proposal: photo circles (as on the prototype Home) and, when a photo fails, a line icon on grey `#E9EEEA`.
+1. **Scaling.** Resolved: web uses CSS `zoom` on the app root (0.92 phone, 1 web, 1.12 wide), like the prototype. Native scale tokens are left for later.
+2. **Produce circles.** Resolved: photo circles with the name below; a grey circle with the name until the photo is supplied.
 3. **Which photos go where.** Hero, 8 produce categories, listing demo photos. The founder will provide them; a short list of file names and slots is needed.
 4. **French strings as keys.** The prototype stores French as an English-to-French map. Proposal: derive keys from it once, then review the French wording with the founder.

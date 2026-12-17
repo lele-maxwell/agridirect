@@ -12,6 +12,7 @@
       "themeColor": "#14532D",
       "backgroundColor": "#F6F8F7",
       "output": "single"
-    }
+    },
+    "plugins": ["expo-router", "expo-font", "expo-localization", "expo-splash-screen"]
   }
 }

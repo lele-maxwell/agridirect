@@ -17,8 +17,8 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 
 ## Phase 2 – Public marketplace
 
-- [ ] Theme and components from the prototype, EN/FR
-- [ ] Home, produce search and filters, listing detail, seller page
+- [x] Theme and components from the prototype, EN/FR
+- [x] Home, produce search and filters, listing detail, seller page (demo data in the app; Call, WhatsApp and My list are placeholders until Phase 3)
 - [ ] Seed demo data
 - [ ] PWA manifest icons, service worker (Workbox), offline shell
 

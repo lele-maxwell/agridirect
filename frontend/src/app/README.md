@@ -1,3 +1,5 @@
 # frontend/src/app/
 
-Screens and navigation (Expo Router later). One file here = one screen.
+Routes (Expo Router). One file here = one screen; the screen itself lives in `src/features/`.
+
+Every page sits under `/en` or `/fr` (`[lang]/`). `_layout.tsx` checks the language and wraps the pages in the app shell.
