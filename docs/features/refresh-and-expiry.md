@@ -1,6 +1,6 @@
 # Feature: Refresh reminders and automatic expiry
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-17
 
 Follows "Keep listings fresh" (F6) in `docs/product/product-and-design.md` and the rule "listings carry an available-until date and sellers are asked to confirm availability after a set time".
@@ -32,3 +32,10 @@ Buyers should not call about produce that is gone. Sellers should be asked, in o
 
 ## Open questions
 None.
+
+## Notes on what was built
+- API: `repositories/expiry.rs` (the hide query, guarded by a database lock that lasts only for its transaction), `jobs.rs` (runs at start and every hour), the `needs_confirmation` flag in the seller's listings query, and the `confirm` action. The 14 and 21 day periods are `REMINDER_DAYS` and `HIDE_DAYS` in `repositories/my_listings.rs`. Demo listings are never expired. The Tokio `time` feature was added.
+- App: a Needs confirmation line in warning colour and, under that listing, "Do you still have your {title}?" with Yes, I still have it, No, it is sold and Pause.
+- **Tried for real** (four test listings, then browser): a listing 15 days old stayed live and asked to be confirmed; one 22 days old and one past its date were hidden by the job at API start (the log says 2 expired, the 8 demo listings were untouched) and a fresh one was left alone. The public list showed the first and the fresh one and hid the two expired. Yes, I still have it made the listing plain Live; Renew brought the 22-day one back; Confirm on an expired listing answered 409 `not_allowed_now`.
+- **Not tried:** waiting for the hourly tick (only the run at start), two API copies at once (the lock is a standard database one), the French text on screen.
+- **Still open:** SMS and WhatsApp reminders, Web Push, the seller's own reminder period, the admin Platform rules page.
