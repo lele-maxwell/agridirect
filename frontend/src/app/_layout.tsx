@@ -4,6 +4,7 @@ import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Platform } from 'react-native';
 
+import { AuthProvider } from '../auth/AuthProvider';
 import '../i18n';
 import { fontFiles } from '../theme/fonts';
 
@@ -20,7 +21,9 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="dark" />
-      <Slot />
+      <AuthProvider>
+        <Slot />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

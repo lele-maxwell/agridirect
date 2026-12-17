@@ -227,5 +227,24 @@
     "error": "We could not load this. Check your connection and try again.",
     "retry": "Try again"
   },
-  "verifiedBadge": "Verified by AgriDirect"
+  "verifiedBadge": "Verified by AgriDirect",
+  "sell": {
+    "title": "Seller sign in",
+    "lead": "For farmers and cooperatives. Buyers don't need an account.",
+    "signIn": "Sign in with my phone",
+    "failed": "Sign-in did not finish. Please try again.",
+    "note": "New accounts are checked by the AgriDirect team before listings go live.",
+    "account": "My account",
+    "phone": "Phone number",
+    "status": "Account status",
+    "noProfile": "Registration not done yet",
+    "account_pending": "Waiting for approval",
+    "account_active": "Approved",
+    "account_rejected": "Not approved",
+    "account_suspended": "Suspended",
+    "signOut": "Log out",
+    "signOutTitle": "Log out?",
+    "signOutText": "Drafts saved on this device stay here for next time.",
+    "stay": "Stay signed in"
+  }
 }

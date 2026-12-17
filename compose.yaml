@@ -113,6 +113,7 @@ services:
       context: ./frontend
       args:
         EXPO_PUBLIC_API_URL: http://localhost:3000   # development: the API is on its own port
+        EXPO_PUBLIC_KEYCLOAK_URL: http://localhost:8180/auth/realms/agridirect   # development: Keycloak is on its own port
     ports:
       - "8080:8080"
     mem_limit: ${FRONTEND_MEM_LIMIT:-64m}
@@ -129,6 +130,7 @@ services:
       EXPO_NO_TELEMETRY: "1"
       EXPO_OFFLINE: "1"
       EXPO_PUBLIC_API_URL: http://localhost:3000
+      EXPO_PUBLIC_KEYCLOAK_URL: http://localhost:8180/auth/realms/agridirect
     volumes:
       - ./frontend:/app
     command:

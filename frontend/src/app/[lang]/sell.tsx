@@ -1,3 +1,3 @@
-import { ComingSoon } from '../../features/soon/ComingSoon';
+import { SellScreen } from '../../features/sell/SellScreen';
 
-export default ComingSoon;
+export default SellScreen;

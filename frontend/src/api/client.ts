@@ -12,12 +12,16 @@ export class ApiError extends Error {
 
 const TIMEOUT_MS = 15000;
 
-export async function getJson<T>(path: string): Promise<T> {
+// `accessToken` is sent for the routes that need a signed-in person.
+export async function getJson<T>(path: string, accessToken?: string): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const res = await fetch(`${apiBase}/api/v1${path}`, {
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : null),
+      },
       signal: controller.signal,
     });
     if (!res.ok) {

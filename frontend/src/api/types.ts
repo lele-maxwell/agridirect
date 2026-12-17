@@ -44,3 +44,19 @@ export interface ApiSeller {
   active_listings: number;
   demo: boolean;
 }
+
+export interface ApiProfile {
+  role: 'farmer' | 'cooperative' | 'buyer' | 'admin';
+  full_name: string;
+  town: string | null;
+  region: string | null;
+  language: 'en' | 'fr';
+  account_status: 'pending' | 'active' | 'rejected' | 'suspended';
+}
+
+export interface ApiMe {
+  id: string;
+  phone: string;
+  roles: string[];
+  profile: ApiProfile | null;
+}

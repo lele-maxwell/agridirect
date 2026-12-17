@@ -227,5 +227,24 @@
     "error": "Impossible de charger. Vérifiez votre connexion et réessayez.",
     "retry": "Réessayer"
   },
-  "verifiedBadge": "Vérifié par AgriDirect"
+  "verifiedBadge": "Vérifié par AgriDirect",
+  "sell": {
+    "title": "Connexion vendeur",
+    "lead": "Pour les agriculteurs et les coopératives. Les acheteurs n'ont pas besoin de compte.",
+    "signIn": "Me connecter avec mon téléphone",
+    "failed": "La connexion n'a pas abouti. Veuillez réessayer.",
+    "note": "Les nouveaux comptes sont vérifiés par l'équipe AgriDirect avant la mise en ligne des annonces.",
+    "account": "Mon compte",
+    "phone": "Numéro de téléphone",
+    "status": "État du compte",
+    "noProfile": "Inscription pas encore faite",
+    "account_pending": "En attente d'approbation",
+    "account_active": "Approuvé",
+    "account_rejected": "Non approuvé",
+    "account_suspended": "Suspendu",
+    "signOut": "Se déconnecter",
+    "signOutTitle": "Se déconnecter ?",
+    "signOutText": "Les brouillons enregistrés sur cet appareil restent ici pour la prochaine fois.",
+    "stay": "Rester connecté"
+  }
 }

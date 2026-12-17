@@ -12,6 +12,8 @@ ENV EXPO_PUBLIC_VERSION=$VERSION
 # Where the app finds the API. Empty = the same address (production, behind the proxy).
 ARG EXPO_PUBLIC_API_URL=
 ENV EXPO_PUBLIC_API_URL=$EXPO_PUBLIC_API_URL
+ARG EXPO_PUBLIC_KEYCLOAK_URL=
+ENV EXPO_PUBLIC_KEYCLOAK_URL=$EXPO_PUBLIC_KEYCLOAK_URL
 RUN npm run build:web
 
 # 2. Build Caddy itself, with patched Go libraries.
