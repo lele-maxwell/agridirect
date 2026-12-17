@@ -103,7 +103,16 @@ jobs:
         run: ./scripts/stack.sh up
       - name: Check each service answers
         run: |
+          # The containers have only just started: give the API and the app up to a minute.
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:3000/ready && break
+            sleep 2
+          done
           curl -fsS http://localhost:3000/ready
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://localhost:8080/ && break
+            sleep 2
+          done
           curl -fsS -o /dev/null http://localhost:8080/
           for i in $(seq 1 60); do
             curl -fsS -o /dev/null http://localhost:8180/auth/realms/agridirect/.well-known/openid-configuration && break
