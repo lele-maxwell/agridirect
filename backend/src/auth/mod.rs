@@ -20,6 +20,12 @@ pub struct AuthUser {
     pub roles: Vec<String>,
 }
 
+impl AuthUser {
+    pub fn has_role(&self, role: &str) -> bool {
+        self.roles.iter().any(|r| r == role)
+    }
+}
+
 impl FromRequestParts<AppState> for AuthUser {
     type Rejection = ApiError;
 

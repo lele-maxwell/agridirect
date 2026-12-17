@@ -60,3 +60,24 @@ export interface ApiMe {
   roles: string[];
   profile: ApiProfile | null;
 }
+
+export interface ApiRegistration {
+  kind: 'farmer' | 'cooperative';
+  full_name: string;
+  display_name: string;
+  region: string;
+  town: string;
+  language: 'en' | 'fr';
+}
+
+export interface ApiSellerReview {
+  id: string;
+  kind: 'farmer' | 'cooperative';
+  full_name: string;
+  display_name: string;
+  phone: string;
+  region: string | null;
+  town: string | null;
+  account_status: ApiProfile['account_status'];
+  created_at: string;
+}

@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { Button } from '../../components/Button';
+import { Sheet } from '../../components/Sheet';
+import { StateNotice } from '../../components/StateNotice';
+import { Text } from '../../components/Text';
+import { useAuth } from '../../auth/AuthProvider';
+import { useGo } from '../../hooks/useGo';
+import { useMe } from '../../hooks/useMe';
+import { colors } from '../../theme/colors';
+import { radii } from '../../theme/tokens';
+import { RegisterForm } from './RegisterForm';
+
+// Signed in: register (first time), wait for approval, or see the account.
+export function AccountPanel() {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  const go = useGo();
+  const me = useMe();
+  const [confirming, setConfirming] = useState(false);
+
+  if (me.isPending) return null;
+  if (me.isError) return <StateNotice kind="error" onRetry={() => void me.refetch()} />;
+
+  const isAdmin = auth.user?.roles.includes('admin') ?? false;
+  const profile = me.data.profile;
+  // Admins are not sellers; everyone else without a profile registers first.
+  if (!profile && !isAdmin) return <RegisterForm />;
+
+  const status = profile?.account_status;
+  return (
+    <>
+      <Text accessibilityRole="header" size={26} weight={800} style={styles.title}>
+        {t(status === 'pending' ? 'sell.pendingTitle' : 'sell.account')}
+      </Text>
+      {status ? (
+        <Text size={14} muted style={styles.lead}>
+          {t(`sell.text_${status}`)}
+        </Text>
+      ) : null}
+      <View style={styles.card}>
+        {profile ? (
+          <>
+            <Text size={13} muted>
+              {t('sell.shop')}
+            </Text>
+            <Text size={17} weight={700}>
+              {profile.full_name}
+            </Text>
+          </>
+        ) : null}
+        <Text size={13} muted style={profile ? styles.gap : undefined}>
+          {t('sell.phone')}
+        </Text>
+        <Text size={17} weight={700}>
+          {auth.user?.phone}
+        </Text>
+        <Text size={13} muted style={styles.gap}>
+          {t('sell.status')}
+        </Text>
+        <Text size={15} weight={700} style={styles.statusText}>
+          {status ? t(`sell.account_${status}`) : t('sell.team')}
+        </Text>
+      </View>
+      {isAdmin ? (
+        <Button label={t('admin.open')} style={styles.gapBottom} onPress={() => go('/admin')} />
+      ) : null}
+      <Button label={t('sell.signOut')} variant="secondary" onPress={() => setConfirming(true)} />
+      <Sheet visible={confirming} onClose={() => setConfirming(false)} title={t('sell.signOutTitle')}>
+        <Text size={14} muted style={styles.lead}>
+          {t('sell.signOutText')}
+        </Text>
+        <Button label={t('sell.signOut')} variant="danger" onPress={auth.signOut} />
+        <Button
+          label={t('sell.stay')}
+          variant="secondary"
+          style={styles.gapTop}
+          onPress={() => setConfirming(false)}
+        />
+      </Sheet>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { marginBottom: 6 },
+  lead: { marginBottom: 18, lineHeight: 20 },
+  card: {
+    backgroundColor: colors.white,
+    borderRadius: radii.hero,
+    borderWidth: 1,
+    borderColor: colors.inputBorder,
+    padding: 18,
+    marginBottom: 18,
+  },
+  gap: { marginTop: 14 },
+  statusText: { color: colors.primary },
+  gapTop: { marginTop: 10 },
+  gapBottom: { marginBottom: 10 },
+});

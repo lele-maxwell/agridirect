@@ -245,6 +245,46 @@
     "signOut": "Log out",
     "signOutTitle": "Log out?",
     "signOutText": "Drafts saved on this device stay here for next time.",
-    "stay": "Stay signed in"
+    "stay": "Stay signed in",
+    "register": {
+      "title": "Create your seller account",
+      "kind": "Who are you selling as?",
+      "farmer": "Farmer",
+      "farmerText": "You grow and sell your own produce.",
+      "cooperative": "Cooperative or group",
+      "cooperativeText": "A cooperative, GIC or farmer group selling together.",
+      "yourName": "Your name",
+      "contactPerson": "Contact person",
+      "farmName": "Farm name",
+      "coopName": "Cooperative name",
+      "shopHint": "Buyers see this name on your produce and can search for it.",
+      "region": "Region",
+      "town": "Town or village",
+      "submit": "Send for approval",
+      "missing": "Please fill in every box (at least 2 letters).",
+      "failed": "We could not send this. Check your details and try again.",
+      "note": "Your phone number is never shown on the site. Buyers reach you through the Call and WhatsApp buttons."
+    },
+    "pendingTitle": "Your account is being checked",
+    "text_pending": "The AgriDirect team reviews every new seller, usually within one working day. You can list produce once you are approved.",
+    "text_active": "You are approved. Adding your produce opens in the next release.",
+    "text_rejected": "Your account was not approved. Please contact the AgriDirect team.",
+    "text_suspended": "Your account is suspended. Please contact the AgriDirect team.",
+    "shop": "Name",
+    "team": "AgriDirect team"
+  },
+  "admin": {
+    "open": "Review new sellers",
+    "title": "Review queue",
+    "lead": "New sellers wait here before going live.",
+    "tabs": "Show",
+    "tab_pending": "Waiting",
+    "tab_active": "Approved",
+    "tab_rejected": "Rejected",
+    "empty": "All caught up. Nothing waiting here.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "failed": "This did not work. Please try again.",
+    "forbidden": "Only the AgriDirect team can open this page."
   }
 }

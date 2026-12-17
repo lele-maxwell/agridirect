@@ -13,7 +13,7 @@ The full design is in `docs/architecture/architecture.md` ("Auth", "Data model",
 ## Steps (in order)
 1. **The API knows who is calling.** *(done)* It checks the Keycloak token (signature, issuer, expiry) and reads the user and role from it, never from the request. `GET /api/v1/me` returns the person and their profile.
 2. **The app signs people in.** *(done, web only)* OpenID Connect with PKCE against Keycloak: phone, then code. The app keeps the session, shows who is signed in, and signs out.
-3. **Seller registration and admin approval.** A signed-in person registers as farmer or cooperative (name, region, town). Status starts as pending. An admin lists pending sellers and approves or rejects. Approval sets `verified_at` and the Keycloak role.
+3. **Seller registration and admin approval.** *(done, basic)* A signed-in person registers as farmer or cooperative (name, region, town). Status starts as pending. An admin lists pending sellers and approves or rejects. Approval sets `verified_at` and the Keycloak role.
 4. **Seller listings with photos.** Create, edit, pause, mark sold. Photos go from the phone to MinIO with a short-lived upload URL. New listings are reviewed by an admin before they are public. Drafts are saved on the device and sent when the network returns.
 5. **Buyer contact.** First Call or WhatsApp asks for name, phone and code once; the device stays signed in (offline token kept by the API, cookie on the web). Every request is logged for the seller and admins.
 6. **Abuse limits and the real code channel.** 3 codes per phone per 15 minutes and 10 per IP per hour; the SMS or WhatsApp sender once the channel is chosen.
@@ -41,3 +41,10 @@ Payments and bundles, push notifications, reports and the admin second factor (P
 - The development hot-reload app (port 8081) cannot sign in: Keycloak only allows the app's own address (`AGRIDIRECT_PUBLIC_URL`, port 8080 in development) as a return address, and production must not list a localhost address. Test sign-in on 8080.
 - The API now answers the browser's preflight request for the origins in `CORS_ALLOW_ORIGINS`, which signed-in calls need.
 - Native (non-web) apps stay signed out and show "Coming soon" for now.
+
+## Notes on step 3
+
+- **Who may do what.** The admin role is given by hand in Keycloak (a person with the `admin` realm role, for example `kcadm.sh add-roles -r agridirect --uusername <phone> --rolename admin`); it is never a sign-up choice. A seller's type (farmer or cooperative) and approval live in their profile row, keyed by the id in the checked token. An admin cannot register as a seller.
+- **API.** `POST /api/v1/me/registration` (signed in; makes the profile and a not-yet-public shop, status `pending`; 409 if already registered). Admins only: `GET /api/v1/admin/sellers?status=pending|active|rejected|suspended`, `POST /api/v1/admin/sellers/{id}/approve` (status `active`, shop becomes public) and `/reject` (status `rejected`, shop hidden). The admin list shows the phone number to the team only; public routes never do.
+- **App.** Sell tab: sign in, then the registration form (farmer or cooperative, names, region, town), then "Your account is being checked", then the account page. Admins see a "Review new sellers" button leading to the review queue at `/admin` (tabs Waiting, Approved, Rejected).
+- **Not in this step** (still open for the roadmap item "Seller registration, onboarding, admin approval"): the cooperative papers and certificate photo (needs photo upload, step 4), the profile photo, the welcome slides after approval, "ask for changes" with a reason, a message to the seller when approved (needs the SMS channel, step 6), editing details while waiting, and the second sign-in step for admins.

@@ -15,6 +15,10 @@ pub enum ApiError {
     NotFound,
     /// No valid token: sign in first.
     Unauthorized,
+    /// Signed in, but not allowed to do this.
+    Forbidden,
+    /// The thing already exists (for example the person is already registered).
+    Conflict(&'static str),
     /// No database connection (or it failed): try again later.
     Unavailable,
     Internal,
@@ -41,6 +45,8 @@ impl IntoResponse for ApiError {
                 "unauthorized",
                 "error.unauthorized",
             ),
+            ApiError::Forbidden => (StatusCode::FORBIDDEN, "forbidden", "error.forbidden"),
+            ApiError::Conflict(code) => (StatusCode::CONFLICT, code, "error.conflict"),
             ApiError::Unavailable => (
                 StatusCode::SERVICE_UNAVAILABLE,
                 "unavailable",

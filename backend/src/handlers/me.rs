@@ -1,15 +1,34 @@
 //! `GET /api/v1/me`: the signed-in person.
 
-use axum::{Json, extract::State};
+use axum::{
+    Json,
+    extract::{State, rejection::JsonRejection},
+};
 
 use crate::{
-    auth::AuthUser, error::ApiError, models::profile::Me, services::profiles as service,
+    auth::AuthUser,
+    error::ApiError,
+    models::profile::{Me, Registration},
+    services::profiles as service,
     state::AppState,
 };
 
 pub async fn me(State(state): State<AppState>, user: AuthUser) -> Result<Json<Me>, ApiError> {
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
     Ok(Json(service::me(db, user).await?))
+}
+
+/// `POST /api/v1/me/registration`: a signed-in person becomes a seller (waiting for approval).
+pub async fn register(
+    State(state): State<AppState>,
+    user: AuthUser,
+    body: Result<Json<Registration>, JsonRejection>,
+) -> Result<Json<Me>, ApiError> {
+    let Json(reg) = body.map_err(|_| ApiError::BadRequest("invalid_body"))?;
+    // Wrong input is refused before the database is touched.
+    let reg = service::clean_registration(reg)?;
+    let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
+    Ok(Json(service::register(db, user, reg).await?))
 }
 
 #[cfg(test)]
@@ -43,11 +62,16 @@ mod tests {
     }
 
     fn token() -> String {
+        token_with(json!([]))
+    }
+
+    fn token_with(roles: serde_json::Value) -> String {
         let mut header = Header::new(Algorithm::HS256);
         header.kid = Some("k1".into());
         let claims = json!({
             "sub": "00000000-0000-4000-8000-000000000001", "iss": ISS, "exp": 4_000_000_000u64,
-            "azp": "agridirect-frontend", "preferred_username": "+237000000001"
+            "azp": "agridirect-frontend", "preferred_username": "+237000000001",
+            "realm_access": { "roles": roles }
         });
         jsonwebtoken::encode(&header, &claims, &EncodingKey::from_secret(SECRET)).unwrap()
     }
@@ -91,5 +115,74 @@ mod tests {
         let app = router(AppState::default(), Default::default());
         let res = status(app, Some(format!("Bearer {}", token()))).await;
         assert_eq!(res, StatusCode::UNAUTHORIZED);
+    }
+
+    async fn send(method: &str, uri: &str, token: Option<String>, body: &str) -> StatusCode {
+        let mut req = Request::builder()
+            .method(method)
+            .uri(uri)
+            .header("content-type", "application/json");
+        if let Some(t) = token {
+            req = req.header("authorization", format!("Bearer {t}"));
+        }
+        app()
+            .oneshot(req.body(Body::from(body.to_string())).unwrap())
+            .await
+            .unwrap()
+            .status()
+    }
+
+    const GOOD: &str = r#"{"kind":"farmer","full_name":"Paul Mbarga","display_name":"Green Valley Farm","region":"west","town":"Foumbot","language":"en"}"#;
+
+    #[tokio::test]
+    async fn registering_needs_a_token_and_a_sensible_body() {
+        let uri = "/api/v1/me/registration";
+        assert_eq!(
+            send("POST", uri, None, GOOD).await,
+            StatusCode::UNAUTHORIZED
+        );
+        let t = || Some(token());
+        for bad in [
+            "not json",
+            "{}",
+            &GOOD.replace("farmer", "admin"),
+            &GOOD.replace("Paul Mbarga", "P"),
+            &GOOD.replace("\"en\"", "\"de\""),
+        ] {
+            assert_eq!(
+                send("POST", uri, t(), bad).await,
+                StatusCode::BAD_REQUEST,
+                "{bad}"
+            );
+        }
+        // A good body reaches the database step (not available in this test).
+        assert_eq!(
+            send("POST", uri, t(), GOOD).await,
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+    }
+
+    #[tokio::test]
+    async fn only_admins_use_the_review_routes() {
+        let id = "00000000-0000-4000-8000-0000000000d1";
+        let routes = [
+            ("GET", "/api/v1/admin/sellers".to_string()),
+            ("POST", format!("/api/v1/admin/sellers/{id}/approve")),
+            ("POST", format!("/api/v1/admin/sellers/{id}/reject")),
+        ];
+        for (method, uri) in routes {
+            assert_eq!(send(method, &uri, None, "").await, StatusCode::UNAUTHORIZED);
+            let seller = token_with(json!(["farmer"]));
+            assert_eq!(
+                send(method, &uri, Some(seller), "").await,
+                StatusCode::FORBIDDEN
+            );
+            // An admin gets past the role check and reaches the database step.
+            let admin = token_with(json!(["admin"]));
+            assert_eq!(
+                send(method, &uri, Some(admin), "").await,
+                StatusCode::SERVICE_UNAVAILABLE
+            );
+        }
     }
 }

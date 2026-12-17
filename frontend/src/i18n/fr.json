@@ -245,6 +245,46 @@
     "signOut": "Se déconnecter",
     "signOutTitle": "Se déconnecter ?",
     "signOutText": "Les brouillons enregistrés sur cet appareil restent ici pour la prochaine fois.",
-    "stay": "Rester connecté"
+    "stay": "Rester connecté",
+    "register": {
+      "title": "Créez votre compte vendeur",
+      "kind": "Vous vendez en tant que ?",
+      "farmer": "Agriculteur",
+      "farmerText": "Vous cultivez et vendez vos propres produits.",
+      "cooperative": "Coopérative ou groupe",
+      "cooperativeText": "Une coopérative, un GIC ou un groupe d'agriculteurs qui vendent ensemble.",
+      "yourName": "Votre nom",
+      "contactPerson": "Personne à contacter",
+      "farmName": "Nom de la ferme",
+      "coopName": "Nom de la coopérative",
+      "shopHint": "Les acheteurs voient ce nom sur vos produits et peuvent le rechercher.",
+      "region": "Région",
+      "town": "Ville ou village",
+      "submit": "Envoyer pour approbation",
+      "missing": "Veuillez remplir chaque case (au moins 2 lettres).",
+      "failed": "Nous n'avons pas pu envoyer ceci. Vérifiez vos informations et réessayez.",
+      "note": "Votre numéro de téléphone n'est jamais affiché sur le site. Les acheteurs vous joignent avec les boutons Appeler et WhatsApp."
+    },
+    "pendingTitle": "Votre compte est en cours de vérification",
+    "text_pending": "L'équipe AgriDirect vérifie chaque nouveau vendeur, en général sous un jour ouvré. Vous pourrez publier des produits une fois approuvé.",
+    "text_active": "Vous êtes approuvé. L'ajout de vos produits ouvrira dans la prochaine version.",
+    "text_rejected": "Votre compte n'a pas été approuvé. Veuillez contacter l'équipe AgriDirect.",
+    "text_suspended": "Votre compte est suspendu. Veuillez contacter l'équipe AgriDirect.",
+    "shop": "Nom",
+    "team": "Équipe AgriDirect"
+  },
+  "admin": {
+    "open": "Vérifier les nouveaux vendeurs",
+    "title": "File de vérification",
+    "lead": "Les nouveaux vendeurs attendent ici avant d'être en ligne.",
+    "tabs": "Afficher",
+    "tab_pending": "En attente",
+    "tab_active": "Approuvés",
+    "tab_rejected": "Rejetés",
+    "empty": "Tout est à jour. Rien n'attend ici.",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "forbidden": "Seule l'équipe AgriDirect peut ouvrir cette page."
   }
 }

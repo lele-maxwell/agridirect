@@ -1,7 +1,7 @@
 # backend/ – the AgriDirect server
 
 Rust: Axum (web framework) and SQLx (PostgreSQL). Sign-in is Keycloak, in [`keycloak/`](keycloak/) (its own image and Java extension); files are in MinIO through the S3 API.
-It answers `GET /health` (process is up) and `GET /ready` (database reachable), runs the migrations in `migrations/` at start, checks Keycloak sign-in tokens (`GET /api/v1/me` returns the signed-in person), and serves the public, read-only listing routes under `/api/v1` (`GET /listings`, `/listings/{id}`, `/sellers/{id}`, `/sellers/{id}/listings`; see `docs/features/demo-data-and-public-api.md`). Health checks are also served under `/api/` for checks through the public proxy.
+It answers `GET /health` (process is up) and `GET /ready` (database reachable), runs the migrations in `migrations/` at start, checks Keycloak sign-in tokens (`GET /api/v1/me` returns the signed-in person; `POST /api/v1/me/registration` registers a seller; `/api/v1/admin/sellers…` is the admins' review queue), and serves the public, read-only listing routes under `/api/v1` (`GET /listings`, `/listings/{id}`, `/sellers/{id}`, `/sellers/{id}/listings`; see `docs/features/demo-data-and-public-api.md`). Health checks are also served under `/api/` for checks through the public proxy.
 
 **Demo data:** with `SEED_DEMO_DATA=true` (set in the development `compose.yaml`, never in production) the API loads 4 fictional sellers and 8 listings from `seed/demo.sql` at start. Loading it again adds no duplicates and renews the listing dates.
 

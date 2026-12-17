@@ -1,0 +1,149 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Button } from '../../components/Button';
+import { Field } from '../../components/Field';
+import { SelectPill, type SelectOption } from '../../components/SelectPill';
+import { Text } from '../../components/Text';
+import { useLang } from '../../hooks/useFormat';
+import { useRegister } from '../../hooks/useSeller';
+import { colors } from '../../theme/colors';
+import { radii } from '../../theme/tokens';
+
+type Kind = 'farmer' | 'cooperative';
+
+// Region names as the API knows them (slugs); the text key drops the dash.
+const regions = [
+  'adamawa',
+  'centre',
+  'east',
+  'far-north',
+  'littoral',
+  'north',
+  'north-west',
+  'south',
+  'south-west',
+  'west',
+];
+
+// A signed-in person with no profile yet tells us who they sell as. An admin approves it.
+export function RegisterForm() {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const register = useRegister();
+  const [kind, setKind] = useState<Kind>('farmer');
+  const [fullName, setFullName] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [region, setRegion] = useState('west');
+  const [town, setTown] = useState('');
+  const [missing, setMissing] = useState(false);
+
+  const options: SelectOption<string>[] = regions.map((r) => ({
+    value: r,
+    label: t(`region.${r.replace('-', '')}`),
+  }));
+
+  const submit = () => {
+    const filled = [fullName, displayName, town].every((v) => v.trim().length >= 2);
+    setMissing(!filled);
+    if (!filled) return;
+    register.mutate({
+      kind,
+      full_name: fullName.trim(),
+      display_name: displayName.trim(),
+      region,
+      town: town.trim(),
+      language: lang,
+    });
+  };
+
+  return (
+    <>
+      <Text accessibilityRole="header" size={26} weight={800} style={styles.title}>
+        {t('sell.register.title')}
+      </Text>
+      <Text size={15} weight={800} style={styles.question}>
+        {t('sell.register.kind')}
+      </Text>
+      {(['farmer', 'cooperative'] as const).map((k) => (
+        <Pressable
+          key={k}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: kind === k }}
+          onPress={() => setKind(k)}
+          style={[styles.kind, kind === k && styles.kindOn]}
+        >
+          <Text size={16} weight={700}>
+            {t(`sell.register.${k}`)}
+          </Text>
+          <Text size={13} muted style={styles.kindText}>
+            {t(`sell.register.${k}Text`)}
+          </Text>
+        </Pressable>
+      ))}
+      <View style={styles.fields}>
+        <Field
+          label={t(kind === 'farmer' ? 'sell.register.yourName' : 'sell.register.contactPerson')}
+          value={fullName}
+          onChangeText={setFullName}
+          autoComplete="name"
+          maxLength={80}
+        />
+        <Field
+          label={t(kind === 'farmer' ? 'sell.register.farmName' : 'sell.register.coopName')}
+          hint={t('sell.register.shopHint')}
+          value={displayName}
+          onChangeText={setDisplayName}
+          maxLength={80}
+        />
+        <View style={styles.region}>
+          <Text size={13} weight={700} style={styles.regionLabel}>
+            {t('sell.register.region')}
+          </Text>
+          <SelectPill
+            label={t('sell.register.region')}
+            value={region}
+            options={options}
+            onChange={setRegion}
+          />
+        </View>
+        <Field label={t('sell.register.town')} value={town} onChangeText={setTown} maxLength={80} />
+      </View>
+      {missing ? (
+        <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">
+          {t('sell.register.missing')}
+        </Text>
+      ) : null}
+      {register.isError ? (
+        <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">
+          {t('sell.register.failed')}
+        </Text>
+      ) : null}
+      <Button label={t('sell.register.submit')} disabled={register.isPending} onPress={submit} />
+      <Text size={12} muted style={styles.note}>
+        {t('sell.register.note')}
+      </Text>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { marginBottom: 16 },
+  question: { marginBottom: 10 },
+  kind: {
+    backgroundColor: colors.white,
+    borderRadius: radii.hero,
+    borderWidth: 1.5,
+    borderColor: colors.inputBorder,
+    padding: 14,
+    marginBottom: 10,
+  },
+  kindOn: { borderColor: colors.primary },
+  kindText: { marginTop: 4, lineHeight: 18 },
+  fields: { marginTop: 14 },
+  region: { marginBottom: 16, alignItems: 'flex-start' },
+  regionLabel: { marginBottom: 6 },
+  error: { color: colors.danger, marginBottom: 12 },
+  note: { marginTop: 16, textAlign: 'center', lineHeight: 18 },
+});
