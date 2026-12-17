@@ -70,3 +70,14 @@ pub async fn remove(
     .rows_affected();
     Ok(rows > 0)
 }
+
+/// Is this file already recorded as a photo of this listing?
+pub async fn has_key(db: &PgPool, listing_id: &str, key: &str) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM listing_images WHERE listing_id = $1::uuid AND object_key = $2)",
+    )
+    .bind(listing_id)
+    .bind(key)
+    .fetch_one(db)
+    .await
+}

@@ -57,7 +57,13 @@ impl Storage {
         ring::rand::SystemRandom::new()
             .fill(&mut bytes)
             .expect("random bytes");
-        format!("listings/{listing_id}/{}.{extension}", hex(&bytes))
+        Self::key_for(listing_id, &hex(&bytes), extension)
+    }
+
+    /// The file name for a given 32-character id (the app can pick it, so a retry of the same
+    /// photo writes the same file instead of a second one).
+    pub fn key_for(listing_id: &str, name: &str, extension: &str) -> String {
+        format!("listings/{listing_id}/{name}.{extension}")
     }
 
     pub fn upload_form(&self, key: &str, content_type: &str, now_secs: i64) -> UploadForm {

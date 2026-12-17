@@ -71,6 +71,9 @@ pub async fn submit(
 #[derive(Deserialize)]
 pub struct UploadRequest {
     content_type: String,
+    /// A UUID the app makes up for this photo; the same one again means the same file.
+    #[serde(default)]
+    client_id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -87,8 +90,15 @@ pub async fn photo_upload(
 ) -> Result<Json<UploadForm>, ApiError> {
     let Json(req) = body.map_err(|_| ApiError::BadRequest("invalid_body"))?;
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
-    let form =
-        photos::upload_form(db, state.storage.as_deref(), &user, &id, &req.content_type).await?;
+    let form = photos::upload_form(
+        db,
+        state.storage.as_deref(),
+        &user,
+        &id,
+        &req.content_type,
+        req.client_id.as_deref(),
+    )
+    .await?;
     Ok(Json(form))
 }
 

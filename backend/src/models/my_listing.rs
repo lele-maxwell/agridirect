@@ -23,6 +23,10 @@ pub struct ListingInput {
     pub price: Option<f64>,
     /// `YYYY-MM-DD`.
     pub available_until: String,
+    /// Made up by the app for a new listing and sent on every try, so a retry after a lost
+    /// answer finds the listing instead of making a second one.
+    #[serde(default)]
+    pub client_key: Option<String>,
 }
 
 #[derive(FromRow, Serialize)]

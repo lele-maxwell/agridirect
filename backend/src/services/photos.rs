@@ -119,6 +119,7 @@ pub async fn upload_form(
     user: &AuthUser,
     listing_id: &str,
     content_type: &str,
+    client_id: Option<&str>,
 ) -> Result<UploadForm, ApiError> {
     let store = store.ok_or(ApiError::Unavailable)?;
     let ext = content_type_ok(content_type).ok_or(ApiError::BadRequest("invalid_type"))?;
@@ -126,7 +127,14 @@ pub async fn upload_form(
     if repo::count(db, listing_id).await? >= repo::MAX_PHOTOS {
         return Err(ApiError::Conflict("too_many_photos"));
     }
-    let key = Storage::new_key(listing_id, ext);
+    let key = match client_id {
+        // The app picked the name, so repeating the upload of one photo gives one file.
+        Some(c) if is_uuid(c) => {
+            Storage::key_for(listing_id, &c.replace('-', "").to_lowercase(), ext)
+        }
+        Some(_) => return Err(ApiError::BadRequest("invalid_client_id")),
+        None => Storage::new_key(listing_id, ext),
+    };
     Ok(store.upload_form_now(&key, content_type))
 }
 
@@ -147,7 +155,10 @@ pub async fn add(
         return Err(ApiError::BadRequest("photo_not_uploaded"));
     }
     if !repo::add(db, &user.id, listing_id, key).await? {
-        return Err(ApiError::Conflict("too_many_photos"));
+        // A repeat of a photo already recorded is fine; otherwise the listing is full.
+        if !repo::has_key(db, listing_id, key).await? {
+            return Err(ApiError::Conflict("too_many_photos"));
+        }
     }
     my_listings::one(db, Some(store), user, listing_id).await
 }
@@ -195,5 +206,12 @@ mod tests {
         assert_eq!(content_type_ok("image/jpeg"), Some("jpg"));
         assert_eq!(content_type_ok("image/svg+xml"), None);
         assert_eq!(content_type_ok("text/html"), None);
+    }
+
+    #[test]
+    fn a_name_picked_by_the_app_is_a_valid_key() {
+        let c = "A1B2C3D4-0000-4000-8000-0123456789AB";
+        let key = Storage::key_for(L, &c.replace('-', "").to_lowercase(), "jpg");
+        assert!(key_is_for(&key, L));
     }
 }

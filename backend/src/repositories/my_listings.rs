@@ -62,11 +62,12 @@ pub async fn create(
     sqlx::query_scalar(
         "INSERT INTO listings (owner_id, category_id, region_id, town, title_en, title_fr,
              description_en, description_fr, quantity, unit, min_order_qty, price, price_unit,
-             available_until, status)
+             available_until, status, client_key)
          SELECT p.id, c.id, p.region_id, p.town, $3, $3, $4, $4, $5::float8, $6, $7::float8,
-                $8::float8, CASE WHEN $8::float8 IS NULL THEN NULL ELSE $6 END, $9::date, 'draft'
+                $8::float8, CASE WHEN $8::float8 IS NULL THEN NULL ELSE $6 END, $9::date, 'draft', $10::uuid
          FROM profiles p, produce_categories c
          WHERE p.id = $1::uuid AND c.slug = $2 AND c.active
+         ON CONFLICT (owner_id, client_key) WHERE client_key IS NOT NULL DO NOTHING
          RETURNING id::text",
     )
     .bind(owner)
@@ -78,6 +79,22 @@ pub async fn create(
     .bind(l.min_order_qty)
     .bind(l.price)
     .bind(&l.available_until)
+    .bind(&l.client_key)
+    .fetch_optional(db)
+    .await
+}
+
+/// The id of the listing this seller already made with this key, if any.
+pub async fn id_by_client_key(
+    db: &PgPool,
+    owner: &str,
+    key: &str,
+) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT id::text FROM listings WHERE owner_id = $1::uuid AND client_key = $2::uuid",
+    )
+    .bind(owner)
+    .bind(key)
     .fetch_optional(db)
     .await
 }

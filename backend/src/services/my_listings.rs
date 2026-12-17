@@ -60,6 +60,11 @@ pub fn clean_listing(mut l: ListingInput) -> Result<ListingInput, ApiError> {
     {
         return Err(ApiError::BadRequest("invalid_price"));
     }
+    if let Some(k) = &l.client_key
+        && !is_uuid(k)
+    {
+        return Err(ApiError::BadRequest("invalid_client_key"));
+    }
     if !is_date(&l.available_until) {
         return Err(ApiError::BadRequest("invalid_date"));
     }
@@ -127,9 +132,16 @@ pub async fn create(
 ) -> Result<MyListing, ApiError> {
     require_seller(db, user).await?;
     let l = checked(db, l).await?;
-    let id = repo::create(db, &user.id, &l)
-        .await?
-        .ok_or(ApiError::BadRequest("invalid_category"))?;
+    let id = match repo::create(db, &user.id, &l).await? {
+        Some(id) => id,
+        // Nothing was made: either this is a retry of a listing that exists, or the category is wrong.
+        None => match &l.client_key {
+            Some(k) => repo::id_by_client_key(db, &user.id, k)
+                .await?
+                .ok_or(ApiError::BadRequest("invalid_category"))?,
+            None => return Err(ApiError::BadRequest("invalid_category")),
+        },
+    };
     one(db, store, user, &id).await
 }
 
@@ -226,6 +238,7 @@ mod tests {
             min_order_qty: 5.0,
             price: Some(1400.0),
             available_until: "2027-03-01".into(),
+            client_key: None,
         }
     }
 
@@ -248,6 +261,7 @@ mod tests {
             |l| l.available_until = "2027-02-30".into(),
             |l| l.available_until = "1/3/2027".into(),
             |l| l.description = "x".repeat(601),
+            |l| l.client_key = Some("not-a-uuid".into()),
         ];
         for change in cases {
             let mut l = good();
