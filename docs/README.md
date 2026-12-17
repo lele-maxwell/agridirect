@@ -6,6 +6,7 @@ Start here. Everything we decided about the product, the design and the technica
 |---|---|
 | [product/original-spec.md](product/original-spec.md) | The founder's requirements brief (v1.0), as written. |
 | [product/product-and-design.md](product/product-and-design.md) | Roles, buyer, farmer and admin flows, every page, the design guide (colours, type, components) and open items. **Wins over the spec where they differ.** |
+| [features/](features/) | One short note per feature, written before the code (copy of `templates/feature.md`). |
 | [architecture/architecture.md](architecture/architecture.md) | Stack, system architecture, data model, API, auth, storage, notifications, PWA and offline, bundles, hosting and cost, phased plan, open decisions. |
 | [architecture/deployment.md](architecture/deployment.md) | The server, the containers and their memory limits, how a deploy works, first-time server setup. |
 | [architecture/ci-cd.md](architecture/ci-cd.md) | Branches, every GitHub Actions workflow, releases, images, repository secrets. |
