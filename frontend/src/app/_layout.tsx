@@ -6,12 +6,16 @@ import { Platform } from 'react-native';
 
 import { AuthProvider } from '../auth/AuthProvider';
 import '../i18n';
+import { persistQueries, restoreQueries } from '../pwa/persist';
 import { fontFiles } from '../theme/fonts';
 
 // Fetched lists are kept for a minute and shown again at once; a failed request is tried once more.
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1 } },
 });
+
+restoreQueries(queryClient);
+persistQueries(queryClient);
 
 // The root of the app: loads the Inter fonts, then shows the page.
 export default function RootLayout() {

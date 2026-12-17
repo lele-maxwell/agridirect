@@ -51,7 +51,7 @@ export function MyProduce() {
         </View>
       ) : null}
       {mine.isPending ? <StateNotice kind="loading" /> : null}
-      {mine.isError ? <StateNotice kind="error" onRetry={() => void mine.refetch()} /> : null}
+      {mine.isError && !mine.data ? <StateNotice kind="error" onRetry={() => void mine.refetch()} /> : null}
       {mine.data?.length === 0 ? (
         <Text size={14} muted>
           {t('sell.listing.none')}

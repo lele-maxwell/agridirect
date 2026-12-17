@@ -23,7 +23,8 @@ export function AccountPanel() {
   const [confirming, setConfirming] = useState(false);
 
   if (me.isPending) return null;
-  if (me.isError) return <StateNotice kind="error" onRetry={() => void me.refetch()} />;
+  // With a saved copy (no network), show it instead of an error.
+  if (me.isError && !me.data) return <StateNotice kind="error" onRetry={() => void me.refetch()} />;
 
   const isAdmin = auth.user?.roles.includes('admin') ?? false;
   const profile = me.data.profile;

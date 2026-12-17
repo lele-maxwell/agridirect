@@ -52,12 +52,21 @@ interface TokenResponse {
   expires_in: number;
 }
 
+/** Keycloak said no (the session ended or was signed out elsewhere). Not the same as "no network". */
+export class TokenRefused extends Error {
+  constructor(readonly status: number) {
+    super(`token request refused: ${status}`);
+  }
+}
+
 async function tokenRequest(body: Record<string, string>, now: number): Promise<Tokens> {
   const res = await fetch(endpoint('token'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: clientId, ...body }).toString(),
   });
+  // 400 to 403 is Keycloak refusing; anything else (5xx, no network) is worth trying again later.
+  if (res.status >= 400 && res.status <= 403) throw new TokenRefused(res.status);
   if (!res.ok) throw new Error(`token request failed: ${res.status}`);
   const t = (await res.json()) as TokenResponse;
   return {

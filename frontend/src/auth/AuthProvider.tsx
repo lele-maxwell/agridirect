@@ -5,7 +5,8 @@ import { Platform } from 'react-native';
 
 import { useLang } from '../hooks/useFormat';
 import { beginSignIn, completeSignIn, redirectUriFor } from './flow';
-import { logoutUrl, refreshTokens, type Tokens } from './oidc';
+import { logoutUrl, refreshTokens, TokenRefused, type Tokens } from './oidc';
+import { clearPersisted } from '../pwa/persist';
 import { SESSION_KEY, deviceStore } from './storage';
 import { claimsOf, type TokenUser } from './tokens';
 
@@ -44,6 +45,8 @@ const RENEW_BEFORE_MS = 30_000;
 interface Stored {
   refreshToken: string;
   idToken: string;
+  /** Who was signed in, so the app can open offline (display only; the API checks the token). */
+  user?: TokenUser;
 }
 
 const readStored = (): Stored | null => {
@@ -71,14 +74,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const accept = useCallback((t: Tokens) => {
     tokens.current = t;
-    deviceStore.set(SESSION_KEY, JSON.stringify({ refreshToken: t.refreshToken, idToken: t.idToken }));
-    setUser(claimsOf(t.accessToken));
+    const who = claimsOf(t.accessToken);
+    const saved: Stored = { refreshToken: t.refreshToken, idToken: t.idToken, user: who ?? undefined };
+    deviceStore.set(SESSION_KEY, JSON.stringify(saved));
+    setUser(who);
     setStatus('signedIn');
   }, []);
 
   const forget = useCallback(() => {
     tokens.current = null;
     deviceStore.remove(SESSION_KEY);
+    clearPersisted();
     setUser(null);
     setStatus('signedOut');
   }, []);
@@ -102,8 +108,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!stored) return setStatus('signedOut');
       try {
         accept(await refreshTokens(stored.refreshToken));
-      } catch {
-        forget(); // the session ended (signed out elsewhere, or too long ago)
+      } catch (error) {
+        if (error instanceof TokenRefused || !stored.user) {
+          forget(); // the session ended (signed out elsewhere, or too long ago)
+        } else {
+          // No network right now: stay signed in on what this device knows. A token is fetched
+          // when it is needed and the network is back.
+          setUser(stored.user);
+          setStatus('signedIn');
+        }
       }
     })();
     return () => {
@@ -115,15 +128,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const getAccessToken = useCallback(async () => {
     const current = tokens.current;
-    if (!current) return null;
-    if (current.expiresAt - RENEW_BEFORE_MS > Date.now()) return current.accessToken;
-    renewing.current ??= refreshTokens(current.refreshToken)
+    if (current && current.expiresAt - RENEW_BEFORE_MS > Date.now()) return current.accessToken;
+    // Renew with the refresh token in memory, or the stored one (started with no network).
+    const refreshToken = current?.refreshToken ?? readStored()?.refreshToken;
+    if (!refreshToken) return null;
+    renewing.current ??= refreshTokens(refreshToken)
       .then((fresh) => {
         accept(fresh);
         return fresh.accessToken;
       })
-      .catch(() => {
-        forget();
+      .catch((error) => {
+        // Only Keycloak saying no ends the session; a network problem just means "not now".
+        if (error instanceof TokenRefused) forget();
         return null;
       })
       .finally(() => {
