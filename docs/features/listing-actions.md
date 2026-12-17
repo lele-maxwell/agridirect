@@ -1,6 +1,6 @@
 # Feature: Listing actions (pause, resume, sold out, renew, delete)
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-17
 
 Follows "Manage a listing" and the status table in `docs/product/product-and-design.md`.
@@ -41,3 +41,9 @@ Automatic reminders and expiry (Phase 4 "Keep listings fresh"), "Needs confirmat
 
 ## Open questions
 None.
+
+## Notes on what was built
+- API: `repositories/`, `services/` and `handlers/listing_actions.rs`; routes `POST /api/v1/me/listings/{id}/action` and `DELETE /api/v1/me/listings/{id}`. Each action is one guarded `UPDATE` that only matches an allowed starting state, so two taps at once cannot do harm.
+- App: `features/sell/ListingActions.tsx` under each card in My produce; delete asks in place ("Yes, delete" / "Keep it"). The buttons are disabled with a short note while offline. When no space is left, the notice now says to delete one to free a space.
+- **Tried for real** (headless Chromium, signed in as a test seller, real API): Pause hides the listing from the public list, Sold out hides it, Renew brings it back, Pause then Resume brings it back; "Keep it" keeps the listing, "Yes, delete" removes it. The API answered: bad action 400, Pause on a draft 409 `not_allowed_now`, no token 401, another seller's listing or a made-up id 404 (for both actions and delete), Resume after the date passed 409 `listing_expired`, Renew from that state 200, delete 204 and a second delete 404.
+- **Not tried:** French text on screen, the deleted listing's photo files (they stay in storage until the cleanup job exists), the quota number moving after a delete in the browser (the list and quota are refreshed after a delete; the count itself comes from the same query as before).

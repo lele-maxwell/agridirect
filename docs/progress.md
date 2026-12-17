@@ -36,6 +36,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 
 ## Phase 4 – Retention and money
 
+- [x] Listing actions: pause, resume, mark sold out, renew, delete (frees a space)
 - [ ] Refresh reminders and expiry, Web Push
 - [ ] Admin users table, block buyer, reports, audit log
 - [ ] Choose the Mobile Money provider; bundles
