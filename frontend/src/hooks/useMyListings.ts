@@ -5,7 +5,13 @@ import { useEffect, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 
 import { getJson, sendJson } from '../api/client';
-import type { ApiListingInput, ApiListingReview, ApiMyListing, ApiQuota } from '../api/types';
+import type {
+  ApiListingInput,
+  ApiListingReview,
+  ApiMyListing,
+  ApiQuota,
+  ApiSellerRequest,
+} from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { enqueue, flushQueue, useQueued } from '../features/sell/outbox/queue';
 import { newId } from '../features/sell/outbox/ids';
@@ -30,6 +36,16 @@ export function useMyListings(enabled: boolean) {
     queryKey: ['my-listings'],
     enabled,
     queryFn: () => withToken((token) => getJson<ApiMyListing[]>('/me/listings', token)),
+  });
+}
+
+// Who asked about this seller's produce (Call and WhatsApp taps), newest first.
+export function useMyRequests(enabled: boolean) {
+  const withToken = useWithToken();
+  return useQuery({
+    queryKey: ['my-requests'],
+    enabled,
+    queryFn: () => withToken((token) => getJson<ApiSellerRequest[]>('/me/requests', token)),
   });
 }
 

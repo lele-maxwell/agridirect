@@ -170,3 +170,12 @@ export interface ApiActivity {
   detail: string | null;
   created_at: string;
 }
+
+/** One line of a seller's request log. The buyer's phone is never in it. */
+export interface ApiSellerRequest {
+  id: string;
+  channel: 'call' | 'whatsapp';
+  buyer_name: string;
+  listing_title: string | null;
+  created_at: string;
+}

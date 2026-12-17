@@ -5,12 +5,13 @@ import { Button } from '../../components/Button';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useGo } from '../../hooks/useGo';
-import { useMyListings, useOutboxSync, useQuota } from '../../hooks/useMyListings';
+import { useMyListings, useMyRequests, useOutboxSync, useQuota } from '../../hooks/useMyListings';
 import { useOnline } from '../../hooks/useOnline';
 import { useQueued } from './outbox/queue';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { ListingActions } from './ListingActions';
+import { thisWeek } from './requestTime';
 import { ListingStatus } from './ListingStatus';
 
 // An approved seller's produce: a big Add button and their listings.
@@ -19,6 +20,7 @@ export function MyProduce() {
   const go = useGo();
   const mine = useMyListings(true);
   const quota = useQuota(true);
+  const requests = useMyRequests(true);
   const online = useOnline();
   const waiting = useQueued();
   useOutboxSync(true, online);
@@ -32,6 +34,18 @@ export function MyProduce() {
             limit: quota.data.limit,
           })}
         </Text>
+      ) : null}
+      {requests.data ? (
+        <Pressable accessibilityRole="button" onPress={() => go('/sell/requests')} style={styles.requests}>
+          <Text size={15} weight={800}>
+            {t('sell.requests.title')}
+          </Text>
+          <Text size={13} muted>
+            {requests.data.length === 0
+              ? t('sell.requests.none')
+              : t('sell.requests.week', { count: thisWeek(requests.data.map((r) => r.created_at)) })}
+          </Text>
+        </Pressable>
       ) : null}
       <Text size={19} weight={800} style={styles.heading}>
         {t('sell.listing.mine')}
@@ -79,6 +93,14 @@ export function MyProduce() {
 const styles = StyleSheet.create({
   box: { marginTop: 6, marginBottom: 20 },
   heading: { marginTop: 22, marginBottom: 10 },
+  requests: {
+    backgroundColor: colors.white,
+    borderRadius: radii.hero,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+    marginTop: 14,
+  },
   spaces: { marginTop: 12, color: colors.textSecondary },
   full: { marginTop: 12, color: colors.warning },
   card: {

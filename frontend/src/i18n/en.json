@@ -404,7 +404,19 @@
         "text": "10 listings are free. Tell us when produce is sold or paused, and renew a listing so buyers see it is still available."
       }
     },
-    "reasonSuspended": "Your account is suspended:"
+    "reasonSuspended": "Your account is suspended:",
+    "requests": {
+      "title": "Buyer requests",
+      "note": "Buyers’ phone numbers are not shown. Answer calls and WhatsApp messages as usual.",
+      "empty": "No requests yet. When a buyer taps Call or WhatsApp on your produce, it shows here.",
+      "called": "Called you",
+      "whatsapp": "Messaged you on WhatsApp",
+      "shopPage": "Your shop page",
+      "back": "Back to my account",
+      "none": "None yet",
+      "week_one": "{{count}} this week",
+      "week_other": "{{count}} this week"
+    }
   },
   "admin": {
     "open": "Review new sellers",

@@ -6,7 +6,7 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { deviceStore } from '../auth/storage';
 
 const KEY = 'agridirect.saved-queries';
-const SAVED = new Set(['me', 'my-listings', 'quota']);
+const SAVED = new Set(['me', 'my-listings', 'quota', 'my-requests']);
 
 type Saved = Record<string, { key: QueryKey; data: unknown }>;
 

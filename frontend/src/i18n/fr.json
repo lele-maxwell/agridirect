@@ -404,7 +404,19 @@
         "text": "10 annonces sont gratuites. Dites-nous quand un produit est vendu ou en pause, et renouvelez une annonce pour montrer qu’elle est toujours disponible."
       }
     },
-    "reasonSuspended": "Votre compte est suspendu :"
+    "reasonSuspended": "Votre compte est suspendu :",
+    "requests": {
+      "title": "Demandes d’acheteurs",
+      "note": "Les numéros des acheteurs ne sont pas affichés. Répondez aux appels et aux messages WhatsApp comme d’habitude.",
+      "empty": "Aucune demande pour l’instant. Quand un acheteur touche Appeler ou WhatsApp sur vos produits, elle apparaît ici.",
+      "called": "Vous a appelé",
+      "whatsapp": "Vous a écrit sur WhatsApp",
+      "shopPage": "Votre page boutique",
+      "back": "Retour à mon compte",
+      "none": "Aucune pour l’instant",
+      "week_one": "{{count}} cette semaine",
+      "week_other": "{{count}} cette semaine"
+    }
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",
