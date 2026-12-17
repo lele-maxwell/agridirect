@@ -13,6 +13,8 @@ pub struct Config {
     /// PostgreSQL connection string. When missing, the API starts without a
     /// database (only `/health` works), which is how the CI smoke test runs it.
     pub database_url: Option<String>,
+    /// `SEED_DEMO_DATA=true` loads the fictional demo sellers and listings. Development only.
+    pub seed_demo_data: bool,
 }
 
 impl Config {
@@ -24,9 +26,11 @@ impl Config {
             Err(_) => 3000,
         };
         let database_url = std::env::var("DATABASE_URL").ok().filter(|s| !s.is_empty());
+        let seed_demo_data = std::env::var("SEED_DEMO_DATA").is_ok_and(|v| v == "true");
         Ok(Self {
             addr: SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), port),
             database_url,
+            seed_demo_data,
         })
     }
 }

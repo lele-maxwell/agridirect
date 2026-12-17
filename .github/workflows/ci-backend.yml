@@ -64,6 +64,7 @@ jobs:
           --health-interval 5s --health-retries 20
     env:
       DATABASE_URL: postgres://agridirect:ci-only-password@localhost:5432/agridirect
+      SEED_DEMO_DATA: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions-rust-lang/setup-rust-toolchain@v1
@@ -71,11 +72,21 @@ jobs:
           rust-src-dir: backend
           cache-workspaces: backend
       - run: cargo build --locked
-      - name: Start the API, run the migrations, check /ready
+      - name: Start the API (migrations and demo data), check /ready and the public API
         run: |
           ./target/debug/agridirect-backend > backend.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://localhost:3000/ready && exit 0; sleep 1; done
-          cat backend.log; exit 1
+          ready=false
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/ready; then ready=true; break; fi
+            sleep 1
+          done
+          $ready || { cat backend.log; exit 1; }
+          api=http://localhost:3000/api/v1
+          test "$(curl -fsS $api/listings | jq length)" = 8
+          test "$(curl -fsS "$api/listings?category=cocoa" | jq length)" = 1
+          test "$(curl -s -o /dev/null -w '%{http_code}' $api/listings/not-an-id)" = 404
+          # no phone number or email may reach the public
+          ! curl -fsS $api/listings | grep -q -E '\+237|phone|@'
 
   build:
     name: Backend Build

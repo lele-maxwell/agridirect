@@ -1,9 +1,14 @@
-//! AgriDirect API. For now it answers `/health` and `/ready` and runs the
-//! database migrations, so CI, Docker and the deploy have something to run.
+//! AgriDirect API: `/health`, `/ready`, the public read-only listing routes under `/api/v1`,
+//! and the database migrations at start.
 
 mod config;
+mod error;
 mod handlers;
+mod models;
+mod repositories;
 mod routes;
+mod seed;
+mod services;
 mod state;
 
 use sqlx::postgres::PgPoolOptions;
@@ -27,6 +32,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .await?;
             sqlx::migrate!("./migrations").run(&pool).await?;
             tracing::info!("database connected, migrations applied");
+            if config.seed_demo_data {
+                seed::load_demo_data(&pool).await?;
+            }
             Some(pool)
         }
         None => {

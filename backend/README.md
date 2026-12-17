@@ -1,7 +1,9 @@
 # backend/ – the AgriDirect server
 
 Rust: Axum (web framework) and SQLx (PostgreSQL). Sign-in is Keycloak, in [`keycloak/`](keycloak/) (its own image and Java extension); files are in MinIO through the S3 API.
-For now it answers `GET /health` (process is up) and `GET /ready` (database reachable), and runs the migrations in `migrations/` at start. Both are also served under `/api/` for checks through the public proxy.
+It answers `GET /health` (process is up) and `GET /ready` (database reachable), runs the migrations in `migrations/` at start, and serves the public, read-only listing routes under `/api/v1` (`GET /listings`, `/listings/{id}`, `/sellers/{id}`, `/sellers/{id}/listings`; see `docs/features/demo-data-and-public-api.md`). Health checks are also served under `/api/` for checks through the public proxy.
+
+**Demo data:** with `SEED_DEMO_DATA=true` (set in the development `compose.yaml`, never in production) the API loads 4 fictional sellers and 8 listings from `seed/demo.sql` at start. Loading it again changes nothing.
 
 ## Commands
 
@@ -37,6 +39,7 @@ backend/
 │   ├── models/        data shapes (database rows, requests, responses)
 │   └── auth/          checks the Keycloak token, reads user and role
 ├── migrations/        numbered SQL files that build the database
+├── seed/              demo.sql: fictional demo sellers and listings (development only)
 ├── tests/
 └── keycloak/          sign-in service: Keycloak image, phone-OTP extension, realm (own README)
 ```

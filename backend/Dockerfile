@@ -12,6 +12,7 @@ RUN mkdir src && echo 'fn main() {}' > src/main.rs \
  && cargo build --release --locked \
  && rm -rf src
 COPY migrations ./migrations
+COPY seed ./seed
 COPY src ./src
 ARG VERSION=dev
 ENV AGRIDIRECT_VERSION=$VERSION
