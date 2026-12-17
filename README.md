@@ -38,7 +38,17 @@ Useful commands:
 ./scripts/stack.sh --help              # everything else
 ```
 
-## More
+## Read more
 
-- [docs/](docs/README.md): product, design, architecture, CI/CD and deployment
-- [AGENTS.md](AGENTS.md): rules for contributors
+Everything about the project is in [`docs/`](docs/README.md):
+
+| Document | What it explains |
+|---|---|
+| [Original spec](docs/product/original-spec.md) | The founder's requirements brief, as written |
+| [Product and design](docs/product/product-and-design.md) | Who uses AgriDirect, every flow and screen, the design guide |
+| [Architecture](docs/architecture/architecture.md) | Stack, data model, API, sign-in, storage, offline, hosting and cost, build plan |
+| [Deployment](docs/architecture/deployment.md) | The server, containers and memory limits, how to deploy |
+| [CI/CD](docs/architecture/ci-cd.md) | Branches, checks, releases, secrets |
+| [Decisions](docs/architecture/decisions/) | Why each big technical choice was made |
+| [Progress](docs/progress.md) | What is done and what comes next |
+| [AGENTS.md](AGENTS.md) | Rules for everyone who works on the code |

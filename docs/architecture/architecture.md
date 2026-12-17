@@ -1,8 +1,8 @@
 # AgriDirect architecture and tech stack
 
-> Copied on 2026-12-17 from the Claude doc "AgriDirect architecture and tech stack". Changes since that copy:
+> This file is the reference for the technical design. Change it here, in the repository, when a decision changes. Updates since the first version (2026-12-17):
 >
-> - The repository is **public** on GitHub (`lele-maxwell/agridirect`), with the monorepo layout `frontend/`, `backend/`, `backend/keycloak/`, `deploy/`, `docs/`.
+> - The repository is **public** on GitHub (`lele-maxwell/agridirect`), with the layout `frontend/`, `backend/` (with `backend/keycloak/`), `deploy/`, `docs/`, `scripts/`.
 > - MinIO: official images are no longer published, so we run the community fork `pgsty/minio`, pinned ([decision 0002](decisions/0002-minio-image.md)).
 > - Server size is still open: 4 GB (default memory limits) or 8 GB ([deployment.md](deployment.md)).
 
@@ -33,7 +33,40 @@ Two parts of this stack need care, both covered below: the community Keycloak ph
 
 The app talks to two services on the same server: Keycloak for sign-in and the Rust API for everything else. The API checks every Keycloak token itself, and only the API holds the database and MinIO keys.
 
-> Diagram (kept in the original Claude doc): One server runs the API, Keycloak, database and files (system architecture · 3 tiers, 3 outside services)
+```mermaid
+---
+title: One server runs the API, Keycloak, database and files
+---
+flowchart TB
+  subgraph device["Phone or computer: installed PWA"]
+    app["App (Expo web)<br/>EN / FR · Android build later"]
+    sw["Service worker<br/>cached app shell · recent listings"]
+    outbox["Offline outbox<br/>IndexedDB queue · sends when online"]
+  end
+  subgraph vps["One 4 GB server, Docker Compose"]
+    caddy["Caddy<br/>HTTPS certificates · serves PWA files"]
+    api["Rust API (Axum)<br/>validation, roles · jobs, webhooks"]
+    kc["Keycloak 26<br/>phone OTP sign-in · tokens, sessions"]
+    pg[("PostgreSQL<br/>app + Keycloak DBs · full-text search")]
+    minio[("MinIO (S3)<br/>listing photos · seller logos")]
+    backup["Backup job<br/>nightly dump · copied off-site"]
+  end
+  contact(["WhatsApp or Call<br/>buyer talks to seller"])
+  msg["SMS, WhatsApp, Push<br/>OTP, reminders, alerts"]
+  momo["Mobile Money<br/>MTN + Orange, webhook"]
+  offsite["Off-site backup<br/>another provider"]
+  device -- "HTTPS: API calls and sign-in" --> caddy
+  caddy --> api
+  caddy --> kc
+  api --> pg
+  kc --> pg
+  api --> minio
+  device --> contact
+  api --> msg
+  kc --> msg
+  api <--> momo
+  backup --> offsite
+```
 
 - **Public pages** (home, produce, listing detail, seller page) are rendered statically by Expo Router where possible and fetch listings from public API routes that Caddy can cache, so a buyer on 3G sees content quickly.
 - **Writes** (new listing, send request, review) go to the Rust API, which validates input, reads the user and role from the Keycloak token (never from the request body) and enforces ownership in SQL. The database account the API uses cannot change Keycloak’s tables.
@@ -267,8 +300,8 @@ These need maxwell’s answer; the doc uses the recommendation until then.
 
 ## Sources
 
-- AgriDirect requirements brief (spec), v1.0, 10 December 2026
-- [AgriDirect product and design documentation](https://claude.ai/artifact/LKKpVrbwmSR7XoPj7P5Xn3) and [prototype](https://claude.ai/artifact/FSzUpRJDxPtsWYNRyzVZ1C)
+- [AgriDirect requirements brief (spec)](../product/original-spec.md), v1.0, 10 December 2026
+- [AgriDirect product and design documentation](../product/product-and-design.md) and the clickable prototype
 - [keycloak-phone-provider project page](https://awesome.ecosyste.ms/projects/github.com%2Fcooperlyt%2Fkeycloak-phone-provider), [Keycloak issue 29436](https://github.com/keycloak/keycloak/issues/29436)
 - [Expo PWA guide](https://docs.expo.dev/guides/progressive-web-apps/), [MinIO maintenance mode (InfoQ)](https://www.infoq.com/news/2025/12/minio-s3-api-alternatives)
 - [Hetzner 2026 prices](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/), [Contabo Europe prices](https://contabo.com/en/locations/europe), [Twilio SMS pricing for Cameroon](https://www.twilio.com/en-us/sms/pricing/cm), [WhatsApp Business Platform pricing](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing), [Notch Pay Mobile Money](https://developer.notchpay.co/accept-payments/mobile-money)
