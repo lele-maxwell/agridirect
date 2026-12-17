@@ -284,7 +284,8 @@
       "paused": "Paused",
       "sold": "Sold",
       "rejected": "Changes needed",
-      "expired": "Expired"
+      "expired": "Expired",
+      "needs_confirmation": "Needs confirmation"
     },
     "listingHelp": {
       "draft": "Not sent yet. Edit it, then send it for review.",
@@ -363,13 +364,17 @@
         "pause": "Paused. Buyers no longer see it.",
         "resume": "Live again. Buyers can see it.",
         "sold": "Marked sold out. Buyers no longer see it.",
-        "delete": "Deleted. One space is free."
+        "delete": "Deleted. One space is free.",
+        "confirm": "Updated today. Buyers see it as fresh."
       },
       "error": {
         "not_allowed_now": "This listing changed. Reload the page and try again.",
         "listing_expired": "The date has passed. Renew it instead.",
         "unknown": "That did not work. Try again."
-      }
+      },
+      "stillAsk": "Do you still have your {{title}}?",
+      "stillHave": "Yes, I still have it",
+      "soldNo": "No, it is sold"
     },
     "edit": {
       "title": "Edit my details",

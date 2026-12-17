@@ -108,6 +108,8 @@ export interface ApiListingInput {
 export interface ApiMyListing extends ApiListingInput {
   id: string;
   status: ApiListingStatus;
+  /** A live listing not confirmed for a while: ask the seller "still available?". */
+  needs_confirmation: boolean;
   updated_at: string;
   photos: ApiPhoto[];
 }

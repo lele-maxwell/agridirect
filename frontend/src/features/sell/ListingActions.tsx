@@ -11,7 +11,7 @@ import { useDeleteListing, useListingAction, type ListingAction } from '../../ho
 import { useOnline } from '../../hooks/useOnline';
 import { colors } from '../../theme/colors';
 
-// What a seller can do from each state (see docs/features/listing-actions.md). Delete is always there.
+// What a seller can do from each state (a live listing that needs confirming gets its own set below) (see docs/features/listing-actions.md). Delete is always there.
 const actionsFor: Partial<Record<ApiListingStatus, ListingAction[]>> = {
   active: ['renew', 'pause', 'sold'],
   paused: ['resume', 'sold'],
@@ -29,6 +29,18 @@ export function ListingActions({ listing }: { listing: ApiMyListing }) {
   const [asking, setAsking] = useState(false);
   const busy = act.isPending || remove.isPending;
   const failed = act.error ?? remove.error;
+
+  // A live listing nobody confirmed for a while: ask the seller first, in plain words.
+  const stale = listing.status === 'active' && listing.needs_confirmation;
+  const actions = stale
+    ? (['confirm', 'sold', 'pause'] as ListingAction[])
+    : (actionsFor[listing.status] ?? []);
+  const label = (a: ListingAction) =>
+    a === 'confirm'
+      ? 'sell.actions.stillHave'
+      : stale && a === 'sold'
+        ? 'sell.actions.soldNo'
+        : `sell.actions.${a}`;
 
   const run = (action: ListingAction) =>
     act.mutate({ id: listing.id, action }, { onSuccess: () => toast(t(`sell.actions.done.${action}`)) });
@@ -65,12 +77,17 @@ export function ListingActions({ listing }: { listing: ApiMyListing }) {
 
   return (
     <View style={styles.box}>
+      {stale ? (
+        <Text size={14} weight={700} style={styles.ask}>
+          {t('sell.actions.stillAsk', { title: listing.title })}
+        </Text>
+      ) : null}
       <View style={styles.row}>
-        {(actionsFor[listing.status] ?? []).map((a) => (
+        {actions.map((a) => (
           <Button
             key={a}
-            label={t(`sell.actions.${a}`)}
-            variant={a === 'renew' || a === 'resume' ? 'smallPrimary' : 'small'}
+            label={t(label(a))}
+            variant={a === 'renew' || a === 'resume' || a === 'confirm' ? 'smallPrimary' : 'small'}
             height={40}
             size={13}
             disabled={busy || !online}
@@ -111,4 +128,5 @@ const styles = StyleSheet.create({
   box: { marginTop: 12 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   note: { marginTop: 8 },
+  ask: { marginBottom: 4 },
 });

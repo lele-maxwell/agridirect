@@ -284,7 +284,8 @@
       "paused": "En pause",
       "sold": "Vendu",
       "rejected": "Changements demandés",
-      "expired": "Expiré"
+      "expired": "Expiré",
+      "needs_confirmation": "À confirmer"
     },
     "listingHelp": {
       "draft": "Pas encore envoyée. Modifiez-la, puis envoyez-la pour vérification.",
@@ -363,13 +364,17 @@
         "pause": "En pause. Les acheteurs ne la voient plus.",
         "resume": "De nouveau en ligne. Les acheteurs la voient.",
         "sold": "Marquée épuisée. Les acheteurs ne la voient plus.",
-        "delete": "Supprimée. Une place est libre."
+        "delete": "Supprimée. Une place est libre.",
+        "confirm": "Mis à jour aujourd’hui. Les acheteurs la voient à jour."
       },
       "error": {
         "not_allowed_now": "Cette annonce a changé. Rechargez la page et réessayez.",
         "listing_expired": "La date est dépassée. Renouvelez-la plutôt.",
         "unknown": "Cela n’a pas marché. Réessayez."
-      }
+      },
+      "stillAsk": "Avez-vous toujours votre {{title}} ?",
+      "stillHave": "Oui, j’en ai encore",
+      "soldNo": "Non, c’est vendu"
     },
     "edit": {
       "title": "Modifier mes informations",

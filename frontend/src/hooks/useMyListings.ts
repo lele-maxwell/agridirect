@@ -152,7 +152,7 @@ export function useRemovePhoto(listingId: string) {
   });
 }
 
-export type ListingAction = 'pause' | 'resume' | 'sold' | 'renew';
+export type ListingAction = 'pause' | 'resume' | 'sold' | 'renew' | 'confirm';
 
 // Pause, resume, mark sold out or renew a listing that is already live (needs the network).
 export function useListingAction() {

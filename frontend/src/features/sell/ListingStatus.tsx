@@ -15,11 +15,18 @@ const ink: Record<ApiListingStatus, string> = {
 };
 
 // Status as coloured text, never a coloured tile.
-export function ListingStatus({ status }: { status: ApiListingStatus }) {
+export function ListingStatus({
+  status,
+  needsConfirmation = false,
+}: {
+  status: ApiListingStatus;
+  needsConfirmation?: boolean;
+}) {
   const { t } = useTranslation();
+  const stale = status === 'active' && needsConfirmation;
   return (
-    <Text size={14} weight={700} color={ink[status]}>
-      {t(`sell.listingStatus.${status}`)}
+    <Text size={14} weight={700} color={stale ? colors.warning : ink[status]}>
+      {t(stale ? 'sell.listingStatus.needs_confirmation' : `sell.listingStatus.${status}`)}
     </Text>
   );
 }

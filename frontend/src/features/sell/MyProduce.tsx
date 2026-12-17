@@ -67,7 +67,7 @@ export function MyProduce() {
             <Text size={14} muted style={styles.qty}>
               {t(`unit.${l.unit}`, { count: l.quantity, n: l.quantity })}
             </Text>
-            <ListingStatus status={l.status} />
+            <ListingStatus status={l.status} needsConfirmation={l.needs_confirmation} />
           </Pressable>
           <ListingActions listing={l} />
         </View>
