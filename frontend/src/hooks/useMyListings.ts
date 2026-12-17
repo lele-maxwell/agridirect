@@ -1,6 +1,6 @@
 // A seller's own listings, and the admin's review of listings.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import * as ImagePicker from 'expo-image-picker';
 
@@ -12,6 +12,8 @@ import { newId } from '../features/sell/outbox/ids';
 import { shouldRetry } from '../features/sell/outbox/run';
 import { sendOp } from '../features/sell/outbox/send';
 import { preparePhoto, uploadBlob } from '../features/sell/photoUpload';
+
+const RETRY_MS = 15000;
 
 function useWithToken() {
   const { getAccessToken } = useAuth();
@@ -111,16 +113,21 @@ export function useOutboxSync(enabled: boolean, online: boolean) {
   const withToken = useWithToken();
   const client = useQueryClient();
   const waiting = useQueued().length;
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!enabled || !online || waiting === 0) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     void flushQueue(async (op) => {
       await withToken((token) => sendOp(op, token));
     }).then((r) => {
       if (r && r.sent > 0) void client.invalidateQueries({ queryKey: ['my-listings'] });
+      // Still stuck (the phone says online but the server is not reachable): try again soon.
+      if (r?.stopped) timer = setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
     });
-    // withToken is rebuilt each render; the trigger is the three values below.
+    return () => clearTimeout(timer);
+    // withToken is rebuilt each render; the triggers are the values below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, online, waiting]);
+  }, [enabled, online, waiting, attempt]);
 }
 
 export function useRemovePhoto(listingId: string) {
