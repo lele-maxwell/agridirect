@@ -28,7 +28,8 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [ ] OTP rate limits per phone and per IP
 - [ ] Seller registration, onboarding, admin approval
 - [x] Listings with photos (presigned MinIO uploads) and the offline outbox
-- [ ] Buyer one-time verification with offline token; WhatsApp and Call with request logging
+- [x] Buyer one-time verification with offline token; WhatsApp and Call with request logging
+- [ ] Keep the buyer's device token behind an HttpOnly cookie (`device_sessions`) instead of on the device, before launch
 - [ ] Free listing limit
 
 ## Phase 4 – Retention and money
