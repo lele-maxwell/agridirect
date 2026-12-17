@@ -417,5 +417,9 @@
       "name": "Ibrahim S.",
       "role": "Grossiste, Garoua"
     }
+  },
+  "pwa": {
+    "updateReady": "Une nouvelle version est prête.",
+    "update": "Mettre à jour"
   }
 }

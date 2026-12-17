@@ -417,5 +417,9 @@
       "name": "Ibrahim S.",
       "role": "Wholesaler, Garoua"
     }
+  },
+  "pwa": {
+    "updateReady": "A new version is ready.",
+    "update": "Update"
   }
 }
