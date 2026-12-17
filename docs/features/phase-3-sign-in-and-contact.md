@@ -88,4 +88,3 @@ Payments and bundles, push notifications, reports and the admin second factor (P
 **Device sign-in (decision, interim).** The architecture note says the buyer's long-lived device token is kept by the API behind an HttpOnly cookie. For this step buyers use the same sign-in and session storage as sellers (a refresh token on the device, the access token in memory), asking Keycloak for an offline session so the device stays signed in without asking for a code again. The token is a little more exposed to a script on the page than the cookie design. Before launch the cookie design (`device_sessions`, token encrypted by the API) replaces it; it is tracked as a follow-up and does not change the API above.
 
 **Not in step 5.** Rate limits on codes and the real code channel (step 6), blocking buyers and the Users page (Phase 4), "My list" sent by one WhatsApp message, seller stats from requests.
-
