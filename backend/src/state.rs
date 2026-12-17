@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use sqlx::PgPool;
 
-use crate::auth::Verifier;
+use crate::{auth::Verifier, storage::Storage};
 
 #[derive(Clone, Default)]
 pub struct AppState {
@@ -12,4 +12,6 @@ pub struct AppState {
     pub db: Option<PgPool>,
     /// `None` when Keycloak is not configured: every signed-in route then answers 401.
     pub auth: Option<Arc<Verifier>>,
+    /// `None` when photo storage is not configured: photos are then left out and cannot be added.
+    pub storage: Option<Arc<Storage>>,
 }

@@ -23,6 +23,15 @@ pub struct Config {
     pub keycloak_token_issuer: Option<String>,
     /// The app's Keycloak client: tokens issued to any other client are refused.
     pub keycloak_client_id: String,
+    /// Photo storage (MinIO): where the API reaches it, where browsers reach it, and the keys.
+    pub s3: Option<S3Config>,
+}
+
+pub struct S3Config {
+    pub endpoint: String,
+    pub public_url: String,
+    pub access_key: String,
+    pub secret_key: String,
 }
 
 impl Config {
@@ -41,6 +50,22 @@ impl Config {
         let keycloak_token_issuer = var("KEYCLOAK_TOKEN_ISSUER");
         let keycloak_client_id =
             var("KEYCLOAK_CLIENT_ID").unwrap_or_else(|| "agridirect-frontend".to_string());
+        let s3 = match (
+            var("S3_ENDPOINT"),
+            var("S3_PUBLIC_URL"),
+            var("S3_ACCESS_KEY"),
+            var("S3_SECRET_KEY"),
+        ) {
+            (Some(endpoint), Some(public_url), Some(access_key), Some(secret_key)) => {
+                Some(S3Config {
+                    endpoint,
+                    public_url,
+                    access_key,
+                    secret_key,
+                })
+            }
+            _ => None,
+        };
         Ok(Self {
             addr: SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), port),
             database_url,
@@ -49,6 +74,7 @@ impl Config {
             keycloak_issuer_url,
             keycloak_token_issuer,
             keycloak_client_id,
+            s3,
         })
     }
 }

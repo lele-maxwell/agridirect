@@ -12,6 +12,7 @@ mod routes;
 mod seed;
 mod services;
 mod state;
+mod storage;
 
 use std::sync::Arc;
 
@@ -63,13 +64,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tracing::warn!("KEYCLOAK_ISSUER_URL not set: signed-in routes answer 401");
     }
 
+    let storage = config.s3.as_ref().map(|c| {
+        Arc::new(storage::Storage::new(
+            &c.endpoint,
+            &c.public_url,
+            &c.access_key,
+            &c.secret_key,
+        ))
+    });
+    if storage.is_none() {
+        tracing::warn!("S3_* not set: listing photos are off");
+    }
+
     let listener = tokio::net::TcpListener::bind(config.addr).await?;
     tracing::info!(addr = %config.addr, version = config::VERSION, "agridirect-backend listening");
 
     axum::serve(
         listener,
         routes::router(
-            AppState { db, auth },
+            AppState { db, auth, storage },
             cors::AllowedOrigins::parse(&config.cors_allow_origins),
         ),
     )
