@@ -243,6 +243,49 @@ mod tests {
         );
     }
 
+    #[tokio::test]
+    async fn the_users_and_activity_routes_are_for_admins() {
+        let id = "00000000-0000-4000-8000-0000000000d1";
+        let routes = [
+            ("GET", "/api/v1/admin/users".to_string()),
+            ("GET", "/api/v1/admin/activity".to_string()),
+            ("POST", format!("/api/v1/admin/users/{id}/reactivate")),
+        ];
+        for (method, uri) in routes {
+            assert_eq!(send(method, &uri, None, "").await, StatusCode::UNAUTHORIZED);
+            let seller = token_with(json!(["farmer"]));
+            assert_eq!(
+                send(method, &uri, Some(seller), "").await,
+                StatusCode::FORBIDDEN
+            );
+            let admin = token_with(json!(["admin"]));
+            assert_eq!(
+                send(method, &uri, Some(admin), "").await,
+                StatusCode::SERVICE_UNAVAILABLE
+            );
+        }
+        let suspend = format!("/api/v1/admin/users/{id}/suspend");
+        let admin = || Some(token_with(json!(["admin"])));
+        assert_eq!(
+            send(
+                "POST",
+                &suspend,
+                Some(token_with(json!(["buyer"]))),
+                r#"{"reason":"Spam"}"#
+            )
+            .await,
+            StatusCode::FORBIDDEN
+        );
+        assert_eq!(
+            send("POST", &suspend, admin(), "{}").await,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            send("POST", &suspend, admin(), r#"{"reason":"Spam messages"}"#).await,
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+    }
+
     const LISTING: &str = r#"{"category":"cocoa","title":"Dry cocoa beans","quantity":50,"unit":"bag","min_order_qty":5,"price":1400,"available_until":"2027-03-01"}"#;
 
     #[tokio::test]

@@ -7,7 +7,7 @@ use crate::{
     error::ApiError,
     models::my_listing::{ListingInput, ListingReview, MyListing, Quota},
     repositories::my_listings as repo,
-    services::{listings::is_uuid, photos::attach},
+    services::{audit, listings::is_uuid, photos::attach},
     storage::Storage,
 };
 
@@ -237,6 +237,12 @@ pub async fn review(db: &PgPool, user: &AuthUser, id: &str, approve: bool) -> Re
         return Err(ApiError::NotFound);
     }
     if repo::review(db, id, approve).await? {
+        let action = if approve {
+            "listing_approve"
+        } else {
+            "listing_reject"
+        };
+        audit::note(db, user, action, "listing", id, None).await;
         Ok(())
     } else {
         Err(ApiError::NotFound)

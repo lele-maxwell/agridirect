@@ -70,6 +70,19 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
             "/api/v1/admin/sellers/{id}/changes",
             post(handlers::admin::changes),
         )
+        .route("/api/v1/admin/users", get(handlers::admin_users::users))
+        .route(
+            "/api/v1/admin/users/{id}/suspend",
+            post(handlers::admin_users::suspend),
+        )
+        .route(
+            "/api/v1/admin/users/{id}/reactivate",
+            post(handlers::admin_users::reactivate),
+        )
+        .route(
+            "/api/v1/admin/activity",
+            get(handlers::admin_users::activity),
+        )
         .route("/api/v1/admin/requests", get(handlers::contacts::all))
         .route("/api/v1/admin/listings", get(handlers::admin::listings))
         .route(

@@ -7,7 +7,7 @@ use crate::{
     error::ApiError,
     models::profile::{Me, Reason, Registration, SellerReview},
     repositories::profiles::{self as repo, Created, Edited},
-    services::listings::is_uuid,
+    services::{audit, listings::is_uuid},
 };
 
 fn check_id(user: &AuthUser) -> Result<(), ApiError> {
@@ -106,12 +106,16 @@ pub fn clean_reason(r: Reason) -> Result<String, ApiError> {
 
 pub async fn approve(db: &PgPool, user: &AuthUser, id: &str) -> Result<(), ApiError> {
     require_admin(user)?;
-    found(repo::review_seller(db, id, true, None), id).await
+    found(repo::review_seller(db, id, true, None), id).await?;
+    audit::note(db, user, "seller_approve", "seller", id, None).await;
+    Ok(())
 }
 
 pub async fn reject(db: &PgPool, user: &AuthUser, id: &str, reason: &str) -> Result<(), ApiError> {
     require_admin(user)?;
-    found(repo::review_seller(db, id, false, Some(reason)), id).await
+    found(repo::review_seller(db, id, false, Some(reason)), id).await?;
+    audit::note(db, user, "seller_reject", "seller", id, Some(reason)).await;
+    Ok(())
 }
 
 pub async fn ask_changes(
@@ -125,6 +129,7 @@ pub async fn ask_changes(
         return Err(ApiError::NotFound);
     }
     if repo::ask_changes(db, id, reason).await? {
+        audit::note(db, user, "seller_changes", "seller", id, Some(reason)).await;
         Ok(())
     } else {
         Err(ApiError::Conflict("not_pending"))
