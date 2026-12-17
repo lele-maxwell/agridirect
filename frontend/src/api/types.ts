@@ -12,6 +12,11 @@ export interface ApiRegion {
   name: ApiText;
 }
 
+export interface ApiPhoto {
+  id: string;
+  url: string;
+}
+
 export interface ApiListing {
   id: string;
   category: string;
@@ -30,6 +35,7 @@ export interface ApiListing {
   updated_at: string; // 2026-12-17T14:04:24Z
   demo: boolean;
   seller: { id: string; name: string; kind: 'farm' | 'coop' };
+  photos: ApiPhoto[];
 }
 
 export interface ApiSeller {
@@ -100,6 +106,7 @@ export interface ApiMyListing extends ApiListingInput {
   id: string;
   status: ApiListingStatus;
   updated_at: string;
+  photos: ApiPhoto[];
 }
 
 export interface ApiListingReview {
@@ -116,4 +123,5 @@ export interface ApiListingReview {
   available_until: string;
   status: ApiListingStatus;
   created_at: string;
+  photos: ApiPhoto[];
 }

@@ -30,6 +30,7 @@ const api: ApiListing = {
   updated_at: '2026-12-17T14:04:24Z',
   demo: true,
   seller: { id: 's3', name: 'Vina Grain Farmers Group (demo)', kind: 'coop' },
+  photos: [],
 };
 
 describe('amounts', () => {
@@ -145,5 +146,16 @@ describe('sellerHits', () => {
   it('shows nothing without a search or a match', () => {
     expect(sellerHits(rows, '')).toEqual([]);
     expect(sellerHits(rows, 'zzz')).toEqual([]);
+  });
+});
+
+describe('photos', () => {
+  it('uses the first photo, or none', () => {
+    expect(toListing(api, 'en').image).toBeUndefined();
+    const photos = [
+      { id: 'p1', url: 'http://x/a.jpg' },
+      { id: 'p2', url: 'http://x/b.jpg' },
+    ];
+    expect(toListing({ ...api, photos }, 'en').image).toEqual({ uri: 'http://x/a.jpg' });
   });
 });
