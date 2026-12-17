@@ -340,7 +340,9 @@
       "offline": "Saved on this phone. It will be sent when you are online.",
       "sending": "Sending now…",
       "photoKept": "Saved on this phone. It will be sent when you are online."
-    }
+    },
+    "buyerNote": "You are signed in as a buyer. Seller accounts are for farmers and cooperatives.",
+    "buyerName": "Name"
   },
   "admin": {
     "open": "Review new sellers",

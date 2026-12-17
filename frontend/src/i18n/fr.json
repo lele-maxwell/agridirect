@@ -340,7 +340,9 @@
       "offline": "Enregistré sur ce téléphone. Il sera envoyé dès que vous serez en ligne.",
       "sending": "Envoi en cours…",
       "photoKept": "Enregistrée sur ce téléphone. Elle sera envoyée dès que vous serez en ligne."
-    }
+    },
+    "buyerNote": "Vous êtes connecté en tant qu'acheteur. Les comptes vendeur sont pour les agriculteurs et les coopératives.",
+    "buyerName": "Nom"
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",

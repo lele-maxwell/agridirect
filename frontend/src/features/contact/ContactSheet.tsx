@@ -30,7 +30,12 @@ interface Props {
 
 // "Before you contact the seller": name and code once, then Call or WhatsApp. Logging happens
 // when the buyer presses the final button, and only then does the seller's number arrive.
-export function ContactSheet({ channel, subject, target, onClose }: Props) {
+export function ContactSheet({ channel: asked, subject, target, onClose }: Props) {
+  // Keep showing the last choice while the sheet fades out.
+  const [last, setLast] = useState<Channel>('call');
+  if (asked && asked !== last) setLast(asked);
+  const channel = asked;
+  const shown = asked ?? last;
   const { t } = useTranslation();
   const auth = useAuth();
   const me = useMe();
@@ -87,10 +92,10 @@ export function ContactSheet({ channel, subject, target, onClose }: Props) {
           </>
         )}
         <Text size={13} muted style={styles.intro}>
-          {t(channel === 'call' ? 'contact.callTip' : 'contact.whatsappTip')}
+          {t(shown === 'call' ? 'contact.callTip' : 'contact.whatsappTip')}
         </Text>
         <Button
-          label={t(channel === 'call' ? 'contact.callNow' : 'contact.openWhatsapp')}
+          label={t(shown === 'call' ? 'contact.callNow' : 'contact.openWhatsapp')}
           height={54}
           disabled={send.isPending || who.length < 2}
           onPress={() =>

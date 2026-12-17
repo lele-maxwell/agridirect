@@ -29,24 +29,31 @@ export function AccountPanel() {
   const profile = me.data.profile;
   // Admins are not sellers; everyone else without a profile registers first.
   if (!profile && !isAdmin) return <RegisterForm />;
+  // A buyer (made when they first contacted a seller) has no shop and no seller screens.
+  const isBuyer = profile?.role === 'buyer';
 
   const status = profile?.account_status;
   return (
     <>
       <Text accessibilityRole="header" size={26} weight={800} style={styles.title}>
-        {t(status === 'pending' ? 'sell.pendingTitle' : 'sell.account')}
+        {t(status === 'pending' && !isBuyer ? 'sell.pendingTitle' : 'sell.account')}
       </Text>
       {status && status !== 'active' ? (
         <Text size={14} muted style={styles.lead}>
           {t(`sell.text_${status}`)}
         </Text>
       ) : null}
-      {status === 'active' ? <MyProduce /> : null}
+      {isBuyer ? (
+        <Text size={14} muted style={styles.lead}>
+          {t('sell.buyerNote')}
+        </Text>
+      ) : null}
+      {status === 'active' && !isBuyer ? <MyProduce /> : null}
       <View style={styles.card}>
         {profile ? (
           <>
             <Text size={13} muted>
-              {t('sell.shop')}
+              {t(isBuyer ? 'sell.buyerName' : 'sell.shop')}
             </Text>
             <Text size={17} weight={700}>
               {profile.full_name}
