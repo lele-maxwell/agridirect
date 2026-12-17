@@ -13,6 +13,7 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { MyProduce } from './MyProduce';
 import { RegisterForm } from './RegisterForm';
+import { needsWelcome, Welcome } from './Welcome';
 
 // Signed in: register (first time), wait for approval, or see the account.
 export function AccountPanel() {
@@ -21,6 +22,8 @@ export function AccountPanel() {
   const go = useGo();
   const me = useMe();
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [welcomed, setWelcomed] = useState(false);
 
   if (me.isPending) return null;
   // With a saved copy (no network), show it instead of an error.
@@ -34,6 +37,26 @@ export function AccountPanel() {
   const isBuyer = profile?.role === 'buyer';
 
   const status = profile?.account_status;
+  const fixable = !isBuyer && (status === 'pending' || status === 'rejected');
+  if (editing && profile && fixable) {
+    return (
+      <RegisterForm
+        initial={{
+          kind: profile.role === 'cooperative' ? 'cooperative' : 'farmer',
+          full_name: profile.full_name,
+          display_name: profile.display_name ?? '',
+          region: profile.region ?? 'west',
+          town: profile.town ?? '',
+        }}
+        onCancel={() => setEditing(false)}
+        onSaved={() => setEditing(false)}
+      />
+    );
+  }
+  // The first time an approved seller opens the Sell tab on this device: a short welcome.
+  if (status === 'active' && !isBuyer && auth.user && !welcomed && needsWelcome(auth.user.id)) {
+    return <Welcome userId={auth.user.id} onDone={() => setWelcomed(true)} />;
+  }
   return (
     <>
       <Text accessibilityRole="header" size={26} weight={800} style={styles.title}>
@@ -43,6 +66,24 @@ export function AccountPanel() {
         <Text size={14} muted style={styles.lead}>
           {t(`sell.text_${status}`)}
         </Text>
+      ) : null}
+      {fixable && profile?.review_note ? (
+        <View style={styles.reason}>
+          <Text size={13} weight={800}>
+            {t(status === 'rejected' ? 'sell.reasonRejected' : 'sell.reasonChanges')}
+          </Text>
+          <Text size={15} style={styles.reasonText}>
+            {profile.review_note}
+          </Text>
+        </View>
+      ) : null}
+      {fixable ? (
+        <Button
+          label={t(status === 'rejected' ? 'sell.edit.again' : 'sell.edit.open')}
+          variant="secondary"
+          style={styles.gapBottom}
+          onPress={() => setEditing(true)}
+        />
       ) : null}
       {isBuyer ? (
         <Text size={14} muted style={styles.lead}>
@@ -108,5 +149,12 @@ const styles = StyleSheet.create({
   gap: { marginTop: 14 },
   statusText: { color: colors.primary },
   gapTop: { marginTop: 10 },
+  reason: {
+    backgroundColor: colors.softFill,
+    borderRadius: radii.hero,
+    padding: 14,
+    marginBottom: 14,
+  },
+  reasonText: { marginTop: 6, lineHeight: 21 },
   gapBottom: { marginBottom: 10 },
 });

@@ -58,6 +58,8 @@ export interface ApiProfile {
   region: string | null;
   language: 'en' | 'fr';
   account_status: 'pending' | 'active' | 'rejected' | 'suspended';
+  display_name: string | null;
+  review_note: string | null;
 }
 
 export interface ApiMe {
@@ -85,6 +87,7 @@ export interface ApiSellerReview {
   region: string | null;
   town: string | null;
   account_status: ApiProfile['account_status'];
+  review_note: string | null;
   created_at: string;
 }
 

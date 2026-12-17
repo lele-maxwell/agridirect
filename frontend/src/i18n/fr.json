@@ -370,6 +370,34 @@
         "listing_expired": "La date est dépassée. Renouvelez-la plutôt.",
         "unknown": "Cela n’a pas marché. Réessayez."
       }
+    },
+    "edit": {
+      "title": "Modifier mes informations",
+      "submit": "Enregistrer et renvoyer",
+      "cancel": "Annuler",
+      "open": "Modifier mes informations",
+      "again": "Modifier mes informations et renvoyer"
+    },
+    "reasonChanges": "L’équipe AgriDirect demande des changements :",
+    "reasonRejected": "Votre compte n’a pas été approuvé :",
+    "welcome": {
+      "approved": "✓ Compte approuvé",
+      "step": "{{n}} sur {{total}}",
+      "next": "Suivant",
+      "skip": "Passer",
+      "start": "Commencer à vendre",
+      "list": {
+        "title": "Publiez vos produits en 2 minutes",
+        "text": "Touchez « Ajouter un produit », dites ce que vous avez et en quelle quantité, ajoutez une photo et envoyez. L’équipe vérifie, puis les acheteurs la voient."
+      },
+      "contact": {
+        "title": "Les acheteurs vous appellent ou vous écrivent",
+        "text": "Les acheteurs vous contactent depuis votre annonce. Votre numéro reste caché jusqu’à ce qu’ils touchent Appeler ou WhatsApp."
+      },
+      "fresh": {
+        "title": "Gardez vos annonces à jour",
+        "text": "10 annonces sont gratuites. Dites-nous quand un produit est vendu ou en pause, et renouvelez une annonce pour montrer qu’elle est toujours disponible."
+      }
     }
   },
   "admin": {
@@ -392,7 +420,15 @@
     "listingTab_active": "En ligne",
     "listingTab_rejected": "Rejetées",
     "askPrice": "Demander au vendeur",
-    "minOrderShort": "Commande min."
+    "minOrderShort": "Commande min.",
+    "askChanges": "Demander des changements",
+    "changesReason": "Que doit corriger le vendeur ?",
+    "rejectReason": "Pourquoi ce compte n’est-il pas approuvé ?",
+    "reasonHint": "Le vendeur le lit dans l’application. 3 à 300 caractères.",
+    "sendChanges": "Envoyer au vendeur",
+    "sendReject": "Refuser avec ce motif",
+    "cancel": "Annuler",
+    "lastReason": "Dernier motif donné : {{reason}}"
   },
   "contact": {
     "title": "Avant de contacter le vendeur",

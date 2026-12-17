@@ -370,6 +370,34 @@
         "listing_expired": "The date has passed. Renew it instead.",
         "unknown": "That did not work. Try again."
       }
+    },
+    "edit": {
+      "title": "Edit my details",
+      "submit": "Save and send again",
+      "cancel": "Cancel",
+      "open": "Edit my details",
+      "again": "Edit my details and send again"
+    },
+    "reasonChanges": "The AgriDirect team asked for changes:",
+    "reasonRejected": "Your account was not approved:",
+    "welcome": {
+      "approved": "✓ Account approved",
+      "step": "{{n}} of {{total}}",
+      "next": "Next",
+      "skip": "Skip",
+      "start": "Start selling",
+      "list": {
+        "title": "List your produce in 2 minutes",
+        "text": "Tap “Add produce”, say what you have and how much, add a photo, and send it. The team checks it, then buyers can see it."
+      },
+      "contact": {
+        "title": "Buyers call or WhatsApp you",
+        "text": "Buyers contact you from your listing. Your phone number stays hidden until they tap Call or WhatsApp."
+      },
+      "fresh": {
+        "title": "Keep your listings fresh",
+        "text": "10 listings are free. Tell us when produce is sold or paused, and renew a listing so buyers see it is still available."
+      }
     }
   },
   "admin": {
@@ -392,7 +420,15 @@
     "listingTab_active": "Live",
     "listingTab_rejected": "Rejected",
     "askPrice": "Ask the seller",
-    "minOrderShort": "Min. order"
+    "minOrderShort": "Min. order",
+    "askChanges": "Ask for changes",
+    "changesReason": "What should the seller fix?",
+    "rejectReason": "Why is this account not approved?",
+    "reasonHint": "The seller reads this in the app. 3 to 300 characters.",
+    "sendChanges": "Send to seller",
+    "sendReject": "Reject with this reason",
+    "cancel": "Cancel",
+    "lastReason": "Last reason given: {{reason}}"
   },
   "contact": {
     "title": "Before you contact the seller",

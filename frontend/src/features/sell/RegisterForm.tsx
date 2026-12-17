@@ -7,7 +7,8 @@ import { Field } from '../../components/Field';
 import { SelectPill, type SelectOption } from '../../components/SelectPill';
 import { Text } from '../../components/Text';
 import { useLang } from '../../hooks/useFormat';
-import { useRegister } from '../../hooks/useSeller';
+import type { ApiRegistration } from '../../api/types';
+import { useEditRegistration, useRegister } from '../../hooks/useSeller';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 
@@ -27,16 +28,26 @@ const regions = [
   'west',
 ];
 
+interface RegisterFormProps {
+  /** Their answers so far: the form then edits them (waiting or rejected sellers). */
+  initial?: Omit<ApiRegistration, 'language'>;
+  onCancel?: () => void;
+  onSaved?: () => void;
+}
+
 // A signed-in person with no profile yet tells us who they sell as. An admin approves it.
-export function RegisterForm() {
+// With `initial`, a waiting or rejected seller fixes their answers and goes back to the queue.
+export function RegisterForm({ initial, onCancel, onSaved }: RegisterFormProps) {
   const { t } = useTranslation();
   const lang = useLang();
-  const register = useRegister();
-  const [kind, setKind] = useState<Kind>('farmer');
-  const [fullName, setFullName] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [region, setRegion] = useState('west');
-  const [town, setTown] = useState('');
+  const create = useRegister();
+  const edit = useEditRegistration();
+  const register = initial ? edit : create;
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? 'farmer');
+  const [fullName, setFullName] = useState(initial?.full_name ?? '');
+  const [displayName, setDisplayName] = useState(initial?.display_name ?? '');
+  const [region, setRegion] = useState(initial?.region ?? 'west');
+  const [town, setTown] = useState(initial?.town ?? '');
   const [missing, setMissing] = useState(false);
 
   const options: SelectOption<string>[] = regions.map((r) => ({
@@ -48,20 +59,23 @@ export function RegisterForm() {
     const filled = [fullName, displayName, town].every((v) => v.trim().length >= 2);
     setMissing(!filled);
     if (!filled) return;
-    register.mutate({
-      kind,
-      full_name: fullName.trim(),
-      display_name: displayName.trim(),
-      region,
-      town: town.trim(),
-      language: lang,
-    });
+    register.mutate(
+      {
+        kind,
+        full_name: fullName.trim(),
+        display_name: displayName.trim(),
+        region,
+        town: town.trim(),
+        language: lang,
+      },
+      { onSuccess: onSaved },
+    );
   };
 
   return (
     <>
       <Text accessibilityRole="header" size={26} weight={800} style={styles.title}>
-        {t('sell.register.title')}
+        {t(initial ? 'sell.edit.title' : 'sell.register.title')}
       </Text>
       <Text size={15} weight={800} style={styles.question}>
         {t('sell.register.kind')}
@@ -120,7 +134,14 @@ export function RegisterForm() {
           {t('sell.register.failed')}
         </Text>
       ) : null}
-      <Button label={t('sell.register.submit')} disabled={register.isPending} onPress={submit} />
+      <Button
+        label={t(initial ? 'sell.edit.submit' : 'sell.register.submit')}
+        disabled={register.isPending}
+        onPress={submit}
+      />
+      {onCancel ? (
+        <Button label={t('sell.edit.cancel')} variant="secondary" style={styles.cancel} onPress={onCancel} />
+      ) : null}
       <Text size={12} muted style={styles.note}>
         {t('sell.register.note')}
       </Text>
@@ -145,5 +166,6 @@ const styles = StyleSheet.create({
   region: { marginBottom: 16, alignItems: 'flex-start' },
   regionLabel: { marginBottom: 6 },
   error: { color: colors.danger, marginBottom: 12 },
+  cancel: { marginTop: 10 },
   note: { marginTop: 16, textAlign: 'center', lineHeight: 18 },
 });

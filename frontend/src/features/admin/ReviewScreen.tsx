@@ -2,19 +2,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Button } from '../../components/Button';
 import { Page } from '../../components/Page';
 import { SelectPill, type SelectOption } from '../../components/SelectPill';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { Wrap } from '../../components/Wrap';
-import type { ApiSellerReview } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
 import { useAdminSellers, useReview } from '../../hooks/useSeller';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { ComingSoon } from '../soon/ComingSoon';
 import { ListingQueue } from './ListingQueue';
+import { SellerRow } from './SellerRow';
 
 type Tab = 'pending' | 'active' | 'rejected';
 type Section = 'sellers' | 'listings';
@@ -94,63 +93,13 @@ export function ReviewScreen() {
                 key={s.id}
                 seller={s}
                 busy={review.isPending}
-                onDecide={(approve) => review.mutate({ id: s.id, approve })}
+                onDecide={(decision, reason) => review.mutate({ id: s.id, decision, reason })}
               />
             ))}
           </>
         ) : null}
       </Wrap>
     </Page>
-  );
-}
-
-function SellerRow({
-  seller,
-  busy,
-  onDecide,
-}: {
-  seller: ApiSellerReview;
-  busy: boolean;
-  onDecide: (approve: boolean) => void;
-}) {
-  const { t } = useTranslation();
-  const place = [seller.town, seller.region ? t(`region.${seller.region.replace('-', '')}`) : null]
-    .filter(Boolean)
-    .join(', ');
-  return (
-    <View style={styles.card}>
-      <Text size={11} weight={700} muted tracking={0.04}>
-        {t(`sell.register.${seller.kind}`).toUpperCase()}
-      </Text>
-      <Text size={16} weight={800} style={styles.name}>
-        {seller.display_name}
-      </Text>
-      <Text size={13} muted>
-        {seller.full_name} · {seller.phone}
-      </Text>
-      <Text size={13} muted>
-        {place}
-      </Text>
-      {seller.account_status !== 'active' ? (
-        <Button
-          label={t('admin.approve')}
-          variant="smallPrimary"
-          disabled={busy}
-          style={styles.action}
-          onPress={() => onDecide(true)}
-        />
-      ) : null}
-      {seller.account_status !== 'rejected' ? (
-        <Button
-          label={t('admin.reject')}
-          variant="danger"
-          height={40}
-          disabled={busy}
-          style={styles.action}
-          onPress={() => onDecide(false)}
-        />
-      ) : null}
-    </View>
   );
 }
 
@@ -168,14 +117,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   error: { color: colors.danger, marginBottom: 12 },
-  card: {
-    backgroundColor: colors.white,
-    borderRadius: radii.hero,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    marginBottom: 12,
-  },
-  name: { marginTop: 3, marginBottom: 4 },
-  action: { marginTop: 10 },
 });
