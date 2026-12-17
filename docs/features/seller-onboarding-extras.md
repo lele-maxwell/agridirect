@@ -1,6 +1,6 @@
 # Feature: Seller onboarding extras (changes, reasons, edit while waiting, welcome)
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-17
 
 Finishes the parts of "Wait for approval, then onboarding" (`docs/product/product-and-design.md`, F2 and A4) that step 3 left open and that need no outside service.
@@ -43,3 +43,10 @@ Finishes the parts of "Wait for approval, then onboarding" (`docs/product/produc
 
 ## Open questions
 None.
+
+## Notes on what was built
+- API: `0007_seller_review_note.sql`; `PUT /api/v1/me/registration`; `POST /api/v1/admin/sellers/{id}/changes`; `/reject` now needs a reason (a body without one answers 400 `invalid_body` or `invalid_reason`). The reason is trimmed, 3 to 300 characters, no control characters. Editing is one transaction that locks the profile row, so an approval and an edit at the same moment cannot mix.
+- App: `RegisterForm` also edits (prefilled, with Cancel); `AccountPanel` shows the reason and the Edit button; `features/admin/SellerRow.tsx` has the reason box; `features/sell/Welcome.tsx` is the three cards (remembered per device and per user in the device storage).
+- **Tried for real** (headless Chromium, a new test seller and the admin in two separate sessions, real API): register, the admin asks for changes with a reason (Send is disabled until a reason is typed), the seller sees the reason and the form is filled in, saving removes the reason and the admin sees the new town; the admin rejects with a reason, the seller sees it and sends the account again; the admin approves, the seller sees the three welcome cards with Next, then Start selling, and the welcome does not come back after a reload. The API refused: an approved seller editing (409 `not_editable`), asking changes of an approved seller (409 `not_pending`), reject without a reason (400), a seller on the admin route (403). The public seller page shows no reason and no phone.
+- **Not tried:** the French text on screen, a cooperative going through the same flow (same code, only the type differs), the welcome on a second device (it shows again there, by design).
+- **Still open on the roadmap:** the cooperative papers, certificate photo and profile photo (their own step), and the SMS to the seller (needs the SMS provider).
