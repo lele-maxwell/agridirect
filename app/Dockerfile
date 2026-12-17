@@ -2,7 +2,7 @@
 # Base images are pinned to exact versions; Dependabot proposes updates.
 
 # 1. Build the web files.
-FROM node:22.23.5-bookworm-slim AS build
+FROM node:26.15.0-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
