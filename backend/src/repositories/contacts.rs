@@ -22,6 +22,21 @@ pub async fn contactable(
     .await
 }
 
+/// The seller of a public shop (active, checked), or nothing.
+pub async fn contactable_seller(
+    db: &PgPool,
+    seller_id: &str,
+) -> Result<Option<Contactable>, sqlx::Error> {
+    sqlx::query_as::<_, Contactable>(
+        "SELECT p.id::text AS seller_id, s.display_name AS seller_name, p.phone AS seller_phone
+         FROM seller_profiles s JOIN profiles p ON p.id = s.profile_id
+         WHERE p.id = $1::uuid AND p.account_status = 'active' AND s.verified_at IS NOT NULL",
+    )
+    .bind(seller_id)
+    .fetch_optional(db)
+    .await
+}
+
 /// The buyer's name and status, if they have a profile.
 pub async fn buyer(db: &PgPool, id: &str) -> Result<Option<(String, String)>, sqlx::Error> {
     sqlx::query_as::<_, (String, String)>(
@@ -69,7 +84,7 @@ pub async fn log(
     db: &PgPool,
     buyer: &str,
     seller: &str,
-    listing: &str,
+    listing: Option<&str>,
     channel: &str,
 ) -> Result<String, sqlx::Error> {
     sqlx::query_scalar(

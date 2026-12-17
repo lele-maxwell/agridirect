@@ -6,7 +6,12 @@ use sqlx::FromRow;
 
 #[derive(Deserialize)]
 pub struct ContactInput {
-    pub listing_id: String,
+    /// The produce being asked about (a listing page) ...
+    #[serde(default)]
+    pub listing_id: Option<String>,
+    /// ... or the seller (the seller's page), when no single listing is meant.
+    #[serde(default)]
+    pub seller_id: Option<String>,
     /// `call` or `whatsapp`.
     pub channel: String,
     /// Needed only the first time, when the person has no profile yet.

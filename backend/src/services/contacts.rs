@@ -39,12 +39,13 @@ pub async fn request(
     if input.channel != "call" && input.channel != "whatsapp" {
         return Err(ApiError::BadRequest("invalid_channel"));
     }
-    if !is_uuid(&input.listing_id) {
-        return Err(ApiError::NotFound);
+    let target = match (input.listing_id.as_deref(), input.seller_id.as_deref()) {
+        (Some(l), _) if is_uuid(l) => repo::contactable(db, l).await?,
+        (None, Some(s)) if is_uuid(s) => repo::contactable_seller(db, s).await?,
+        (None, None) => return Err(ApiError::BadRequest("invalid_body")),
+        _ => None,
     }
-    let target = repo::contactable(db, &input.listing_id)
-        .await?
-        .ok_or(ApiError::NotFound)?;
+    .ok_or(ApiError::NotFound)?;
     if target.seller_id == user.id {
         return Err(ApiError::BadRequest("own_listing"));
     }
@@ -74,7 +75,7 @@ pub async fn request(
         db,
         &user.id,
         &target.seller_id,
-        &input.listing_id,
+        input.listing_id.as_deref(),
         &input.channel,
     )
     .await?;
