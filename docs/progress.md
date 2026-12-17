@@ -27,7 +27,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [ ] Choose the OTP channel; add its sender to the Keycloak extension
 - [ ] OTP rate limits per phone and per IP
 - [ ] Seller registration, onboarding, admin approval
-- [ ] Listings with photos (presigned MinIO uploads) and the offline outbox
+- [x] Listings with photos (presigned MinIO uploads) and the offline outbox
 - [ ] Buyer one-time verification with offline token; WhatsApp and Call with request logging
 - [ ] Free listing limit
 
