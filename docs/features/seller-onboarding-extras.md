@@ -36,7 +36,7 @@ Finishes the parts of "Wait for approval, then onboarding" (`docs/product/produc
 - Migration `0007`: `seller_profiles.review_note`.
 
 ## Out of scope (still open on the roadmap)
-- Cooperative papers (type, registration number, year, members), office address and certificate photo, and the profile photo or logo. They need their own fields and the photo upload for documents, and a private place to keep them (certificates are not for buyers). One step of their own.
+- Cooperative papers, certificate photo and profile photo: built later, see `docs/features/cooperative-details.md`.
 - An SMS to the seller on approval, changes or rejection: needs the SMS provider (open decision). The reason is in the app.
 - Admin second sign-in step (Phase 5).
 - Showing the welcome on other devices (it is remembered per device).
@@ -49,4 +49,4 @@ None.
 - App: `RegisterForm` also edits (prefilled, with Cancel); `AccountPanel` shows the reason and the Edit button; `features/admin/SellerRow.tsx` has the reason box; `features/sell/Welcome.tsx` is the three cards (remembered per device and per user in the device storage).
 - **Tried for real** (headless Chromium, a new test seller and the admin in two separate sessions, real API): register, the admin asks for changes with a reason (Send is disabled until a reason is typed), the seller sees the reason and the form is filled in, saving removes the reason and the admin sees the new town; the admin rejects with a reason, the seller sees it and sends the account again; the admin approves, the seller sees the three welcome cards with Next, then Start selling, and the welcome does not come back after a reload. The API refused: an approved seller editing (409 `not_editable`), asking changes of an approved seller (409 `not_pending`), reject without a reason (400), a seller on the admin route (403). The public seller page shows no reason and no phone.
 - **Not tried:** the French text on screen, a cooperative going through the same flow (same code, only the type differs), the welcome on a second device (it shows again there, by design).
-- **Still open on the roadmap:** the cooperative papers, certificate photo and profile photo (their own step), and the SMS to the seller (needs the SMS provider).
+- **Still open on the roadmap:** the SMS to the seller on approval (needs the SMS provider). The cooperative papers and photos are done (`docs/features/cooperative-details.md`).

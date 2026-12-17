@@ -1,6 +1,6 @@
 # Feature: Cooperative papers, certificate photo and profile photo
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-17
 
 From `docs/product/product-and-design.md` (F1 steps 2, 4 and 5): the cooperative's papers (text), the registration certificate photo, and an optional profile photo or logo. Built in two parts on the same day: the text details first, then the two photos.
@@ -50,6 +50,15 @@ A farmer sees none of this (apart from the optional profile photo).
 
 ## Out of scope
 Checking the number against any outside register automatically, a rule that blocks duplicate numbers, "Verify and activate" as a separate button (approve does that), sending these photos with no network (they need a connection; an offline tap shows the usual notice), deleting old files from storage when a photo is replaced (the orphan-file cleanup job), and a rule that stops the admin approving a cooperative with no certificate (the card warns; the admin decides).
+
+## Notes on what was built
+- Text details, the certificate photo and the profile photo are all in. Tables `cooperative_details` (0009) and the two file-name columns (0010). The certificate is in the `private` bucket, the profile photo in `seller-media`; both are sent straight from the phone with a signed form for one file name, one type and 5 MB, and the API checks the file is there (a signed HEAD request, which also works for the private bucket).
+- The admin's read link is a signed S3 address made by the API itself (no new library), valid 5 minutes; each request is written to the activity list as "Certificate opened".
+- A farmer sending papers, or a cooperative sending none, gets 400 `invalid_cooperative`; the rules are unit tested (`clean_cooperative`, `key_is_for`, the signed address) and the form's checks have their own tests.
+
+## Tested for real
+In headless Chromium with a new fake cooperative and the admin: missing papers and a future year are refused on screen; registering shows the waiting screen with both photo sections; certificate and logo upload and show "Certificate sent"; `GET /me` returns the papers, `has_certificate` and the photo address but no certificate address; the logo opens for anyone but the shop is still 404 until approved; Edit shows every field filled in; the admin card shows all details, "Certificate photo sent" and the checks; "View certificate" opens the file (200), the same address without its signature or with a changed signature is 403, a non-admin gets 403 on the link route; "Certificate opened" is in the activity list in English and French; after approval the public shop has the photo and no papers, and the certificate route is closed to the seller (403).
+- **Not tried:** a real phone's camera or gallery, the French register form, sending a photo with no network, a photo bigger than 5 MB.
 
 ## Open questions
 None.

@@ -29,7 +29,8 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [ ] WhatsApp code sender
 - [x] OTP rate limits per phone and per IP
 - [x] Seller registration, admin approval, ask for changes with a reason, edit while waiting, welcome cards
-- [ ] Cooperative papers and certificate photo, profile photo; SMS to the seller on approval (needs the SMS provider)
+- [x] Cooperative papers, private certificate photo and profile photo (`docs/features/cooperative-details.md`)
+- [ ] SMS to the seller on approval (needs the SMS provider)
 - [x] Listings with photos (presigned MinIO uploads) and the offline outbox
 - [x] Buyer one-time verification with offline token; WhatsApp and Call with request logging
 - [ ] Keep the buyer's device token behind an HttpOnly cookie (`device_sessions`) instead of on the device, before launch
