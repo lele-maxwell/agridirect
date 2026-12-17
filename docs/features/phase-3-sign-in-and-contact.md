@@ -15,7 +15,7 @@ The full design is in `docs/architecture/architecture.md` ("Auth", "Data model",
 2. **The app signs people in.** *(done, web only)* OpenID Connect with PKCE against Keycloak: phone, then code. The app keeps the session, shows who is signed in, and signs out.
 3. **Seller registration and admin approval.** *(done, basic)* A signed-in person registers as farmer or cooperative (name, region, town). Status starts as pending. An admin lists pending sellers and approves or rejects. Approval sets `verified_at` and the Keycloak role.
 4. **Seller listings with photos.** *(done)* Create, edit, pause, mark sold. Photos go from the phone to MinIO with a short-lived upload URL. New listings are reviewed by an admin before they are public. Drafts are saved on the device and sent when the network returns.
-5. **Buyer contact.** First Call or WhatsApp asks for name, phone and code once; the device stays signed in (offline token kept by the API, cookie on the web). Every request is logged for the seller and admins.
+5. **Buyer contact.** *(in progress)* First Call or WhatsApp asks for name, phone and code once; the device stays signed in (offline token kept by the API, cookie on the web). Every request is logged for the seller and admins.
 6. **Abuse limits and the real code channel.** 3 codes per phone per 15 minutes and 10 per IP per hour; the SMS or WhatsApp sender once the channel is chosen.
 7. **Free listing limit** per seller.
 
@@ -71,3 +71,21 @@ Payments and bundles, push notifications, reports and the admin second factor (P
 - **How it is sent.** The seller's list screen sends the queue when the phone is online and signed in, oldest first, one run at a time. A network problem stops the run and keeps order (another try after 15 seconds); an item the API refuses is dropped so it cannot block the rest. The list shows "Waiting to be sent".
 - **Tried for real:** a listing saved while every API call failed was stored (`agridirect-outbox` held it), then sent once the app loaded with the network back, and the queue was empty. The same create sent twice with one key gave one listing, and the same photo twice gave one photo.
 - **Not done:** the Sell screen cannot open without a network yet (the account is not cached), so sending starts the next time it opens online; that comes with the offline shell in the PWA step. A queued photo was not tried through the real file chooser. Editing a listing offline needs its data cached, so only changes made while online-then-dropped are kept for now.
+
+## Design of step 5 (buyer contact)
+
+**What the buyer sees.** On a listing or seller page, Call and WhatsApp work like this:
+1. Not signed in: a sheet "Before you contact the seller" asks for a name, then sends the buyer to Keycloak for phone and code (the same sign-in as sellers). They come back to the same page and the contact carries on.
+2. Signed in: the sheet shows "Sending as [name]" and the contact. Call dials the seller; WhatsApp opens WhatsApp with a ready message (the listing, "Is it still available, and what is your price?").
+3. The seller's number is never in a public answer. It is sent only in the answer to a logged contact request from a signed-in buyer.
+
+**API.**
+- `POST /api/v1/contact-requests` (signed in, not an admin) with `listing_id`, `channel` (`call` or `whatsapp`) and, the first time only, `buyer_name`. If the person has no profile yet, a buyer profile (role `buyer`, active) is made from the name and the token's phone. Refused: a listing that is not public, your own listing, a suspended buyer, more than 30 requests per hour from one buyer. It writes one row and answers with the seller's name and number.
+- `GET /api/v1/me/requests` (sellers): who contacted me (buyer's first name and the channel, the listing, the time), newest first. No buyer phone.
+- `GET /api/v1/admin/requests` (admins): the same with buyer name and phone.
+- Stored in `contact_requests` (buyer, seller, listing, channel, time). The "My list" items table comes with that feature.
+
+**Device sign-in (decision, interim).** The architecture note says the buyer's long-lived device token is kept by the API behind an HttpOnly cookie. For this step buyers use the same sign-in and session storage as sellers (a refresh token on the device, the access token in memory), asking Keycloak for an offline session so the device stays signed in without asking for a code again. The token is a little more exposed to a script on the page than the cookie design. Before launch the cookie design (`device_sessions`, token encrypted by the API) replaces it; it is tracked as a follow-up and does not change the API above.
+
+**Not in step 5.** Rate limits on codes and the real code channel (step 6), blocking buyers and the Users page (Phase 4), "My list" sent by one WhatsApp message, seller stats from requests.
+
