@@ -128,7 +128,7 @@ export function ContactSheet({ channel: asked, subject, target, onClose }: Props
   );
 }
 
-const KNOWN = ['own_listing', 'too_many_requests', 'name_needed', 'phone_in_use', 'not_found'];
+const KNOWN = ['own_listing', 'too_many_requests', 'name_needed', 'phone_in_use', 'not_found', 'forbidden'];
 const errorKey = (code: string) => `contact.error.${KNOWN.includes(code) ? code : 'unknown'}`;
 
 const styles = StyleSheet.create({

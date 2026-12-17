@@ -146,3 +146,27 @@ export interface ApiQuota {
   used: number;
   left: number;
 }
+
+export interface ApiAdminUser {
+  id: string;
+  role: 'farmer' | 'cooperative' | 'buyer';
+  full_name: string;
+  display_name: string | null;
+  phone: string;
+  town: string | null;
+  account_status: ApiProfile['account_status'];
+  created_at: string;
+  /** Listings for a seller, requests sent for a buyer. */
+  activity: number;
+}
+
+export interface ApiActivity {
+  id: string;
+  actor_phone: string;
+  action: string;
+  entity_type: 'seller' | 'buyer' | 'listing';
+  entity_id: string;
+  entity_name: string | null;
+  detail: string | null;
+  created_at: string;
+}

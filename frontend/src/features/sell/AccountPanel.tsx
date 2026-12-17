@@ -67,10 +67,16 @@ export function AccountPanel() {
           {t(`sell.text_${status}`)}
         </Text>
       ) : null}
-      {fixable && profile?.review_note ? (
+      {(fixable || status === 'suspended') && !isBuyer && profile?.review_note ? (
         <View style={styles.reason}>
           <Text size={13} weight={800}>
-            {t(status === 'rejected' ? 'sell.reasonRejected' : 'sell.reasonChanges')}
+            {t(
+              status === 'rejected'
+                ? 'sell.reasonRejected'
+                : status === 'suspended'
+                  ? 'sell.reasonSuspended'
+                  : 'sell.reasonChanges',
+            )}
           </Text>
           <Text size={15} style={styles.reasonText}>
             {profile.review_note}

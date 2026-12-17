@@ -12,11 +12,13 @@ import { useAdminSellers, useReview } from '../../hooks/useSeller';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { ComingSoon } from '../soon/ComingSoon';
+import { ActivityPanel } from './ActivityPanel';
 import { ListingQueue } from './ListingQueue';
 import { SellerRow } from './SellerRow';
+import { UsersPanel } from './UsersPanel';
 
 type Tab = 'pending' | 'active' | 'rejected';
-type Section = 'sellers' | 'listings';
+type Section = 'sellers' | 'listings' | 'users' | 'activity';
 
 // The admin's review queue: new sellers wait here before going public.
 export function ReviewScreen() {
@@ -56,6 +58,8 @@ export function ReviewScreen() {
   const sections: SelectOption<Section>[] = [
     { value: 'sellers', label: t('admin.sellers') },
     { value: 'listings', label: t('admin.listings') },
+    { value: 'users', label: t('admin.users.title') },
+    { value: 'activity', label: t('admin.activity.title') },
   ];
 
   return (
@@ -71,6 +75,8 @@ export function ReviewScreen() {
           <SelectPill label={t('admin.section')} value={section} options={sections} onChange={setSection} />
         </View>
         {section === 'listings' ? <ListingQueue /> : null}
+        {section === 'users' ? <UsersPanel /> : null}
+        {section === 'activity' ? <ActivityPanel /> : null}
         {section === 'sellers' ? (
           <>
             <View style={styles.tabs}>

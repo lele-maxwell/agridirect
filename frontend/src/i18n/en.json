@@ -403,7 +403,8 @@
         "title": "Keep your listings fresh",
         "text": "10 listings are free. Tell us when produce is sold or paused, and renew a listing so buyers see it is still available."
       }
-    }
+    },
+    "reasonSuspended": "Your account is suspended:"
   },
   "admin": {
     "open": "Review new sellers",
@@ -433,7 +434,52 @@
     "sendChanges": "Send to seller",
     "sendReject": "Reject with this reason",
     "cancel": "Cancel",
-    "lastReason": "Last reason given: {{reason}}"
+    "lastReason": "Last reason given: {{reason}}",
+    "users": {
+      "title": "Users",
+      "show": "Show",
+      "search": "Search",
+      "searchHint": "Name, shop or phone",
+      "empty": "Nobody here.",
+      "kind_all": "All",
+      "kind_farmer": "Farmers",
+      "kind_cooperative": "Cooperatives",
+      "kind_buyer": "Buyers",
+      "kind_pending": "Waiting",
+      "kind_suspended": "Suspended",
+      "role_farmer": "Farmer",
+      "role_cooperative": "Cooperative",
+      "role_buyer": "Buyer",
+      "joined": "Joined {{date}}",
+      "listings_one": "{{count}} listing",
+      "listings_other": "{{count}} listings",
+      "requests_one": "{{count}} request",
+      "requests_other": "{{count}} requests",
+      "suspendOpen": "Suspend seller",
+      "blockOpen": "Block buyer",
+      "suspend": "Suspend with this reason",
+      "block": "Block with this reason",
+      "suspendReason": "Why is this seller suspended?",
+      "blockReason": "Why is this buyer blocked?",
+      "reactivate": "Reactivate seller",
+      "unblock": "Unblock buyer"
+    },
+    "activity": {
+      "title": "Activity",
+      "empty": "No decisions yet.",
+      "deleted": "(removed)",
+      "reason": "Reason: {{reason}}",
+      "by": "{{phone}} · {{date}}",
+      "action_seller_approve": "Seller approved",
+      "action_seller_changes": "Changes asked of seller",
+      "action_seller_reject": "Seller rejected",
+      "action_seller_suspend": "Seller suspended",
+      "action_seller_reactivate": "Seller reactivated",
+      "action_buyer_block": "Buyer blocked",
+      "action_buyer_unblock": "Buyer unblocked",
+      "action_listing_approve": "Listing approved",
+      "action_listing_reject": "Listing rejected"
+    }
   },
   "contact": {
     "title": "Before you contact the seller",
@@ -454,7 +500,8 @@
       "name_needed": "Please type your name.",
       "phone_in_use": "This phone number already belongs to another account.",
       "not_found": "This produce is no longer available.",
-      "unknown": "It did not work. Please try again."
+      "unknown": "It did not work. Please try again.",
+      "forbidden": "You can’t send requests right now."
     }
   },
   "testimonials": {

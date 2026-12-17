@@ -403,7 +403,8 @@
         "title": "Gardez vos annonces à jour",
         "text": "10 annonces sont gratuites. Dites-nous quand un produit est vendu ou en pause, et renouvelez une annonce pour montrer qu’elle est toujours disponible."
       }
-    }
+    },
+    "reasonSuspended": "Votre compte est suspendu :"
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",
@@ -433,7 +434,52 @@
     "sendChanges": "Envoyer au vendeur",
     "sendReject": "Refuser avec ce motif",
     "cancel": "Annuler",
-    "lastReason": "Dernier motif donné : {{reason}}"
+    "lastReason": "Dernier motif donné : {{reason}}",
+    "users": {
+      "title": "Utilisateurs",
+      "show": "Afficher",
+      "search": "Recherche",
+      "searchHint": "Nom, boutique ou téléphone",
+      "empty": "Personne ici.",
+      "kind_all": "Tous",
+      "kind_farmer": "Agriculteurs",
+      "kind_cooperative": "Coopératives",
+      "kind_buyer": "Acheteurs",
+      "kind_pending": "En attente",
+      "kind_suspended": "Suspendus",
+      "role_farmer": "Agriculteur",
+      "role_cooperative": "Coopérative",
+      "role_buyer": "Acheteur",
+      "joined": "Inscrit le {{date}}",
+      "listings_one": "{{count}} annonce",
+      "listings_other": "{{count}} annonces",
+      "requests_one": "{{count}} demande",
+      "requests_other": "{{count}} demandes",
+      "suspendOpen": "Suspendre le vendeur",
+      "blockOpen": "Bloquer l’acheteur",
+      "suspend": "Suspendre avec ce motif",
+      "block": "Bloquer avec ce motif",
+      "suspendReason": "Pourquoi ce vendeur est-il suspendu ?",
+      "blockReason": "Pourquoi cet acheteur est-il bloqué ?",
+      "reactivate": "Réactiver le vendeur",
+      "unblock": "Débloquer l’acheteur"
+    },
+    "activity": {
+      "title": "Activité",
+      "empty": "Aucune décision pour l’instant.",
+      "deleted": "(supprimé)",
+      "reason": "Motif : {{reason}}",
+      "by": "{{phone}} · {{date}}",
+      "action_seller_approve": "Vendeur approuvé",
+      "action_seller_changes": "Changements demandés au vendeur",
+      "action_seller_reject": "Vendeur refusé",
+      "action_seller_suspend": "Vendeur suspendu",
+      "action_seller_reactivate": "Vendeur réactivé",
+      "action_buyer_block": "Acheteur bloqué",
+      "action_buyer_unblock": "Acheteur débloqué",
+      "action_listing_approve": "Annonce approuvée",
+      "action_listing_reject": "Annonce refusée"
+    }
   },
   "contact": {
     "title": "Avant de contacter le vendeur",
@@ -454,7 +500,8 @@
       "name_needed": "Veuillez saisir votre nom.",
       "phone_in_use": "Ce numéro appartient déjà à un autre compte.",
       "not_found": "Ce produit n'est plus disponible.",
-      "unknown": "Cela n'a pas fonctionné. Veuillez réessayer."
+      "unknown": "Cela n'a pas fonctionné. Veuillez réessayer.",
+      "forbidden": "Vous ne pouvez pas envoyer de demandes pour l’instant."
     }
   },
   "testimonials": {
