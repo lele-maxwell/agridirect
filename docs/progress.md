@@ -40,7 +40,8 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Listing actions: pause, resume, mark sold out, renew, delete (frees a space)
 - [x] Refresh reminders in the app (Needs confirmation, Still available) and automatic expiry (hourly job)
 - [ ] Reminders by SMS and WhatsApp (need the providers) and Web Push
-- [ ] Admin users table, block buyer, reports, audit log
+- [x] Admin users table, suspend seller and block buyer with a reason, activity log
+- [ ] Buyer reports (needs a Report button for buyers), admin overview tiles, stale listings list, request log screens
 - [ ] Choose the Mobile Money provider; bundles
 
 ## Phase 5 – Hardening and pilot

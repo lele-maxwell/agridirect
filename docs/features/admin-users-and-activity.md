@@ -1,6 +1,6 @@
 # Feature: Admin users, suspend and block, activity log
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-17
 
 Part of "Admin users table, block buyer, reports, audit log" (Phase 4). This step builds the first three; buyer reports are a separate step (they need a "Report" button for buyers first).
@@ -43,3 +43,12 @@ The admin page (`/admin`, Review queue) gets two more sections next to New selle
 
 ## Open questions
 None.
+
+## Notes on what was built
+- API: migration `0008_audit_logs.sql`; `repositories/audit.rs`, `admin_users.rs`; `services/audit.rs` (entries for decisions made elsewhere), `admin_users.rs`; `handlers/admin_users.rs`. Suspend and reactivate lock the profile row and save the entry in the same transaction. The search uses a plain text match (no wildcards), and the chip is matched against a fixed list. Demo sellers are not listed.
+- App: Users and Activity are two more choices in the admin page's Section list (`features/admin/UsersPanel.tsx`, `UserCard.tsx`, `ActivityPanel.tsx`). A suspended seller sees the reason on the Sell tab; a blocked buyer sees "You can't send requests right now".
+- **Tried for real** (headless Chromium, admin, seller and buyer in separate sessions, real API): the list shows sellers and buyers but no admin; the Buyers chip and the search work (a `%` search is just text); suspend is disabled until a reason is typed; a suspended seller's listings vanish from the public list, the seller sees the reason and their own listings route answers 403; reactivating brings everything back; a buyer blocked by the admin gets 403 on Call and 200 again after unblock; suspending twice answers 409, a short reason 400, a made-up id 404, a seller on the admin routes 403; the activity list shows suspend, block, unblock, reactivate and a listing approval with the reasons and the admin's phone.
+- **Not tried:** French text on screen, a cooperative in the list, the activity entries for seller approve, ask for changes and reject (same helper as the listing approval that was tried).
+- **Gap to know:** decisions made before this step (everything older than migration 0008) have no activity entries.
+- **Testing note:** the sign-in code limit (10 per address per hour) blocks repeated browser tests from one machine; restarting the dev Keycloak resets it.
+- **Still open:** buyer reports, overview tiles, stale listings list, request log screens for sellers and admins, preset reason lists, SMS to a user.
