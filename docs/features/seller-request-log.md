@@ -1,6 +1,6 @@
 # Feature: Seller request log ("Buyer requests")
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-17
 
 The API already logs every Call and WhatsApp tap and answers `GET /api/v1/me/requests` (step 5 of Phase 3). This step gives sellers a screen for it.
@@ -28,3 +28,10 @@ Per-listing contact counts, an admin request log screen, "mark as handled", noti
 
 ## Open questions
 None.
+
+## Notes on what was built
+- App only; the API route already existed. New: `features/sell/RequestsScreen.tsx` (route `/sell/requests`), `requestTime.ts` (reads the times as the API writes them and counts the last 7 days; two unit tests), a `useMyRequests` hook, and an entry card on the Sell tab (`MyProduce`). The list is saved on the device like the other seller data, so it opens offline.
+- **Tried for real** (headless Chromium, real API): a seller with 3 requests sees "Buyer requests, 3 this week" on the Sell tab; the list shows the buyer's name, "Called you" and "Your shop page" with "Today"; no phone number appears on the page or in the API answer; with the network cut and the page reloaded, the list still shows; Back returns to the Sell tab. A seller with none sees "None yet" and the empty text. French title, empty text and Sell tab entry were checked too.
+- **Not tried:** a request about a single listing (the title shows in place of "Your shop page", same code), a WhatsApp line on screen, the list at 100 requests.
+- **Testing note:** the per-phone code limit (3 in 15 minutes) also applies to repeated browser tests; restarting the dev Keycloak resets it.
+- **Still open:** the admin request log screen, per-listing contact counts, a notification when a new request comes.
