@@ -3,9 +3,8 @@ package cm.agridirect.keycloak.otp;
 /**
  * Sends a code to a phone. One implementation per channel.
  *
- * <p>OPEN DECISION: the OTP channel (SMS gateway, Twilio, or WhatsApp authentication
- * messages) is not chosen yet. Add the real sender here once it is, and select it with
- * the AGRIDIRECT_OTP_CHANNEL environment variable.
+ * <p>Select the sender with AGRIDIRECT_OTP_CHANNEL: {@code log} (development) or {@code sms}.
+ * WhatsApp is shown as "coming soon" on the sign-in page; its sender is added here later.
  */
 public interface OtpSender {
     void send(String phoneE164, String code, String language);
@@ -15,8 +14,7 @@ public interface OtpSender {
         String channel = System.getenv().getOrDefault("AGRIDIRECT_OTP_CHANNEL", "log");
         return switch (channel) {
             case "log" -> new LogOtpSender();
-            // case "sms" -> new SmsOtpSender(...);         // TODO once the provider is chosen
-            // case "whatsapp" -> new WhatsAppOtpSender(...); // TODO once the provider is chosen
+            case "sms" -> HttpSmsSender.fromEnvironment();
             default -> throw new IllegalStateException("Unknown AGRIDIRECT_OTP_CHANNEL: " + channel);
         };
     }
