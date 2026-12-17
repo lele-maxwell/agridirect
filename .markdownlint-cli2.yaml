@@ -16,6 +16,6 @@ globs:
 ignores:
   - "**/node_modules/**"
   - "backend/target/**"
-  - "keycloak/phone-otp/target/**"
+  - "backend/keycloak/phone-otp/target/**"
   - "frontend/dist/**"
   - ".claude/**"

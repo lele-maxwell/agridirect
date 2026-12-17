@@ -1,6 +1,6 @@
 # backend/ – the AgriDirect server
 
-Rust: Axum (web framework) and SQLx (PostgreSQL). Sign-in is Keycloak (`../keycloak`); files are in MinIO through the S3 API.
+Rust: Axum (web framework) and SQLx (PostgreSQL). Sign-in is Keycloak, in [`keycloak/`](keycloak/) (its own image and Java extension); files are in MinIO through the S3 API.
 For now it answers `GET /health` (process is up) and `GET /ready` (database reachable), and runs the migrations in `migrations/` at start. Both are also served under `/api/` for checks through the public proxy.
 
 ## Commands
@@ -37,7 +37,8 @@ backend/
 │   ├── models/        data shapes (database rows, requests, responses)
 │   └── auth/          checks the Keycloak token, reads user and role
 ├── migrations/        numbered SQL files that build the database
-└── tests/
+├── tests/
+└── keycloak/          sign-in service: Keycloak image, phone-OTP extension, realm (own README)
 ```
 
 ## Rules for this folder

@@ -63,7 +63,7 @@ services:
 
   keycloak:
     build:
-      context: ./keycloak
+      context: ./backend/keycloak
     command: ["start", "--optimized", "--import-realm"]
     depends_on:
       postgres:

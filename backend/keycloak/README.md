@@ -1,4 +1,4 @@
-# keycloak/ – sign-in
+# backend/keycloak/ – sign-in
 
 Keycloak 26 (`quay.io/keycloak/keycloak:26.8.3`) with our own phone + one-time code extension, built in optimized mode into the `agridirect-keycloak` image. Nobody has a password: farmers, cooperatives and buyers sign in with their phone number and a code.
 

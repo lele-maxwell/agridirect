@@ -17,7 +17,7 @@ web-build/
 /backend/target/
 
 # Java (Keycloak extension)
-/keycloak/phone-otp/target/
+/backend/keycloak/phone-otp/target/
 
 # Signing keys
 *.jks

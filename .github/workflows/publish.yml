@@ -36,7 +36,7 @@ jobs:
             context: backend
             blocking: "1"
           - name: agridirect-keycloak
-            context: keycloak
+            context: backend/keycloak
             blocking: "0"     # upstream Keycloak: reported in the log and the nightly scan
     steps:
       - uses: actions/checkout@v4
@@ -100,7 +100,7 @@ jobs:
           - name: agridirect-backend
             context: backend
           - name: agridirect-keycloak
-            context: keycloak
+            context: backend/keycloak
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
       VERSION: ${{ needs.release.outputs.version }}
