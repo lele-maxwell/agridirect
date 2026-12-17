@@ -323,6 +323,16 @@
       "problem_quantity": "Write how much you have, as a number.",
       "problem_minOrder": "Write the smallest order as a number, not more than you have.",
       "problem_price": "Write the price as a number, or leave it empty."
+    },
+    "photos": {
+      "title": "Photos",
+      "add": "+ Add photo",
+      "sending": "Sending…",
+      "remove": "Remove photo",
+      "hint": "Up to 5 photos. They are made smaller before sending, to save your data.",
+      "full": "You have added the most photos (5).",
+      "failed": "The photo did not send. Please try again.",
+      "afterSave": "Save as draft first, then you can add photos."
     }
   },
   "admin": {

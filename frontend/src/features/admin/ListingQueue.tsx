@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import type { ApiListingReview } from '../../api/types';
 import { Button } from '../../components/Button';
@@ -80,6 +80,13 @@ function ListingRow({
       <Text size={13} muted>
         {t('sell.listing.until')}: {l.available_until}
       </Text>
+      {l.photos.length > 0 ? (
+        <View style={styles.photos}>
+          {l.photos.map((p) => (
+            <Image key={p.id} source={{ uri: p.url }} style={styles.photo} />
+          ))}
+        </View>
+      ) : null}
       {l.description ? (
         <Text size={13} style={styles.desc}>
           {l.description}
@@ -130,5 +137,7 @@ const styles = StyleSheet.create({
   },
   name: { marginTop: 3, marginBottom: 4 },
   desc: { marginTop: 6, lineHeight: 19 },
+  photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  photo: { width: 72, height: 72, borderRadius: 12, backgroundColor: colors.placeholder },
   action: { marginTop: 10 },
 });

@@ -323,6 +323,16 @@
       "problem_quantity": "Écrivez la quantité, en chiffres.",
       "problem_minOrder": "Écrivez la plus petite commande en chiffres, sans dépasser votre quantité.",
       "problem_price": "Écrivez le prix en chiffres, ou laissez vide."
+    },
+    "photos": {
+      "title": "Photos",
+      "add": "+ Ajouter une photo",
+      "sending": "Envoi…",
+      "remove": "Retirer la photo",
+      "hint": "Jusqu'à 5 photos. Elles sont réduites avant l'envoi pour économiser vos données.",
+      "full": "Vous avez ajouté le maximum de photos (5).",
+      "failed": "La photo n'a pas été envoyée. Veuillez réessayer.",
+      "afterSave": "Enregistrez d'abord en brouillon, puis vous pourrez ajouter des photos."
     }
   },
   "admin": {

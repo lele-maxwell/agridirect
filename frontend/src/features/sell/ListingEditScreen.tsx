@@ -10,6 +10,7 @@ import { useGo } from '../../hooks/useGo';
 import { useMyListings, useSaveListing } from '../../hooks/useMyListings';
 import { ComingSoon } from '../soon/ComingSoon';
 import { ListingForm } from './ListingForm';
+import { PhotoStrip } from './PhotoStrip';
 import { ListingSummary } from './ListingSummary';
 
 // Add produce (no id) or change a draft / rejected listing (id).
@@ -37,13 +38,28 @@ export function ListingEditScreen({ id }: { id?: string }) {
     body = <ListingSummary listing={current} />;
   } else {
     body = (
-      <ListingForm
-        key={current?.id ?? 'new'}
-        initial={current}
-        busy={save.isPending}
-        failed={save.isError}
-        onSave={(input, send) => save.mutate({ id, input, send }, { onSuccess: () => go('/sell') })}
-      />
+      <>
+        {current ? (
+          <PhotoStrip listing={current} />
+        ) : (
+          <Text size={12} muted style={styles.photoNote}>
+            {t('sell.photos.afterSave')}
+          </Text>
+        )}
+        <ListingForm
+          key={current?.id ?? 'new'}
+          initial={current}
+          busy={save.isPending}
+          failed={save.isError}
+          onSave={(input, send) =>
+            save.mutate(
+              { id, input, send },
+              // A new draft opens again so photos can be added; everything else goes back to the list.
+              { onSuccess: (saved) => go(id || send ? '/sell' : `/sell/${saved.id}`) },
+            )
+          }
+        />
+      </>
     );
   }
 
@@ -62,4 +78,5 @@ export function ListingEditScreen({ id }: { id?: string }) {
 const styles = StyleSheet.create({
   wrap: { paddingTop: 24, paddingBottom: 40, maxWidth: 480 },
   title: { marginBottom: 16 },
+  photoNote: { marginBottom: 16, lineHeight: 17 },
 });
