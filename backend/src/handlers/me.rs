@@ -15,7 +15,7 @@ use crate::{
 
 pub async fn me(State(state): State<AppState>, user: AuthUser) -> Result<Json<Me>, ApiError> {
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
-    Ok(Json(service::me(db, user).await?))
+    Ok(Json(service::me(db, state.storage.as_deref(), user).await?))
 }
 
 /// `POST /api/v1/me/registration`: a signed-in person becomes a seller (waiting for approval).
@@ -28,7 +28,9 @@ pub async fn register(
     // Wrong input is refused before the database is touched.
     let reg = service::clean_registration(reg)?;
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
-    Ok(Json(service::register(db, user, reg).await?))
+    Ok(Json(
+        service::register(db, state.storage.as_deref(), user, reg).await?,
+    ))
 }
 
 /// `PUT /api/v1/me/registration`: a waiting or rejected seller fixes their details.
@@ -40,7 +42,9 @@ pub async fn edit_registration(
     let Json(reg) = body.map_err(|_| ApiError::BadRequest("invalid_body"))?;
     let reg = service::clean_registration(reg)?;
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
-    Ok(Json(service::edit(db, user, reg).await?))
+    Ok(Json(
+        service::edit(db, state.storage.as_deref(), user, reg).await?,
+    ))
 }
 
 #[cfg(test)]
@@ -379,6 +383,43 @@ mod tests {
             )
             .await,
             StatusCode::SERVICE_UNAVAILABLE
+        );
+    }
+
+    #[tokio::test]
+    async fn photo_and_certificate_routes_check_the_caller_first() {
+        let t = Some(token());
+        for (m, uri) in [
+            ("POST", "/api/v1/me/photo/upload"),
+            ("POST", "/api/v1/me/photo"),
+            ("DELETE", "/api/v1/me/photo"),
+            ("POST", "/api/v1/me/certificate/upload"),
+            ("POST", "/api/v1/me/certificate"),
+            (
+                "GET",
+                "/api/v1/admin/sellers/00000000-0000-4000-8000-000000000001/certificate",
+            ),
+        ] {
+            assert_eq!(
+                send(m, uri, None, "{}").await,
+                StatusCode::UNAUTHORIZED,
+                "{uri}"
+            );
+        }
+        // A bad body is refused before anything else; a signed-in non-admin cannot read a certificate.
+        assert_eq!(
+            send("POST", "/api/v1/me/photo/upload", t.clone(), "nope").await,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            send(
+                "GET",
+                "/api/v1/admin/sellers/00000000-0000-4000-8000-000000000001/certificate",
+                t,
+                ""
+            )
+            .await,
+            StatusCode::FORBIDDEN
         );
     }
 }

@@ -8,9 +8,10 @@ use crate::{
     models::profile::{CooperativeInput, Me, Reason, Registration, SellerReview},
     repositories::profiles::{self as repo, Created, Edited},
     services::{audit, listings::is_uuid},
+    storage::{MEDIA_BUCKET, Storage},
 };
 
-fn check_id(user: &AuthUser) -> Result<(), ApiError> {
+pub fn check_id(user: &AuthUser) -> Result<(), ApiError> {
     // The id comes from a checked token, but a wrong shape must not become a database error.
     if is_uuid(&user.id) {
         Ok(())
@@ -19,11 +20,17 @@ fn check_id(user: &AuthUser) -> Result<(), ApiError> {
     }
 }
 
-pub async fn me(db: &PgPool, user: AuthUser) -> Result<Me, ApiError> {
+pub async fn me(db: &PgPool, store: Option<&Storage>, user: AuthUser) -> Result<Me, ApiError> {
     check_id(&user)?;
     let mut profile = repo::find_profile(db, &user.id).await?;
     if let Some(p) = profile.as_mut().filter(|p| p.role == "cooperative") {
         p.cooperative = repo::cooperative_of(db, &user.id).await?;
+        p.has_certificate = repo::has_certificate(db, &user.id).await?;
+    }
+    if let Some(p) = profile.as_mut() {
+        p.photo_url = store
+            .zip(p.photo_key.as_deref())
+            .map(|(s, k)| s.public_file_url(MEDIA_BUCKET, k));
     }
     Ok(Me {
         id: user.id,
@@ -97,7 +104,12 @@ pub fn clean_cooperative(mut c: CooperativeInput) -> Result<CooperativeInput, Ap
     }
 }
 
-pub async fn register(db: &PgPool, user: AuthUser, reg: Registration) -> Result<Me, ApiError> {
+pub async fn register(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: AuthUser,
+    reg: Registration,
+) -> Result<Me, ApiError> {
     check_id(&user)?;
     // The admin role is given by hand in Keycloak; an admin does not become a seller.
     if user.has_role("admin") {
@@ -108,14 +120,14 @@ pub async fn register(db: &PgPool, user: AuthUser, reg: Registration) -> Result<
         .await?
         .ok_or(ApiError::BadRequest("invalid_region"))?;
     match repo::create_seller(db, &user.id, &user.phone, &reg, &region).await? {
-        Created::Yes => me(db, user).await,
+        Created::Yes => me(db, store, user).await,
         Created::AlreadyThere => Err(ApiError::Conflict("already_registered")),
     }
 }
 
 pub const REVIEW_STATUSES: [&str; 4] = ["pending", "active", "rejected", "suspended"];
 
-fn require_admin(user: &AuthUser) -> Result<(), ApiError> {
+pub fn require_admin(user: &AuthUser) -> Result<(), ApiError> {
     if user.has_role("admin") {
         Ok(())
     } else {
@@ -140,7 +152,10 @@ pub async fn sellers_for_review(
         .collect();
     let mut papers = repo::cooperatives_of(db, &ids).await?;
     for s in &mut sellers {
-        s.cooperative = papers.remove(&s.id);
+        if let Some((details, sent)) = papers.remove(&s.id) {
+            s.cooperative = Some(details);
+            s.has_certificate = sent;
+        }
     }
     Ok(sellers)
 }
@@ -202,14 +217,19 @@ async fn found(
 }
 
 /// A waiting or rejected seller fixes their own details.
-pub async fn edit(db: &PgPool, user: AuthUser, reg: Registration) -> Result<Me, ApiError> {
+pub async fn edit(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: AuthUser,
+    reg: Registration,
+) -> Result<Me, ApiError> {
     check_id(&user)?;
     let reg = clean_registration(reg)?;
     let region = repo::region_id(db, &reg.region)
         .await?
         .ok_or(ApiError::BadRequest("invalid_region"))?;
     match repo::edit_seller(db, &user.id, &reg, &region).await? {
-        Edited::Yes => me(db, user).await,
+        Edited::Yes => me(db, store, user).await,
         Edited::NoProfile => Err(ApiError::NotFound),
         Edited::Locked => Err(ApiError::Conflict("not_editable")),
     }

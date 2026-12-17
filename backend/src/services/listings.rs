@@ -7,7 +7,7 @@ use crate::{
     models::listing::{ListingFilter, ListingView, SellerView, Sort},
     repositories::listings as repo,
     services::photos::attach,
-    storage::Storage,
+    storage::{MEDIA_BUCKET, Storage},
 };
 
 /// What the caller put in the query string, before any check.
@@ -117,14 +117,21 @@ pub async fn listing(
     views.pop().ok_or(ApiError::Internal)
 }
 
-pub async fn seller(db: &PgPool, id: &str) -> Result<SellerView, ApiError> {
+pub async fn seller(
+    db: &PgPool,
+    store: Option<&Storage>,
+    id: &str,
+) -> Result<SellerView, ApiError> {
     if !is_uuid(id) {
         return Err(ApiError::NotFound);
     }
-    repo::find_seller(db, id)
-        .await?
-        .map(Into::into)
-        .ok_or(ApiError::NotFound)
+    let row = repo::find_seller(db, id).await?.ok_or(ApiError::NotFound)?;
+    let photo = store
+        .zip(row.photo_key.clone())
+        .map(|(s, k)| s.public_file_url(MEDIA_BUCKET, &k));
+    let mut view = SellerView::from(row);
+    view.photo = photo;
+    Ok(view)
 }
 
 pub async fn seller_listings(

@@ -70,6 +70,26 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
             "/api/v1/admin/sellers/{id}/changes",
             post(handlers::admin::changes),
         )
+        .route(
+            "/api/v1/me/photo/upload",
+            post(handlers::seller_media::photo_upload),
+        )
+        .route(
+            "/api/v1/me/photo",
+            post(handlers::seller_media::photo_add).delete(handlers::seller_media::photo_remove),
+        )
+        .route(
+            "/api/v1/me/certificate/upload",
+            post(handlers::seller_media::certificate_upload),
+        )
+        .route(
+            "/api/v1/me/certificate",
+            post(handlers::seller_media::certificate_add),
+        )
+        .route(
+            "/api/v1/admin/sellers/{id}/certificate",
+            get(handlers::seller_media::certificate_link),
+        )
         .route("/api/v1/admin/users", get(handlers::admin_users::users))
         .route(
             "/api/v1/admin/users/{id}/suspend",

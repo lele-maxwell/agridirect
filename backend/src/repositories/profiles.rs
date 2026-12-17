@@ -11,7 +11,7 @@ use crate::models::profile::{
 pub async fn find_profile(db: &PgPool, id: &str) -> Result<Option<Profile>, sqlx::Error> {
     sqlx::query_as::<_, Profile>(
         "SELECT p.role, p.full_name, p.town, r.slug AS region, p.language, p.account_status,
-                s.display_name, s.review_note
+                s.display_name, s.review_note, s.photo_key
          FROM profiles p
          LEFT JOIN regions r ON r.id = p.region_id
          LEFT JOIN seller_profiles s ON s.profile_id = p.id
@@ -227,9 +227,10 @@ pub async fn cooperative_of(
 pub async fn cooperatives_of(
     db: &PgPool,
     ids: &[String],
-) -> Result<HashMap<String, CooperativeInput>, sqlx::Error> {
+) -> Result<HashMap<String, (CooperativeInput, bool)>, sqlx::Error> {
     let rows = sqlx::query_as::<_, CooperativeRow>(&format!(
-        "SELECT profile_id::text AS profile_id, {COOP_COLUMNS} FROM cooperative_details
+        "SELECT profile_id::text AS profile_id, {COOP_COLUMNS},
+                (certificate_key IS NOT NULL) AS has_certificate FROM cooperative_details
          WHERE profile_id = ANY($1::uuid[])"
     ))
     .bind(ids)
@@ -237,7 +238,7 @@ pub async fn cooperatives_of(
     .await?;
     Ok(rows
         .into_iter()
-        .map(|r| (r.profile_id, r.details))
+        .map(|r| (r.profile_id, (r.details, r.has_certificate)))
         .collect())
 }
 
@@ -265,4 +266,15 @@ async fn save_cooperative(
     .execute(tx)
     .await?;
     Ok(())
+}
+
+/// Has this cooperative sent a certificate photo?
+pub async fn has_certificate(db: &PgPool, id: &str) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM cooperative_details
+                        WHERE profile_id = $1::uuid AND certificate_key IS NOT NULL)",
+    )
+    .bind(id)
+    .fetch_one(db)
+    .await
 }

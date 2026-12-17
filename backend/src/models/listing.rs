@@ -80,6 +80,8 @@ pub struct SellerView {
     pub usual_reply_minutes: Option<i32>,
     pub active_listings: i64,
     pub demo: bool,
+    /// The shop's profile photo or logo, if it has one.
+    pub photo: Option<String>,
 }
 
 pub fn kind_of(role: &str) -> String {
@@ -177,6 +179,7 @@ pub struct SellerRow {
     pub usual_reply_minutes: Option<i32>,
     pub active_listings: i64,
     pub is_demo: bool,
+    pub photo_key: Option<String>,
 }
 
 impl From<SellerRow> for SellerView {
@@ -199,6 +202,7 @@ impl From<SellerRow> for SellerView {
             usual_reply_minutes: r.usual_reply_minutes,
             active_listings: r.active_listings,
             demo: r.is_demo,
+            photo: None, // the service adds the address when storage is configured
         }
     }
 }

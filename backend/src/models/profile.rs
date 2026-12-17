@@ -23,6 +23,7 @@ pub struct CooperativeRow {
     pub profile_id: String,
     #[sqlx(flatten)]
     pub details: CooperativeInput,
+    pub has_certificate: bool,
 }
 
 #[derive(FromRow, Serialize)]
@@ -43,6 +44,14 @@ pub struct Profile {
     /// A cooperative's own details, so they can edit them.
     #[sqlx(skip)]
     pub cooperative: Option<CooperativeInput>,
+    /// The file name of the profile photo (the address below is made from it).
+    #[serde(skip_serializing)]
+    pub photo_key: Option<String>,
+    #[sqlx(skip)]
+    pub photo_url: Option<String>,
+    /// A cooperative has sent its certificate photo (the seller never gets it back).
+    #[sqlx(skip)]
+    pub has_certificate: bool,
 }
 
 /// `GET /api/v1/me`: who the token says you are, and your profile if you have one yet.
@@ -90,6 +99,8 @@ pub struct SellerReview {
     /// A cooperative's papers, for the admin's check.
     #[sqlx(skip)]
     pub cooperative: Option<CooperativeInput>,
+    #[sqlx(skip)]
+    pub has_certificate: bool,
 }
 
 /// `POST /api/v1/admin/sellers/{id}/changes` and `/reject`: why.

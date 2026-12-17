@@ -61,7 +61,9 @@ pub async fn seller(
     State(state): State<AppState>,
     Path(id): Path<String>,
 ) -> Result<Json<SellerView>, ApiError> {
-    Ok(Json(service::seller(pool(&state)?, &id).await?))
+    Ok(Json(
+        service::seller(pool(&state)?, state.storage.as_deref(), &id).await?,
+    ))
 }
 
 /// `GET /api/v1/sellers/{id}/listings`

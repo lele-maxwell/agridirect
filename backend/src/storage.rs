@@ -9,6 +9,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use ring::{hmac, rand::SecureRandom};
 
 pub const BUCKET: &str = "listing-photos";
+/// Public-read: profile photos and logos.
+pub const MEDIA_BUCKET: &str = "seller-media";
+/// Not readable without a signed address: registration certificates.
+pub const PRIVATE_BUCKET: &str = "private";
+/// How long an admin's signed address for a certificate works.
+const READ_SECONDS: i64 = 300;
 pub const MAX_BYTES: u64 = 5 * 1024 * 1024;
 const REGION: &str = "us-east-1"; // MinIO's default; any value works if signer and server agree
 const VALID_SECONDS: i64 = 600;
@@ -53,11 +59,16 @@ impl Storage {
 
     /// A new random file name for a listing: `listings/<id>/<32 hex>.<ext>`.
     pub fn new_key(listing_id: &str, extension: &str) -> String {
+        Self::key_for(listing_id, &Self::random_name(), extension)
+    }
+
+    /// 32 random hex characters, for a file name nobody can guess.
+    pub fn random_name() -> String {
         let mut bytes = [0u8; 16];
         ring::rand::SystemRandom::new()
             .fill(&mut bytes)
             .expect("random bytes");
-        Self::key_for(listing_id, &hex(&bytes), extension)
+        hex(&bytes)
     }
 
     /// The file name for a given 32-character id (the app can pick it, so a retry of the same
@@ -67,13 +78,23 @@ impl Storage {
     }
 
     pub fn upload_form(&self, key: &str, content_type: &str, now_secs: i64) -> UploadForm {
+        self.upload_form_in(BUCKET, key, content_type, now_secs)
+    }
+
+    pub fn upload_form_in(
+        &self,
+        bucket: &str,
+        key: &str,
+        content_type: &str,
+        now_secs: i64,
+    ) -> UploadForm {
         let t = Stamp::at(now_secs);
         let expires = Stamp::at(now_secs + VALID_SECONDS);
         let credential = format!("{}/{}/{REGION}/s3/aws4_request", self.access_key, t.date);
         let policy = serde_json::json!({
             "expiration": expires.iso(),
             "conditions": [
-                {"bucket": BUCKET},
+                {"bucket": bucket},
                 ["eq", "$key", key],
                 ["eq", "$Content-Type", content_type],
                 ["content-length-range", 1, MAX_BYTES],
@@ -99,7 +120,7 @@ impl Storage {
         ]);
         UploadForm {
             key: key.to_string(),
-            url: format!("{}/{BUCKET}", self.public_url),
+            url: format!("{}/{bucket}", self.public_url),
             fields,
         }
     }
@@ -108,9 +129,63 @@ impl Storage {
         self.upload_form(key, content_type, now_secs())
     }
 
-    /// Is the file in the bucket (and not bigger than allowed)? The bucket is public-read.
-    pub async fn exists(&self, key: &str) -> bool {
-        let url = format!("{}/{BUCKET}/{key}", self.endpoint);
+    pub fn upload_form_now_in(&self, bucket: &str, key: &str, content_type: &str) -> UploadForm {
+        self.upload_form_in(bucket, key, content_type, now_secs())
+    }
+
+    /// The address a browser uses to show a file in a public bucket.
+    pub fn public_file_url(&self, bucket: &str, key: &str) -> String {
+        format!("{}/{bucket}/{key}", self.public_url)
+    }
+
+    /// A signed address (valid 5 minutes) to read one file from the private bucket.
+    pub fn certificate_url(&self, key: &str) -> String {
+        self.presign(
+            "GET",
+            &self.public_url,
+            PRIVATE_BUCKET,
+            key,
+            now_secs(),
+            READ_SECONDS,
+        )
+    }
+
+    /// An S3 "presigned URL": the request is allowed because the address itself carries a
+    /// signature over the method, the host, the file and the expiry. `base` is the address the
+    /// caller will use (the signature covers its host).
+    fn presign(
+        &self,
+        method: &str,
+        base: &str,
+        bucket: &str,
+        key: &str,
+        now: i64,
+        seconds: i64,
+    ) -> String {
+        let t = Stamp::at(now);
+        let host = base.split_once("://").map_or(base, |(_, h)| h);
+        let scope = format!("{}/{REGION}/s3/aws4_request", t.date);
+        let credential = format!("{}/{scope}", self.access_key).replace('/', "%2F");
+        let query = format!(
+            "X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential={credential}&X-Amz-Date={}\
+             &X-Amz-Expires={seconds}&X-Amz-SignedHeaders=host",
+            t.stamp
+        );
+        let path = format!("/{bucket}/{key}");
+        let canonical = format!("{method}\n{path}\n{query}\nhost:{host}\n\nhost\nUNSIGNED-PAYLOAD");
+        let to_sign = format!(
+            "AWS4-HMAC-SHA256\n{}\n{scope}\n{}",
+            t.stamp,
+            hex(ring::digest::digest(&ring::digest::SHA256, canonical.as_bytes()).as_ref())
+        );
+        let signature = hex(sign(&self.signing_key(&t.date), to_sign.as_bytes()).as_ref());
+        format!("{base}{path}?{query}&X-Amz-Signature={signature}")
+    }
+
+    /// Is the file in the bucket (and not bigger than allowed)? The request is signed, so this
+    /// works for the private bucket too.
+    pub async fn exists_in(&self, bucket: &str, key: &str) -> bool {
+        let url = self.presign("HEAD", &self.endpoint, bucket, key, now_secs(), 60);
         match self.client.head(url).send().await {
             // For a HEAD request the library's content_length() is the (empty) body, so the
             // size is read from the header itself.
@@ -122,6 +197,11 @@ impl Storage {
                 .is_some_and(|n| (1..=MAX_BYTES).contains(&n)),
             _ => false,
         }
+    }
+
+    /// The same for a listing photo.
+    pub async fn exists(&self, key: &str) -> bool {
+        self.exists_in(BUCKET, key).await
     }
 
     fn signing_key(&self, date: &str) -> hmac::Tag {
@@ -294,6 +374,61 @@ mod tests {
         assert_eq!(
             s.photo_url("listings/a/b.jpg"),
             "http://localhost:9000/listing-photos/listings/a/b.jpg"
+        );
+    }
+
+    #[test]
+    fn a_signed_read_address_is_pinned_to_the_file_and_the_time() {
+        let s = Storage::new(
+            "http://minio:9000",
+            "http://localhost:9000",
+            "key",
+            "secret",
+        );
+        let u = s.presign(
+            "GET",
+            "http://localhost:9000",
+            "private",
+            "certificates/a/b.jpg",
+            1_709_210_096,
+            300,
+        );
+        assert!(u.starts_with(
+            "http://localhost:9000/private/certificates/a/b.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256"
+        ));
+        assert!(u.contains("X-Amz-Credential=key%2F20240229%2Fus-east-1%2Fs3%2Faws4_request"));
+        assert!(u.contains("X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature="));
+        // A different file, method or host gives a different signature.
+        let sig = |u: &str| u.rsplit("X-Amz-Signature=").next().unwrap().to_string();
+        let other_file = s.presign(
+            "GET",
+            "http://localhost:9000",
+            "private",
+            "certificates/a/c.jpg",
+            1_709_210_096,
+            300,
+        );
+        let other_method = s.presign(
+            "HEAD",
+            "http://localhost:9000",
+            "private",
+            "certificates/a/b.jpg",
+            1_709_210_096,
+            300,
+        );
+        let other_host = s.presign(
+            "GET",
+            "http://other:9000",
+            "private",
+            "certificates/a/b.jpg",
+            1_709_210_096,
+            300,
+        );
+        assert_eq!(sig(&u).len(), 64);
+        assert!(
+            [other_file, other_method, other_host]
+                .iter()
+                .all(|o| sig(o) != sig(&u))
         );
     }
 

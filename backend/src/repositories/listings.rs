@@ -77,7 +77,7 @@ pub async fn find_seller(db: &PgPool, id: &str) -> Result<Option<SellerRow>, sql
                 sp.bio_en, sp.bio_fr, p.town,
                 r.slug AS region_slug, r.name_en AS region_en, r.name_fr AS region_fr,
                 EXTRACT(YEAR FROM sp.created_at)::int4 AS member_since,
-                sp.usual_reply_minutes, sp.is_demo,
+                sp.usual_reply_minutes, sp.is_demo, sp.photo_key,
                 (SELECT count(*) FROM listings l
                   WHERE l.owner_id = sp.profile_id AND l.status = 'active'
                     AND l.available_until >= current_date) AS active_listings
