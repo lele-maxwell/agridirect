@@ -14,7 +14,9 @@
 	}
 
 	# Keycloak's admin console and admin API are never public (SSH tunnel only).
-	@kcadmin path /auth/admin /auth/admin/*
+	# The master realm (admin login and token endpoints) is blocked too, so the admin
+	# password cannot be guessed from the internet. The app only uses the agridirect realm.
+	@kcadmin path /auth/admin /auth/admin/* /auth/realms/master /auth/realms/master/*
 	respond @kcadmin 404
 
 	handle /api/* {
