@@ -24,8 +24,10 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 
 ## Phase 3 – Sign-in, listings and buyer contact
 
-- [ ] Choose the OTP channel; add its sender to the Keycloak extension
-- [ ] OTP rate limits per phone and per IP
+- [x] OTP channel decided: SMS first (WhatsApp "coming soon"); SMS sender built for any HTTP provider
+- [ ] Choose the SMS provider, set `SMS_*` and try a real phone
+- [ ] WhatsApp code sender
+- [x] OTP rate limits per phone and per IP
 - [ ] Seller registration, onboarding, admin approval
 - [x] Listings with photos (presigned MinIO uploads) and the offline outbox
 - [x] Buyer one-time verification with offline token; WhatsApp and Call with request logging

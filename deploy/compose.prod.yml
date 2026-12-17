@@ -81,9 +81,13 @@ services:
       JAVA_OPTS_KC_HEAP: -XX:MaxRAMPercentage=65 -XX:InitialRAMPercentage=20 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20
       AGRIDIRECT_PUBLIC_URL: https://${AGRIDIRECT_DOMAIN}
       AGRIDIRECT_API_CLIENT_SECRET: ${AGRIDIRECT_API_CLIENT_SECRET:?set it in .env}
-      # OPEN DECISION: OTP channel (sms or whatsapp). Until it is set, the default "log"
-      # sender refuses to run here, so phone sign-in shows an error; everything else works.
+      # Codes go out by SMS (OTP_CHANNEL=sms) through the provider set below. Until it is set, the
+      # default "log" sender refuses to run here, so phone sign-in shows an error; the rest works.
       AGRIDIRECT_OTP_CHANNEL: ${OTP_CHANNEL:-log}
+      AGRIDIRECT_SMS_URL: ${SMS_URL:-}
+      AGRIDIRECT_SMS_AUTH: ${SMS_AUTH:-}
+      AGRIDIRECT_SMS_CONTENT_TYPE: ${SMS_CONTENT_TYPE:-application/json}
+      AGRIDIRECT_SMS_BODY: ${SMS_BODY:-{"to":"{to}","text":"{text}"}}
     ports:
       - "127.0.0.1:8180:8080"          # admin console through an SSH tunnel only
     mem_limit: ${KEYCLOAK_MEM_LIMIT:-1100m}

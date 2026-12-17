@@ -56,4 +56,4 @@ ssh -L 8180:127.0.0.1:8180 deploy@<server>
 
 - Nightly backup container: `pg_dump` of both databases and a copy of the buckets to off-site S3, 30 days kept; a restore test.
 - Monitoring (an external uptime checker on the 4 GB plan).
-- The OTP channel: until `OTP_CHANNEL` is set, phone sign-in shows an error in production; everything else works.
+- The OTP channel: until `OTP_CHANNEL=sms` and the `SMS_*` provider settings are set, phone sign-in shows an error in production; everything else works.

@@ -16,7 +16,7 @@ The full design is in `docs/architecture/architecture.md` ("Auth", "Data model",
 3. **Seller registration and admin approval.** *(done, basic)* A signed-in person registers as farmer or cooperative (name, region, town). Status starts as pending. An admin lists pending sellers and approves or rejects. Approval sets `verified_at` and the Keycloak role.
 4. **Seller listings with photos.** *(done)* Create, edit, pause, mark sold. Photos go from the phone to MinIO with a short-lived upload URL. New listings are reviewed by an admin before they are public. Drafts are saved on the device and sent when the network returns.
 5. **Buyer contact.** *(done; device token kept on the device for now)* First Call or WhatsApp asks for name, phone and code once; the device stays signed in (offline token kept by the API, cookie on the web). Every request is logged for the seller and admins.
-6. **Abuse limits and the real code channel.** 3 codes per phone per 15 minutes and 10 per IP per hour; the SMS or WhatsApp sender once the channel is chosen.
+6. **Abuse limits and the real code channel.** *(done; no SMS provider chosen yet)* 3 codes per phone per 15 minutes and 10 per IP per hour; the SMS or WhatsApp sender once the channel is chosen.
 7. **Free listing limit** per seller.
 
 ## What is shown (screens, in English and French)
@@ -32,7 +32,7 @@ Buyers keep browsing offline. Sellers' drafts and photos wait in an outbox (step
 Payments and bundles, push notifications, reports and the admin second factor (Phase 4 and 5).
 
 ## Open questions
-1. **Which channel sends the codes: SMS or WhatsApp?** Needed for step 6 only. Until then development shows codes in the Keycloak log.
+1. **Which channel sends the codes?** Decided: SMS first; WhatsApp is shown as "coming soon" (a later step, it needs a verified WhatsApp Business account and an approved message template). Still open: which SMS provider.
 
 ## Notes on step 2
 
@@ -96,3 +96,10 @@ Payments and bundles, push notifications, reports and the admin second factor (P
 - **App.** `features/contact/`: `ContactSheet` (name, code, "Sending as", Call now or Open WhatsApp), `useContactFlow` (opens the sheet again after the sign-in trip), link builders and the waiting-contact helper (with tests). The WhatsApp message is ready in the reader's language. Buyers on the Sell tab see a plain account card, not seller screens.
 - **Contact is logged when the buyer presses the final button**, not when the sheet opens, and the seller's number only arrives in that answer.
 - **Not done:** the HttpOnly-cookie device session (see the decision above, now on the roadmap), buyer sign-out from other devices, a logged request's follow-up status, "My list" by WhatsApp, native (non-web) contact, and a screen for sellers' and admins' request logs.
+
+## Notes on step 6 (limits and SMS)
+
+- **Limits** (in the Keycloak extension): 3 codes per phone in 15 minutes, 10 per address in an hour, 30 seconds between two codes to one phone, 5 tries per code, 5 minutes to use it. A refused ask is a plain message, not a lock-out. Tried for real: a first code, an immediate "send again" (asked to wait 30 seconds), two more after the wait, and a fourth refused ("Too many codes…"); exactly three codes had gone out.
+- **Phone page:** "Send code by SMS", and a disabled "Send code by WhatsApp · Coming soon". The code page has "Send the code again". Both pages are in English and French.
+- **SMS sender:** sends the text through any HTTP provider chosen by settings (see `backend/keycloak/README.md`), refuses a non-https address (except localhost), never logs the request, and shows "We could not send the code" if the provider refuses or cannot be reached. Tested against a local stand-in server (message, Authorization header, a refusal); **not tried with a real provider or a real phone yet.**
+- **Not done:** the provider and a real-phone test, the WhatsApp sender, limits shared between several Keycloaks, and an approval or abuse alert to the team.

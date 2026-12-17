@@ -10,12 +10,17 @@ Keycloak 26 (`quay.io/keycloak/keycloak:26.8.3`) with our own phone + one-time c
 
 Why our own extension: the community keycloak-phone-provider only supports Keycloak 21 (see `docs/architecture/architecture.md`, "Auth").
 
-## The OTP channel (open decision)
+## The code channel
 
-The code is sent by an `OtpSender`, picked with `AGRIDIRECT_OTP_CHANNEL`:
+Codes are sent by an `OtpSender`, picked with `AGRIDIRECT_OTP_CHANNEL`:
 
 - `log` (development only): writes the code to the Keycloak log. Refused unless `AGRIDIRECT_OTP_ALLOW_LOG=true`, which only the development Compose file sets.
-- `sms` / `whatsapp`: **not built yet**. Add the sender in `phone-otp/src/main/java/.../OtpSender.java` once the provider is chosen.
+- `sms`: `HttpSmsSender` sends a text through any provider with an HTTP API, chosen with settings only: `AGRIDIRECT_SMS_URL` (https), `AGRIDIRECT_SMS_AUTH` (the whole Authorization header, a secret), `AGRIDIRECT_SMS_CONTENT_TYPE` (`application/json` or `application/x-www-form-urlencoded`) and `AGRIDIRECT_SMS_BODY` (a template with `{to}` and `{text}`, escaped for the content type). In production these come from `SMS_URL`, `SMS_AUTH`, `SMS_CONTENT_TYPE` and `SMS_BODY` in `.env`. The provider is not chosen yet.
+- WhatsApp: shown on the phone page as "coming soon"; the server refuses it too.
+
+## Limits on codes
+
+`SendLimiter`: 3 codes per phone in 15 minutes, 10 per IP address in an hour, and 30 seconds between two codes to one phone. "Send the code again" on the code page counts like any other. Codes expire after 5 minutes and allow 5 tries. The counts live in this Keycloak's memory (fine for one Keycloak; they restart from zero when it restarts). The address is the real client address because Keycloak runs with `KC_PROXY_HEADERS=xforwarded` behind Caddy.
 
 ## Commands
 
@@ -27,6 +32,5 @@ cd phone-otp && mvn verify          # build and test the extension
 
 ## Still to do
 
-- Rate limits: 3 codes per phone per 15 minutes, 10 per IP per hour.
 - Admin accounts: second factor (authenticator app) in a conditional flow.
 - Themed login pages that match the app.
