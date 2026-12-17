@@ -521,7 +521,8 @@
       "action_buyer_block": "Buyer blocked",
       "action_buyer_unblock": "Buyer unblocked",
       "action_listing_approve": "Listing approved",
-      "action_listing_reject": "Listing rejected"
+      "action_listing_reject": "Listing rejected",
+      "action_certificate_view": "Certificate opened"
     },
     "coop": {
       "certSent": "Certificate photo sent",
