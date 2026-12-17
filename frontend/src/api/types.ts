@@ -1,0 +1,46 @@
+// What the public API returns (see docs/features/demo-data-and-public-api.md). Texts come in
+// both languages; the app picks one when it maps them for the screens.
+export interface ApiText {
+  en: string;
+  fr: string;
+}
+
+export type ApiUnit = 'kg' | 'tonne' | 'bag' | 'crate' | 'bunch';
+
+export interface ApiRegion {
+  slug: string;
+  name: ApiText;
+}
+
+export interface ApiListing {
+  id: string;
+  category: string;
+  title: ApiText;
+  description: ApiText;
+  grade: ApiText;
+  pickup: ApiText;
+  quantity: number;
+  unit: ApiUnit;
+  min_order_qty: number;
+  bag_size_kg: number | null;
+  price: { amount: number; unit: ApiUnit; currency: string } | null;
+  region: ApiRegion;
+  town: string;
+  available_until: string; // 2027-01-31
+  updated_at: string; // 2026-12-17T14:04:24Z
+  demo: boolean;
+  seller: { id: string; name: string; kind: 'farm' | 'coop' };
+}
+
+export interface ApiSeller {
+  id: string;
+  name: string;
+  kind: 'farm' | 'coop';
+  bio: ApiText;
+  town: string | null;
+  region: ApiRegion | null;
+  member_since: number;
+  usual_reply_minutes: number | null;
+  active_listings: number;
+  demo: boolean;
+}

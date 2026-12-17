@@ -96,6 +96,7 @@ services:
       PORT: "3000"
       RUST_LOG: info
       SEED_DEMO_DATA: "true"   # development only: loads the fictional demo listings
+      CORS_ALLOW_ORIGINS: http://localhost:8080,http://localhost:8081   # development only: the two app addresses
       DATABASE_URL: postgres://agridirect:${AGRIDIRECT_DB_PASSWORD}@postgres:5432/agridirect
       KEYCLOAK_ISSUER_URL: http://keycloak:8080/auth/realms/agridirect
       S3_ENDPOINT: http://minio:9000
@@ -109,6 +110,8 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        EXPO_PUBLIC_API_URL: http://localhost:3000   # development: the API is on its own port
     ports:
       - "8080:8080"
     mem_limit: ${FRONTEND_MEM_LIMIT:-64m}
@@ -124,6 +127,7 @@ services:
       HOME: /tmp
       EXPO_NO_TELEMETRY: "1"
       EXPO_OFFLINE: "1"
+      EXPO_PUBLIC_API_URL: http://localhost:3000
     volumes:
       - ./frontend:/app
     command:

@@ -6,15 +6,17 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { Grid } from '../../components/Grid';
 import { Page } from '../../components/Page';
+import { StateNotice } from '../../components/StateNotice';
 import { ProductCard } from '../../components/ProductCard';
 import { Text } from '../../components/Text';
 import { Wrap } from '../../components/Wrap';
 import { useGo } from '../../hooks/useGo';
-import { useListings, useSellerHits } from '../../hooks/useListings';
+import { useListings } from '../../hooks/useListings';
 import { useOnline } from '../../hooks/useOnline';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { useBreakpoint } from '../../theme/useBreakpoint';
+import { sellerHits } from '../listings/sellerHits';
 import { categoryKeys, noFilters, type CategoryKey, type ListingFilters } from '../listings/types';
 import { ProduceFilters } from './ProduceFilters';
 import { SellerHits } from './SellerHits';
@@ -29,8 +31,9 @@ export function ProduceScreen() {
   const fromLink = categoryKeys.find((k) => k === params.category) as CategoryKey | undefined;
   const [filters, setFilters] = useState<ListingFilters>({ ...noFilters, category: fromLink ?? 'all' });
 
-  const results = useListings(filters);
-  const sellers = useSellerHits(filters);
+  const { data, isPending, refetch } = useListings(filters, 100);
+  const results = data ?? [];
+  const sellers = sellerHits(results, filters.query);
   const label = t(online ? 'produce.results' : 'produce.resultsOffline', { count: results.length });
 
   return (
@@ -52,10 +55,14 @@ export function ProduceScreen() {
               {t('produce.produceLabel')}
             </Text>
           ) : null}
-          <Text size={13} muted style={styles.count}>
-            {label}
-          </Text>
-          {results.length === 0 ? (
+          {data ? (
+            <Text size={13} muted style={styles.count}>
+              {label}
+            </Text>
+          ) : null}
+          {!data ? (
+            <StateNotice kind={isPending ? 'loading' : 'error'} onRetry={refetch} />
+          ) : results.length === 0 ? (
             <View style={styles.empty}>
               <Text size={15} weight={700}>
                 {t('produce.noMatch')}

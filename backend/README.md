@@ -3,7 +3,9 @@
 Rust: Axum (web framework) and SQLx (PostgreSQL). Sign-in is Keycloak, in [`keycloak/`](keycloak/) (its own image and Java extension); files are in MinIO through the S3 API.
 It answers `GET /health` (process is up) and `GET /ready` (database reachable), runs the migrations in `migrations/` at start, and serves the public, read-only listing routes under `/api/v1` (`GET /listings`, `/listings/{id}`, `/sellers/{id}`, `/sellers/{id}/listings`; see `docs/features/demo-data-and-public-api.md`). Health checks are also served under `/api/` for checks through the public proxy.
 
-**Demo data:** with `SEED_DEMO_DATA=true` (set in the development `compose.yaml`, never in production) the API loads 4 fictional sellers and 8 listings from `seed/demo.sql` at start. Loading it again changes nothing.
+**Demo data:** with `SEED_DEMO_DATA=true` (set in the development `compose.yaml`, never in production) the API loads 4 fictional sellers and 8 listings from `seed/demo.sql` at start. Loading it again adds no duplicates and renews the listing dates.
+
+**Other development setting:** `CORS_ALLOW_ORIGINS` (comma-separated) lets the app, served on another port, read the public API. Leave it empty in production.
 
 ## Commands
 

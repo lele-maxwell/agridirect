@@ -15,6 +15,8 @@ pub struct Config {
     pub database_url: Option<String>,
     /// `SEED_DEMO_DATA=true` loads the fictional demo sellers and listings. Development only.
     pub seed_demo_data: bool,
+    /// Origins allowed to read the public API from another address (development only).
+    pub cors_allow_origins: String,
 }
 
 impl Config {
@@ -27,10 +29,12 @@ impl Config {
         };
         let database_url = std::env::var("DATABASE_URL").ok().filter(|s| !s.is_empty());
         let seed_demo_data = std::env::var("SEED_DEMO_DATA").is_ok_and(|v| v == "true");
+        let cors_allow_origins = std::env::var("CORS_ALLOW_ORIGINS").unwrap_or_default();
         Ok(Self {
             addr: SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), port),
             database_url,
             seed_demo_data,
+            cors_allow_origins,
         })
     }
 }

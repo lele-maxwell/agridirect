@@ -12,11 +12,11 @@ Nothing new for a buyer. For a developer:
 2. Open <http://localhost:3000/api/v1/listings>.
 
 ## What is shown (screens, in English and French)
-No screen changes yet. The API returns every text in both languages (`{ "en": ..., "fr": ... }`), so one cached answer serves both. Dates are ISO dates; the app formats them.
+No screen changes. The app reads this API (see `app-reads-api.md`). The API returns every text in both languages (`{ "en": ..., "fr": ... }`), so one cached answer serves both. Dates are ISO dates; the app formats them.
 
 ## What is stored
 - Migration `0002`: `seller_profiles` and `listings`, and the real reference rows for the 10 regions and 8 produce categories.
-- Demo data (`backend/seed/demo.sql`): 4 sellers and 8 listings, all fictional, marked `is_demo = true`. Phone numbers are obvious fakes. Dates are relative to the day of seeding, so demo listings do not expire. Loading it twice changes nothing.
+- Demo data (`backend/seed/demo.sql`): 4 sellers and 8 listings, all fictional, marked `is_demo = true`. Phone numbers are obvious fakes. Each start renews the listing dates (all at least 7 days ahead), so demo listings do not expire. Loading it twice creates no duplicates.
 - No photos: listings have none until the upload flow (Phase 3).
 
 ## Public routes (`/api/v1`)
@@ -30,7 +30,7 @@ No screen changes yet. The API returns every text in both languages (`{ "en": ..
 The API answer is plain JSON that the app can cache (service worker, later).
 
 ## Out of scope
-Switching the app from its built-in demo records to this API (next step, with CORS and a client hook). Cursor pagination. Writes, sign-in, photos, search ranking.
+Cursor pagination. Writes, sign-in, photos, search ranking.
 
 ## Open questions
 None.

@@ -185,5 +185,47 @@
   },
   "kind": {
     "farm": "Farmers"
-  }
+  },
+  "unit": {
+    "kg": "{{n}} kg",
+    "tonne_one": "{{n}} tonne",
+    "tonne_other": "{{n}} tonnes",
+    "bag_one": "{{n}} bag",
+    "bag_other": "{{n}} bags",
+    "bagSized_one": "{{n}} bag ({{size}} kg)",
+    "bagSized_other": "{{n}} bags ({{size}} kg)",
+    "crate_one": "{{n}} crate",
+    "crate_other": "{{n}} crates",
+    "bunch_one": "{{n}} bunch",
+    "bunch_other": "{{n}} bunches"
+  },
+  "priceUnit": {
+    "kg": "kg",
+    "tonne": "tonne",
+    "bag": "bag",
+    "bagSized": "{{size}} kg bag",
+    "crate": "crate",
+    "bunch": "bunch"
+  },
+  "time": {
+    "today": "Today",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago"
+  },
+  "reply": {
+    "underHour": "< 1 hr",
+    "hours_one": "{{count}} hr",
+    "hours_other": "{{count}} hrs",
+    "sameDay": "Same day"
+  },
+  "sellerKind": {
+    "farm": "Family farm",
+    "coop": "Cooperative"
+  },
+  "state": {
+    "loading": "Loading…",
+    "error": "We could not load this. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "verifiedBadge": "Verified by AgriDirect"
 }

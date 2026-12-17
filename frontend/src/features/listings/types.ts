@@ -1,8 +1,9 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import type { CategoryKey, SellerKind } from './demo/types';
+export type CategoryKey =
+  'cocoa' | 'coffee' | 'grains' | 'plantain' | 'vegetables' | 'roots' | 'beans' | 'rice';
 
-export type { CategoryKey, SellerKind };
+export type SellerKind = 'farm' | 'coop';
 
 export const categoryKeys: readonly CategoryKey[] = [
   'cocoa',
@@ -15,31 +16,35 @@ export const categoryKeys: readonly CategoryKey[] = [
   'rice',
 ];
 
-// A seller as the screens show it (already in the reader's language).
-export interface Seller {
+// The seller as a listing card shows it (already in the reader's language).
+export interface ListingSeller {
   id: string;
   name: string; // "Mbalmayo Cocoa Growers (demo)"
   shortName: string; // "Mbalmayo Cocoa Growers"
   initials: string;
   kind: SellerKind;
-  type: string;
-  badge: string;
+  type: string; // "Cooperative"
+  badge: string; // "Verified by AgriDirect"
   town: string;
-  region: string; // region key, e.g. "North West"
   regionName: string; // the region in the reader's language
+}
+
+// A seller page as the screens show it.
+export interface Seller extends ListingSeller {
   since: string;
   reply: string;
   about: string;
   activeListings: number;
+  demo: boolean;
   photo?: ImageSourcePropType;
 }
 
 // A listing as the screens show it (already in the reader's language).
 export interface Listing {
-  id: number;
+  id: string;
   title: string;
   category: CategoryKey;
-  seller: Seller;
+  seller: ListingSeller;
   price: { amount: number; unit: string } | null;
   qty: string;
   min: string;
@@ -49,6 +54,7 @@ export interface Listing {
   pickup: string;
   desc: string;
   place: string; // "Mbalmayo, Centre"
+  demo: boolean;
   image?: ImageSourcePropType;
 }
 

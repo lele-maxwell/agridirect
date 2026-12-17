@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../components/Button';
+import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { Wrap } from '../../components/Wrap';
 import { useGo } from '../../hooks/useGo';
@@ -14,7 +15,7 @@ import { FreshCarousel } from './FreshCarousel';
 export function FreshListings() {
   const { t } = useTranslation();
   const go = useGo();
-  const listings = useListings(noFilters);
+  const { data: listings, isPending, refetch } = useListings(noFilters, 10);
   return (
     <View style={styles.band}>
       <Wrap>
@@ -30,7 +31,13 @@ export function FreshListings() {
           <Button label={t('fresh.seeAll')} variant="outline" onPress={() => go('/produce')} />
         </View>
       </Wrap>
-      <FreshCarousel listings={listings} onOpen={(l) => go(`/listing/${l.id}`)} />
+      {listings ? (
+        <FreshCarousel listings={listings} onOpen={(l) => go(`/listing/${l.id}`)} />
+      ) : (
+        <Wrap>
+          <StateNotice kind={isPending ? 'loading' : 'error'} onRetry={refetch} onDark />
+        </Wrap>
+      )}
     </View>
   );
 }

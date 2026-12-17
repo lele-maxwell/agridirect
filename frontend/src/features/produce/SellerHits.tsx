@@ -7,14 +7,14 @@ import { Text } from '../../components/Text';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { useBreakpoint } from '../../theme/useBreakpoint';
-import type { Seller } from '../listings/types';
+import type { ListingSeller } from '../listings/types';
 
 export function SellerAvatar({
   seller,
   size = 44,
   fontSize = 15,
 }: {
-  seller: Seller;
+  seller: ListingSeller;
   size?: number;
   fontSize?: number;
 }) {
@@ -28,7 +28,13 @@ export function SellerAvatar({
 }
 
 // Sellers whose name or town matches the search, shown above the produce.
-export function SellerHits({ sellers, onOpen }: { sellers: Seller[]; onOpen: (seller: Seller) => void }) {
+export function SellerHits({
+  sellers,
+  onOpen,
+}: {
+  sellers: ListingSeller[];
+  onOpen: (seller: ListingSeller) => void;
+}) {
   const { t } = useTranslation();
   const { isWeb } = useBreakpoint();
   if (sellers.length === 0) return null;

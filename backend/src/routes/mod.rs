@@ -1,10 +1,14 @@
 //! Which URL goes to which handler. Product routes live under `/api/v1`.
 
-use axum::{Router, routing::get};
+use axum::{Router, middleware, routing::get};
 
-use crate::{handlers, state::AppState};
+use crate::{
+    cors::{AllowedOrigins, allow_listed_origins},
+    handlers,
+    state::AppState,
+};
 
-pub fn router(state: AppState) -> Router {
+pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
     Router::new()
         .route("/health", get(handlers::health::health))
         .route("/ready", get(handlers::health::ready))
@@ -19,5 +23,9 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/sellers/{id}/listings",
             get(handlers::listings::seller_listings),
         )
+        .layer(middleware::from_fn_with_state(
+            origins,
+            allow_listed_origins,
+        ))
         .with_state(state)
 }

@@ -48,7 +48,7 @@ mod tests {
 
     #[tokio::test]
     async fn health_answers_ok() {
-        let res = router(AppState::default())
+        let res = router(AppState::default(), Default::default())
             .oneshot(Request::get("/health").body(Body::empty()).unwrap())
             .await
             .unwrap();
@@ -60,7 +60,7 @@ mod tests {
 
     #[tokio::test]
     async fn ready_without_database_is_503() {
-        let res = router(AppState::default())
+        let res = router(AppState::default(), Default::default())
             .oneshot(Request::get("/ready").body(Body::empty()).unwrap())
             .await
             .unwrap();
@@ -69,7 +69,7 @@ mod tests {
 
     #[tokio::test]
     async fn unknown_route_is_404() {
-        let res = router(AppState::default())
+        let res = router(AppState::default(), Default::default())
             .oneshot(Request::get("/nope").body(Body::empty()).unwrap())
             .await
             .unwrap();

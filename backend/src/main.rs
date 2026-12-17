@@ -2,6 +2,7 @@
 //! and the database migrations at start.
 
 mod config;
+mod cors;
 mod error;
 mod handlers;
 mod models;
@@ -46,9 +47,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let listener = tokio::net::TcpListener::bind(config.addr).await?;
     tracing::info!(addr = %config.addr, version = config::VERSION, "agridirect-backend listening");
 
-    axum::serve(listener, routes::router(AppState { db }))
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    axum::serve(
+        listener,
+        routes::router(
+            AppState { db },
+            cors::AllowedOrigins::parse(&config.cors_allow_origins),
+        ),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await?;
     Ok(())
 }
 

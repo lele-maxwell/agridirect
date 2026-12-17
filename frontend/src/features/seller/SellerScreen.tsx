@@ -9,6 +9,7 @@ import { Icon, VerifiedTick, WhatsAppIcon } from '../../components/Icon';
 import { Page } from '../../components/Page';
 import { Pill } from '../../components/Pill';
 import { ProductCard } from '../../components/ProductCard';
+import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useToast } from '../../components/Toast';
 import { Wrap } from '../../components/Wrap';
@@ -32,15 +33,24 @@ function Stat({ children }: { children: React.ReactNode }) {
 // A seller's public shop: who they are, how to reach them, and their produce.
 export function SellerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const seller = useSeller(String(id));
-  const listings = useSellerListings(String(id));
+  const { data: seller, isPending, notFound, refetch } = useSeller(String(id));
+  const { data: listings = [] } = useSellerListings(String(id));
   const { t } = useTranslation();
   const go = useGo();
   const back = useGoBack('/produce');
   const toast = useToast();
   const { isWeb } = useBreakpoint();
 
-  if (!seller) return <NotFound message={t('seller.notFound')} />;
+  if (!seller) {
+    if (notFound) return <NotFound message={t('seller.notFound')} />;
+    return (
+      <Page>
+        <Wrap style={styles.wrap}>
+          <StateNotice kind={isPending ? 'loading' : 'error'} onRetry={refetch} />
+        </Wrap>
+      </Page>
+    );
+  }
   const soon = () => toast(t('soon.contact'));
   const bold = (value: string) => (
     <Text size={12} weight={700} color={colors.textSecondary}>

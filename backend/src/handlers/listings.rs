@@ -77,7 +77,7 @@ mod tests {
     use crate::{routes::router, state::AppState};
 
     async fn get(uri: &str) -> (StatusCode, serde_json::Value) {
-        let res = router(AppState::default())
+        let res = router(AppState::default(), Default::default())
             .oneshot(Request::get(uri).body(Body::empty()).unwrap())
             .await
             .unwrap();

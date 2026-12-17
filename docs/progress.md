@@ -19,7 +19,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 
 - [x] Theme and components from the prototype, EN/FR
 - [x] Home, produce search and filters, listing detail, seller page (demo data in the app; Call, WhatsApp and My list are placeholders until Phase 3)
-- [x] Seed demo data (database tables, `SEED_DEMO_DATA`, public read-only listings API; the app still reads its built-in demo records until it is switched to the API)
+- [x] Seed demo data (database tables, `SEED_DEMO_DATA`, public read-only listings API; the app reads from it)
 - [ ] PWA manifest icons, service worker (Workbox), offline shell
 
 ## Phase 3 – Sign-in, listings and buyer contact

@@ -61,7 +61,7 @@ export function ProductCard({ listing, onPress, layout = 'default', style }: Pro
       ]}
     >
       <Photo source={listing.image} label={listing.title} aspectRatio={shop ? 4 / 3 : 1}>
-        {shop ? null : (
+        {shop || !listing.demo ? null : (
           <Pill color={colors.text} background="rgba(255,255,255,.94)" style={styles.demo}>
             {t('common.demo')}
           </Pill>

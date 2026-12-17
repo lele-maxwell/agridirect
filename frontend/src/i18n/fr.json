@@ -185,5 +185,47 @@
   },
   "kind": {
     "farm": "Agriculteurs"
-  }
+  },
+  "unit": {
+    "kg": "{{n}} kg",
+    "tonne_one": "{{n}} tonne",
+    "tonne_other": "{{n}} tonnes",
+    "bag_one": "{{n}} sac",
+    "bag_other": "{{n}} sacs",
+    "bagSized_one": "{{n}} sac ({{size}} kg)",
+    "bagSized_other": "{{n}} sacs ({{size}} kg)",
+    "crate_one": "{{n}} cageot",
+    "crate_other": "{{n}} cageots",
+    "bunch_one": "{{n}} régime",
+    "bunch_other": "{{n}} régimes"
+  },
+  "priceUnit": {
+    "kg": "kg",
+    "tonne": "tonne",
+    "bag": "sac",
+    "bagSized": "sac de {{size}} kg",
+    "crate": "cageot",
+    "bunch": "régime"
+  },
+  "time": {
+    "today": "Aujourd'hui",
+    "daysAgo_one": "il y a {{count}} jour",
+    "daysAgo_other": "il y a {{count}} jours"
+  },
+  "reply": {
+    "underHour": "< 1 h",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "sameDay": "Le jour même"
+  },
+  "sellerKind": {
+    "farm": "Exploitation familiale",
+    "coop": "Coopérative"
+  },
+  "state": {
+    "loading": "Chargement…",
+    "error": "Impossible de charger. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer"
+  },
+  "verifiedBadge": "Vérifié par AgriDirect"
 }

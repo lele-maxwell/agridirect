@@ -8,6 +8,7 @@ import { Icon, VerifiedTick, WhatsAppIcon } from '../../components/Icon';
 import { Page } from '../../components/Page';
 import { Photo } from '../../components/Photo';
 import { Pill } from '../../components/Pill';
+import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useToast } from '../../components/Toast';
 import { Wrap } from '../../components/Wrap';
@@ -174,13 +175,22 @@ function Details({ listing }: { listing: Listing }) {
 // One listing: photo, facts, seller, and Call / WhatsApp (in a bar under the page on a phone).
 export function ListingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const listing = useListing(Number(id));
+  const { data: listing, isPending, notFound, refetch } = useListing(String(id));
   const { t } = useTranslation();
   const toast = useToast();
   const back = useGoBack('/produce');
   const { isWeb, isPhone } = useBreakpoint();
 
-  if (!listing) return <NotFound message={t('listing.notFound')} />;
+  if (!listing) {
+    if (notFound) return <NotFound message={t('listing.notFound')} />;
+    return (
+      <Page>
+        <Wrap style={styles.wrap}>
+          <StateNotice kind={isPending ? 'loading' : 'error'} onRetry={refetch} />
+        </Wrap>
+      </Page>
+    );
+  }
   const footer = isPhone ? (
     <View style={styles.bar}>
       <ContactButtons compact onContact={() => toast(t('soon.contact'))} />
