@@ -1,6 +1,6 @@
 # DEVELOPMENT: every part of AgriDirect on your computer, built from this folder.
 #   cp .env.example .env        then change the passwords
-#   docker compose up --build
+#   ./scripts/stack.sh up      (or: docker compose up --build)
 #
 #   App (PWA)        http://localhost:8080
 #   API              http://localhost:3000/health
@@ -9,7 +9,7 @@
 #   PostgreSQL       localhost:5432
 #
 # In development the one-time codes are written to the Keycloak log
-# (docker compose logs -f keycloak), not sent.
+# (./scripts/stack.sh codes), not sent.
 # Memory limits match the production server (deploy/compose.prod.yml).
 
 name: agridirect-dev
@@ -85,9 +85,9 @@ services:
       - "8180:8080"
     mem_limit: ${KEYCLOAK_MEM_LIMIT:-1100m}
 
-  api:
+  backend:
     build:
-      context: ./api
+      context: ./backend
     depends_on:
       postgres:
         condition: service_healthy
@@ -102,14 +102,14 @@ services:
       S3_PUBLIC_URL: http://localhost:9000
     ports:
       - "3000:3000"
-    mem_limit: ${API_MEM_LIMIT:-256m}
+    mem_limit: ${BACKEND_MEM_LIMIT:-256m}
 
-  app:
+  frontend:
     build:
-      context: ./app
+      context: ./frontend
     ports:
       - "8080:8080"
-    mem_limit: ${APP_MEM_LIMIT:-64m}
+    mem_limit: ${FRONTEND_MEM_LIMIT:-64m}
 
 volumes:
   pgdata:

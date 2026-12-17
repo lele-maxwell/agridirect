@@ -43,7 +43,7 @@
   },
   "clients": [
     {
-      "clientId": "agridirect-app",
+      "clientId": "agridirect-frontend",
       "name": "AgriDirect app (PWA)",
       "enabled": true,
       "publicClient": true,
@@ -70,7 +70,7 @@
       ]
     },
     {
-      "clientId": "agridirect-api",
+      "clientId": "agridirect-backend",
       "name": "AgriDirect API",
       "enabled": true,
       "publicClient": false,

@@ -21,8 +21,8 @@ flowchart LR
 
 | File | When | What it does |
 |---|---|---|
-| `ci-api.yml` | `api/` changes | Format, Clippy, tests; starts the API against a real PostgreSQL to run the migrations and check `/ready`; release build. |
-| `ci-app.yml` | `app/` changes | ESLint and Prettier, TypeScript, Jest with coverage, then the PWA build (checks `index.html` and `manifest.json`). |
+| `ci-backend.yml` | `backend/` changes | Format, Clippy, tests; starts the API against a real PostgreSQL to run the migrations and check `/ready`; release build. |
+| `ci-frontend.yml` | `frontend/` changes | ESLint and Prettier, TypeScript, Jest with coverage, then the PWA build (checks `index.html` and `manifest.json`). |
 | `ci-keycloak.yml` | `keycloak/` changes | Builds and tests the phone-OTP extension with Maven; checks the realm file is valid JSON and holds no real client secret. |
 | `ci-docker.yml` | Image, Compose or Caddy changes | Builds the three images, starts the app and API images and checks they answer, scans them with Trivy (Keycloak scan reports only); validates both Compose files and the Caddyfile; starts the whole stack with `docker compose up` and checks the API, app, Keycloak realm and MinIO answer. Never pushes. |
 | `ci-docs.yml` | Markdown changes | Markdown lint (`.markdownlint-cli2.yaml`), links between repository files. |
@@ -44,8 +44,8 @@ Commit titles decide the next version (Semantic Versioning):
 
 | Image | Built from | Inside | Port |
 |---|---|---|---|
-| `ghcr.io/lele-maxwell/agridirect-app` | `app/Dockerfile` | Caddy serving the PWA files, non-root | 8080 |
-| `ghcr.io/lele-maxwell/agridirect-api` | `api/Dockerfile` | The Rust server as one static binary in a distroless image, non-root | 3000 |
+| `ghcr.io/lele-maxwell/agridirect-frontend` | `frontend/Dockerfile` | Caddy serving the PWA files, non-root | 8080 |
+| `ghcr.io/lele-maxwell/agridirect-backend` | `backend/Dockerfile` | The Rust server as one static binary in a distroless image, non-root | 3000 |
 | `ghcr.io/lele-maxwell/agridirect-keycloak` | `keycloak/Dockerfile` | Keycloak 26, optimized build, with the phone-OTP extension and realm file | 8080 |
 
 Tags: `X.Y.Z`, `X.Y`, `latest`, `sha-<commit>`. The three images of one release share the version. PostgreSQL, MinIO and Caddy use their upstream images, pinned in the Compose files.

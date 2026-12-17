@@ -16,15 +16,15 @@ Prices as checked on 2026-12-17 (see architecture.md). Add a 2 GB swap file eith
 | Container | Image | Exposed | Limit on 4 GB | Suggested on 8 GB |
 |---|---|---|---|---|
 | `proxy` | `caddy:2.11.9-alpine` | 80, 443 | 128 MB | 128 MB |
-| `app` | `agridirect-app` | internal | 64 MB | 64 MB |
-| `api` | `agridirect-api` | internal | 256 MB | 512 MB |
+| `frontend` | `agridirect-frontend` | internal | 64 MB | 64 MB |
+| `backend` | `agridirect-backend` | internal | 256 MB | 512 MB |
 | `keycloak` | `agridirect-keycloak` | 127.0.0.1:8180 (SSH tunnel) | 1,100 MB | 2,048 MB |
 | `postgres` | `postgres:17.12-alpine` | internal | 768 MB (`shared_buffers` 192 MB) | 1,536 MB (384 MB) |
 | `minio` | `pgsty/minio` (pinned) | internal | 512 MB | 1,024 MB |
 
 Limits are read from `.env` (`KEYCLOAK_MEM_LIMIT`, `POSTGRES_MEM_LIMIT`, ...), with the 4 GB values as defaults. Keycloak's Java heap follows its limit (65%).
 
-Routing by Caddy (`deploy/Caddyfile`): `/` → app, `/api/*` → API, `/auth/*` → Keycloak (admin console blocked), `/media/*` → public MinIO buckets. Caddy gets the HTTPS certificate from Let's Encrypt.
+Routing by Caddy (`deploy/Caddyfile`): `/` → frontend, `/api/*` → backend, `/auth/*` → Keycloak (admin console blocked), `/media/*` → public MinIO buckets. Caddy gets the HTTPS certificate from Let's Encrypt.
 
 ## First-time server set-up
 

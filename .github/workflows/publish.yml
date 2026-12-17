@@ -29,11 +29,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: agridirect-app
-            context: app
+          - name: agridirect-frontend
+            context: frontend
             blocking: "1"
-          - name: agridirect-api
-            context: api
+          - name: agridirect-backend
+            context: backend
             blocking: "1"
           - name: agridirect-keycloak
             context: keycloak
@@ -95,10 +95,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: agridirect-app
-            context: app
-          - name: agridirect-api
-            context: api
+          - name: agridirect-frontend
+            context: frontend
+          - name: agridirect-backend
+            context: backend
           - name: agridirect-keycloak
             context: keycloak
     env:

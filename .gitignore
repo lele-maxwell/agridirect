@@ -10,11 +10,11 @@ dist/
 coverage/
 web-build/
 *.tsbuildinfo
-/app/ios
-/app/android
+/frontend/ios
+/frontend/android
 
 # Rust
-/api/target/
+/backend/target/
 
 # Java (Keycloak extension)
 /keycloak/phone-otp/target/
