@@ -106,8 +106,13 @@ impl Storage {
     pub async fn exists(&self, key: &str) -> bool {
         let url = format!("{}/{BUCKET}/{key}", self.endpoint);
         match self.client.head(url).send().await {
+            // For a HEAD request the library's content_length() is the (empty) body, so the
+            // size is read from the header itself.
             Ok(r) if r.status().is_success() => r
-                .content_length()
+                .headers()
+                .get(reqwest::header::CONTENT_LENGTH)
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.parse::<u64>().ok())
                 .is_some_and(|n| (1..=MAX_BYTES).contains(&n)),
             _ => false,
         }
