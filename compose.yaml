@@ -43,6 +43,9 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set it in .env}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set it in .env}
       GOMEMLIMIT: 400MiB
+      # Development only: the app (8080, 8081) uploads photos straight to MinIO from the browser.
+      # In production photos go through the same address as the app (Caddy /media), so no CORS.
+      MINIO_API_CORS_ALLOW_ORIGIN: http://localhost:8080,http://localhost:8081
     volumes:
       - miniodata:/data
     ports:
