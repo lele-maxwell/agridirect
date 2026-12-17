@@ -387,5 +387,30 @@
       "not_found": "This produce is no longer available.",
       "unknown": "It did not work. Please try again."
     }
+  },
+  "testimonials": {
+    "eyebrow": "WHAT PEOPLE SAY",
+    "title": "Why buyers and farmers choose AgriDirect",
+    "sample": "Sample quotes for the demo",
+    "q1": {
+      "text": "I buy tomatoes and plantain straight from the farm now. I call the seller, we agree, and my costs went down.",
+      "name": "Brenda N.",
+      "role": "Restaurant owner, Douala"
+    },
+    "q2": {
+      "text": "Buyers find my cocoa without me travelling to the market. They call me and we agree the price ourselves.",
+      "name": "Emmanuel T.",
+      "role": "Cocoa farmer, Mbalmayo"
+    },
+    "q3": {
+      "text": "Our cooperative lists its maize once and keeps it up to date from the phone. We get calls from new buyers every week.",
+      "name": "Marie N.",
+      "role": "Cooperative member, Bafoussam"
+    },
+    "q4": {
+      "text": "I know the seller was checked by the team, so I can call with confidence and buy larger quantities.",
+      "name": "Ibrahim S.",
+      "role": "Wholesaler, Garoua"
+    }
   }
 }

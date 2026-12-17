@@ -387,5 +387,30 @@
       "not_found": "Ce produit n'est plus disponible.",
       "unknown": "Cela n'a pas fonctionné. Veuillez réessayer."
     }
+  },
+  "testimonials": {
+    "eyebrow": "CE QUE DISENT LES GENS",
+    "title": "Pourquoi les acheteurs et les agriculteurs choisissent AgriDirect",
+    "sample": "Exemples de témoignages pour la démo",
+    "q1": {
+      "text": "J'achète maintenant mes tomates et mes plantains directement à la ferme. J'appelle le vendeur, nous nous mettons d'accord, et mes coûts ont baissé.",
+      "name": "Brenda N.",
+      "role": "Restauratrice, Douala"
+    },
+    "q2": {
+      "text": "Les acheteurs trouvent mon cacao sans que je me déplace au marché. Ils m'appellent et nous fixons le prix nous-mêmes.",
+      "name": "Emmanuel T.",
+      "role": "Producteur de cacao, Mbalmayo"
+    },
+    "q3": {
+      "text": "Notre coopérative publie son maïs une fois et le tient à jour depuis le téléphone. Nous recevons des appels de nouveaux acheteurs chaque semaine.",
+      "name": "Marie N.",
+      "role": "Membre de coopérative, Bafoussam"
+    },
+    "q4": {
+      "text": "Je sais que le vendeur a été vérifié par l'équipe, donc je peux appeler en confiance et acheter de plus grandes quantités.",
+      "name": "Ibrahim S.",
+      "role": "Grossiste, Garoua"
+    }
   }
 }
