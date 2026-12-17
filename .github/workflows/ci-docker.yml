@@ -1,0 +1,109 @@
+# On pull requests and pushes: build the three images, start them where possible,
+# scan them, and check the Compose and Caddy files. Nothing is pushed.
+# (Pushing to ghcr.io happens only in publish.yml, on merge to main.)
+name: CI Docker
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ["app/**", "api/**", "keycloak/**", "deploy/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
+  push:
+    branches: [develop]
+    paths: ["app/**", "api/**", "keycloak/**", "deploy/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: Docker ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: agridirect-app
+            context: app
+            smoke: "8080 /"
+            blocking: "1"
+          - name: agridirect-api
+            context: api
+            smoke: "3000 /health"
+            blocking: "1"
+          - name: agridirect-keycloak
+            context: keycloak
+            smoke: ""          # needs PostgreSQL to start; started in the compose job instead
+            blocking: "0"      # upstream Keycloak image: report, do not block
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image (not pushed)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          tags: ${{ matrix.name }}:ci
+          build-args: VERSION=ci-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+      - name: Start it and check it answers
+        if: matrix.smoke != ''
+        run: |
+          set -- ${{ matrix.smoke }}; port=$1; path=$2
+          docker run -d --name smoke -p $port:$port ${{ matrix.name }}:ci
+          for i in $(seq 1 20); do curl -fsS "http://localhost:$port$path" && exit 0; sleep 1; done
+          docker logs smoke; exit 1
+
+      - name: Scan image (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ matrix.name }}:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true      # only block on problems that already have a fix
+          exit-code: ${{ matrix.blocking }}
+          trivyignores: .trivyignore
+
+  compose:
+    name: Compose and Caddy files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make a throwaway .env from .env.example
+        run: sed 's/=change-me$/=ci0only0value/' .env.example > .env
+      - name: Development compose file is valid
+        run: docker compose -f compose.yaml config -q
+      - name: Production compose file is valid
+        run: docker compose --env-file .env -f deploy/compose.prod.yml config -q
+      - name: Caddyfile is valid
+        run: |
+          docker run --rm -e AGRIDIRECT_DOMAIN=example.org -e ACME_EMAIL=ops@example.org \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  stack:
+    name: Whole stack starts (docker compose up)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sed 's/=change-me$/=ci0only0value/' .env.example > .env
+      - name: Build and start every container
+        run: docker compose up -d --build --wait --wait-timeout 300 postgres minio keycloak api app
+      - name: Check each service answers
+        run: |
+          curl -fsS http://localhost:3000/ready
+          curl -fsS -o /dev/null http://localhost:8080/
+          for i in $(seq 1 60); do
+            curl -fsS -o /dev/null http://localhost:8180/auth/realms/agridirect/.well-known/openid-configuration && break
+            sleep 3
+          done
+          curl -fsS http://localhost:8180/auth/realms/agridirect/.well-known/openid-configuration | jq -r .issuer
+          curl -fsS -o /dev/null http://localhost:9000/minio/health/live
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 200

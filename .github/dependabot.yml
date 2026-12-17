@@ -1,0 +1,73 @@
+# Dependabot opens a pull request when a library or GitHub Action we use has an update.
+# Update pull requests go to develop.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: npm
+    directory: /app
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(app)
+    groups:
+      expo:                 # Expo and React Native versions must move together
+        patterns: ["expo*", "jest-expo", "eslint-config-expo", "react", "react-dom", "react-native*", "@react-native/*", "@types/react"]
+
+  - package-ecosystem: cargo
+    directory: /api
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(api)
+
+  - package-ecosystem: docker     # base images in app/Dockerfile
+    directory: /app
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(app)
+
+  - package-ecosystem: docker     # base images in api/Dockerfile
+    directory: /api
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(api)
+
+  - package-ecosystem: maven      # Keycloak extension
+    directory: /keycloak/phone-otp
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(keycloak)
+    groups:
+      keycloak:                   # move together with the image tag in keycloak/Dockerfile
+        patterns: ["org.keycloak:*"]
+
+  - package-ecosystem: docker     # Keycloak and Maven base images
+    directory: /keycloak
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(keycloak)
+
+  - package-ecosystem: docker-compose   # postgres, minio, caddy tags in the Compose files
+    directories: ["/", "/deploy"]
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(deploy)

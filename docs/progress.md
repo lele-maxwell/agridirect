@@ -1,0 +1,43 @@
+# Progress
+
+Follows the phased plan in [architecture.md](architecture/architecture.md#phased-build-plan). Tick an item when it is merged.
+
+## Phase 1 – Setup
+
+- [x] Public monorepo: `app/`, `api/`, `keycloak/`, `deploy/`, `docs/`
+- [x] Docs copied in: spec, product and design, architecture
+- [x] Rust API starter (`/health`, `/ready`, first migration)
+- [x] Expo app starter, exported as a PWA
+- [x] Keycloak 26 image with the phone-OTP extension and the realm file
+- [x] Docker Compose for development (`compose.yaml`) and production (`deploy/compose.prod.yml`) with memory limits
+- [x] CI: lint, format, tests and builds for API, app and Keycloak extension; Docker builds; security checks
+- [x] CD: images to ghcr.io on every merge to `main`, SSH deploy to the VPS
+- [ ] Rent the VPS (4 or 8 GB), point the domain, add the deploy secrets, first deploy
+- [ ] Nightly backup container (pg_dump + bucket copy to off-site S3)
+
+## Phase 2 – Public marketplace
+
+- [ ] Theme and components from the prototype, EN/FR
+- [ ] Home, produce search and filters, listing detail, seller page
+- [ ] Seed demo data
+- [ ] PWA manifest icons, service worker (Workbox), offline shell
+
+## Phase 3 – Sign-in, listings and buyer contact
+
+- [ ] Choose the OTP channel; add its sender to the Keycloak extension
+- [ ] OTP rate limits per phone and per IP
+- [ ] Seller registration, onboarding, admin approval
+- [ ] Listings with photos (presigned MinIO uploads) and the offline outbox
+- [ ] Buyer one-time verification with offline token; WhatsApp and Call with request logging
+- [ ] Free listing limit
+
+## Phase 4 – Retention and money
+
+- [ ] Refresh reminders and expiry, Web Push
+- [ ] Admin users table, block buyer, reports, audit log
+- [ ] Choose the Mobile Money provider; bundles
+
+## Phase 5 – Hardening and pilot
+
+- [ ] Admin second factor (TOTP) in Keycloak
+- [ ] Permission tests, backups restore test, 3G performance, bilingual QA, launch

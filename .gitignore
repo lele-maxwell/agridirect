@@ -1,0 +1,32 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+coverage/
+web-build/
+*.tsbuildinfo
+/app/ios
+/app/android
+
+# Rust
+/api/target/
+
+# Java (Keycloak extension)
+/keycloak/phone-otp/target/
+
+# Signing keys
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

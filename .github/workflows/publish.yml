@@ -1,0 +1,148 @@
+# Runs ONLY on a push to main (a merged pull request from develop).
+#   1. Builds and scans the images. If the app or API image is not clean, nothing is released.
+#   2. Works out the next version from the commit titles (Conventional Commits):
+#        fix: ...  -> 0.1.0 -> 0.1.1
+#        feat: ... -> 0.1.0 -> 0.2.0
+#        feat!: or "BREAKING CHANGE" -> 1.0.0 (major)
+#      then creates the git tag vX.Y.Z and a GitHub Release with the changelog.
+#   3. Builds the three images with that version and pushes them to ghcr.io:
+#        X.Y.Z, X.Y, latest, sha-<commit>   (+ SBOM and signed provenance)
+#   4. deploy.yml then starts automatically (it waits for this workflow).
+name: Publish
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish           # never two releases at the same time
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Scan ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: agridirect-app
+            context: app
+            blocking: "1"
+          - name: agridirect-api
+            context: api
+            blocking: "1"
+          - name: agridirect-keycloak
+            context: keycloak
+            blocking: "0"     # upstream Keycloak: reported in the log and the nightly scan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (not pushed)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          tags: ${{ matrix.name }}:scan
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+      - name: Scan (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ matrix.name }}:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: ${{ matrix.blocking }}
+          trivyignores: .trivyignore
+
+  release:
+    name: Create release
+    needs: scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # create the tag and the GitHub Release
+    outputs:
+      version: ${{ steps.tag.outputs.new_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: tag
+        uses: mathieudutour/github-tag-action@v6.2
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          default_bump: patch          # a merge with only chore/docs commits still gets a new patch version
+          release_branches: main
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.new_tag }}
+          name: AgriDirect ${{ steps.tag.outputs.new_tag }}
+          body: ${{ steps.tag.outputs.changelog }}
+
+  image:
+    name: Publish ${{ matrix.name }}
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write      # push to ghcr.io with the built-in token, no password to store
+      id-token: write      # signed build provenance
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: agridirect-app
+            context: app
+          - name: agridirect-api
+            context: api
+          - name: agridirect-keycloak
+            context: keycloak
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=semver,pattern={{version}},value=v${{ env.VERSION }}
+            type=semver,pattern={{major}}.{{minor}},value=v${{ env.VERSION }}
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=${{ matrix.name }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push to ghcr.io
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: VERSION=${{ env.VERSION }}
+          sbom: true            # list of everything inside the image, stored on ghcr.io
+          provenance: mode=max
+          cache-from: type=gha,scope=${{ matrix.name }}
+
+      - name: Sign where the image came from
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

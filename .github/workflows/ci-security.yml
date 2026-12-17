@@ -1,0 +1,118 @@
+# Security checks for a public repository (modelled on the penka repository).
+# On every pull request and push to develop or main: forbidden files and commit rules,
+# secrets, and known vulnerabilities in frontend and backend libraries.
+# Every night: scan the images already published on ghcr.io, because new
+# vulnerabilities are found after an image is built. Results go to the Security tab.
+name: CI Security
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  schedule:
+    - cron: "0 2 * * *"      # 03:00 in Cameroon
+  workflow_dispatch:          # "Run workflow" button for a scan by hand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  files-and-commits:
+    name: Files and commits
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check files and commits
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ./scripts/check-repo.sh "origin/${{ github.base_ref }}"
+          else
+            ./scripts/check-repo.sh   # on push: files only
+          fi
+
+  secrets:
+    name: Secret scan (gitleaks)
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan history for secrets (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 \
+            git /repo --redact --verbose --exit-code 1
+
+  npm-audit:
+    name: Frontend dependencies (npm audit)
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: app/.nvmrc
+      # Fails on HIGH or CRITICAL problems in libraries that reach users.
+      - working-directory: app
+        run: npm audit --omit=dev --audit-level=high
+
+  cargo-deny:
+    name: Backend dependencies (cargo-deny)
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # RustSec security advisories, licences and crate sources (rules in api/deny.toml).
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: api/Cargo.toml
+          command: check advisories licenses sources bans
+
+  published-images:
+    name: Nightly scan ${{ matrix.name }}:latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [agridirect-app, agridirect-api, agridirect-keycloak]
+    steps:
+      - name: Skip until the first release exists
+        id: exists
+        run: |
+          if docker manifest inspect ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}:latest >/dev/null 2>&1; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No published image yet, nothing to scan."; echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+      - name: Scan published image (Trivy)
+        if: steps.exists.outputs.ok == 'true'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}:latest
+          severity: MEDIUM,HIGH,CRITICAL
+          format: sarif
+          output: trivy.sarif
+          trivyignores: .trivyignore
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      - name: Send results to the Security tab
+        if: steps.exists.outputs.ok == 'true'
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy.sarif
+          category: ${{ matrix.name }}

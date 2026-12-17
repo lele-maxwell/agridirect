@@ -1,0 +1,100 @@
+# Deploys a release to the VPS over SSH. Nothing is built on the server: it pulls
+# the images that publish.yml pushed to ghcr.io and restarts the containers.
+#
+# Starts by itself after every successful Publish run on main, or by hand
+# (Actions > Deploy > Run workflow) with a version, e.g. to roll back.
+#
+# Switched off until the server exists: set the repository variable
+# DEPLOY_ENABLED to "true" (Settings > Secrets and variables > Actions > Variables).
+#
+# Repository (or "production" environment) secrets, names only:
+#   VPS_HOST          server address (IP or name)
+#   VPS_USER          SSH user on the server (in the docker group)
+#   VPS_SSH_KEY       private key of a deploy-only SSH key pair
+#   VPS_KNOWN_HOSTS   output of: ssh-keyscan -p <port> <host>
+#   VPS_SSH_PORT      optional, default 22
+#   GHCR_PULL_TOKEN   optional: a token with read:packages, only if the images are private
+# Repository variables:
+#   DEPLOY_ENABLED    "true" to switch deploys on
+#   DEPLOY_PATH       optional, folder on the server, default /opt/agridirect
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [Publish]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to deploy, e.g. 0.1.0 (empty = latest release)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to the VPS
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/agridirect' }}
+      SSH_PORT: ${{ secrets.VPS_SSH_PORT || '22' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Which version
+        id: version
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          v="$REQUESTED"
+          case "$v" in ''|[0-9]*.[0-9]*.[0-9]*) ;; *) echo "::error::version must look like 1.2.3"; exit 1 ;; esac
+          if [ -z "$v" ]; then v=$(git describe --tags --abbrev=0 "$(git rev-list --tags --max-count=1)" | sed 's/^v//'); fi
+          echo "Deploying version $v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Set up SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CFG
+          Host vps
+            HostName ${{ secrets.VPS_HOST }}
+            User ${{ secrets.VPS_USER }}
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy_key
+            StrictHostKeyChecking yes
+          CFG
+
+      - name: Copy the Compose files to the server
+        run: |
+          ssh vps "mkdir -p '$DEPLOY_PATH/postgres' '$DEPLOY_PATH/minio'"
+          scp deploy/compose.prod.yml "vps:$DEPLOY_PATH/compose.yml"
+          scp deploy/Caddyfile "vps:$DEPLOY_PATH/Caddyfile"
+          scp deploy/postgres/init-databases.sh "vps:$DEPLOY_PATH/postgres/"
+          scp deploy/minio/init-buckets.sh "vps:$DEPLOY_PATH/minio/"
+          scp deploy/remote-deploy.sh "vps:$DEPLOY_PATH/remote-deploy.sh"
+
+      - name: Pull the images and restart
+        env:
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+        run: |
+          ssh vps "GHCR_USER='${{ github.repository_owner }}' GHCR_PULL_TOKEN='$GHCR_PULL_TOKEN' \
+            sh '$DEPLOY_PATH/remote-deploy.sh' '$DEPLOY_PATH' '${{ steps.version.outputs.version }}'"
+
+      - name: Clean up the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

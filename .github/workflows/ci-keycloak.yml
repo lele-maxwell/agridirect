@@ -1,0 +1,51 @@
+# Checks for Keycloak: the phone-OTP extension (Java) and the realm file.
+name: CI Keycloak
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ["keycloak/**", ".github/workflows/ci-keycloak.yml"]
+  push:
+    branches: [develop, main]
+    paths: ["keycloak/**", ".github/workflows/ci-keycloak.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-keycloak-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension:
+    name: Phone-OTP extension (build and test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: keycloak/phone-otp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: keycloak/phone-otp/pom.xml
+      - run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agridirect-phone-otp
+          path: keycloak/phone-otp/target/agridirect-phone-otp.jar
+
+  realm:
+    name: Realm file
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Realm JSON is valid and holds no real secret
+        run: |
+          jq empty keycloak/realm/agridirect-realm.json
+          secret=$(jq -r '.clients[] | select(.secret) | .secret' keycloak/realm/agridirect-realm.json)
+          for s in $secret; do
+            case "$s" in '${'*'}') ;; *) echo "::error::client secret must be an \${ENV} placeholder, got a value"; exit 1 ;; esac
+          done

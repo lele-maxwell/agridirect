@@ -1,0 +1,39 @@
+# Production entry point. Caddy gets and renews the HTTPS certificate itself.
+{
+	email {$ACME_EMAIL}
+}
+
+{$AGRIDIRECT_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Keycloak's admin console and admin API are never public (SSH tunnel only).
+	@kcadmin path /auth/admin /auth/admin/*
+	respond @kcadmin 404
+
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle /auth/* {
+		reverse_proxy keycloak:8080
+	}
+
+	# Public photos (listing-photos, seller-media). Never the private bucket.
+	@privatemedia path /media/private /media/private/*
+	respond @privatemedia 404
+	handle_path /media/* {
+		header Cache-Control "public, max-age=2592000"
+		reverse_proxy minio:9000
+	}
+
+	handle {
+		reverse_proxy app:8080
+	}
+}

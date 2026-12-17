@@ -1,0 +1,38 @@
+# Checks for the documentation: Markdown structure and links between files.
+name: CI Docs
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ["**/*.md", ".markdownlint-cli2.yaml", ".github/workflows/ci-docs.yml"]
+  push:
+    branches: [develop, main]
+    paths: ["**/*.md", ".markdownlint-cli2.yaml", ".github/workflows/ci-docs.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  markdown:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DavidAnson/markdownlint-cli2-action@v19
+
+  links:
+    name: Links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check links between repository files
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # --offline checks only links inside the repository, so outside sites
+          # being slow or down never fail a pull request.
+          args: --offline --no-progress --exclude-path node_modules './**/*.md'
+          fail: true

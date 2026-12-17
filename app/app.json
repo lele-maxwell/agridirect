@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "AgriDirect",
+    "slug": "agridirect",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "web": {
+      "name": "AgriDirect – Farm produce, direct",
+      "shortName": "AgriDirect",
+      "lang": "en",
+      "themeColor": "#14532D",
+      "backgroundColor": "#F6F8F7",
+      "output": "single"
+    }
+  }
+}
