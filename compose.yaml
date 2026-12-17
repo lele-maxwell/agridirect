@@ -2,7 +2,8 @@
 #   cp .env.example .env        then change the passwords
 #   ./scripts/stack.sh up      (or: docker compose up --build)
 #
-#   App (PWA)        http://localhost:8080
+#   App (PWA)        http://localhost:8080   (the built app, as in production)
+#   App, hot reload  http://localhost:8081   (./scripts/stack.sh dev: reloads on every save)
 #   API              http://localhost:3000/health
 #   Keycloak         http://localhost:8180/auth   (admin console: /auth/admin)
 #   MinIO console    http://localhost:9001
@@ -110,6 +111,29 @@ services:
     ports:
       - "8080:8080"
     mem_limit: ${FRONTEND_MEM_LIMIT:-64m}
+
+  # Development only: the Expo dev server with hot reload. Started by ./scripts/stack.sh dev,
+  # never by "up". It works on the files in ./frontend, so a saved change shows in the browser.
+  frontend-dev:
+    profiles: ["dev"]
+    image: node:22.23.5-bookworm-slim
+    user: "${DEV_UID:-1000}:${DEV_GID:-1000}"   # same owner as your files (id -u, id -g)
+    working_dir: /app
+    environment:
+      HOME: /tmp
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_OFFLINE: "1"
+    volumes:
+      - ./frontend:/app
+    command:
+      - sh
+      - -c
+      - |
+        [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --no-audit --no-fund
+        exec npx expo start --web --port 8081
+    ports:
+      - "8081:8081"
+    mem_limit: 1g
 
 volumes:
   pgdata:

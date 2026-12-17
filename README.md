@@ -19,14 +19,17 @@ Then open:
 
 | What | Where |
 |---|---|
-| App | <http://localhost:8080> |
+| App (built, as in production) | <http://localhost:8080> |
+| App with hot reload (menu option `d`) | <http://localhost:8081> |
 | API | <http://localhost:3000/health> |
 | Keycloak (sign-in) | <http://localhost:8180/auth> |
 | MinIO (photos) | <http://localhost:9001> |
 
+While working on the app, start the hot-reload version: menu option `d` (or `./scripts/stack.sh dev`). Every saved change shows in the browser at once; the first start installs packages and takes a minute. Use port 8080 to check the real build (`rebuild frontend`).
+
 Sign-in codes are not sent by SMS in development: menu option 8 (or `./scripts/stack.sh codes`) shows them.
 
-Running `./scripts/stack.sh` with nothing after it opens a menu: type a number and press Enter (start, stop, restart, rebuild, status, logs, sign-in codes, reset). The same actions as direct commands, for scripts and CI:
+Running `./scripts/stack.sh` with nothing after it opens a menu: type a number and press Enter (start, stop, restart, rebuild, status, logs, sign-in codes, reset, frontend hot reload). The same actions as direct commands, for scripts and CI:
 
 ```sh
 ./scripts/stack.sh restart [service]   # restart all or some containers

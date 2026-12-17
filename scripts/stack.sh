@@ -13,6 +13,7 @@
 #   logs            Show logs (add -f to follow). Example: ./scripts/stack.sh logs -f keycloak
 #   status          List containers with their state and memory use.
 #   pull            Download newer images (production: the published release).
+#   dev             Development only: start the frontend with hot reload on http://localhost:8081.
 #   codes           Development only: show the latest sign-in codes from the Keycloak log.
 #
 # Options
@@ -23,7 +24,7 @@
 #   --prod          Use the production file deploy/compose.prod.yml instead of compose.yaml.
 #   -h, --help      Show this help.
 #
-# Services: postgres, minio, keycloak, backend, frontend (and proxy in production).
+# Services: postgres, minio, keycloak, backend, frontend, frontend-dev (hot reload), and proxy in production.
 # Examples
 #   ./scripts/stack.sh up                      start everything
 #   ./scripts/stack.sh up backend postgres     start only the backend and its database
@@ -79,11 +80,15 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
+# What "up" starts when no service is named. frontend-dev is left out: it has its own command.
+default_services=(postgres minio keycloak backend frontend)
+
 set_compose() {
   if $prod; then
     compose=(docker compose --env-file .env -f deploy/compose.prod.yml)
   else
-    compose=(docker compose -f compose.yaml)
+    # --profile dev: down, logs and status also see the hot-reload frontend
+    compose=(docker compose -f compose.yaml --profile dev)
   fi
 }
 set_compose
@@ -100,8 +105,16 @@ run_command() {
     up)
       args=(up -d)
       if $build && ! $prod; then args+=(--build); fi
+      if ! $prod && [ ${#services[@]} -eq 0 ]; then services=("${default_services[@]}"); fi
       "${compose[@]}" "${args[@]}" "${services[@]}"
       "${compose[@]}" ps
+      ;;
+    dev)
+      $prod && { echo "Hot reload is for development only." >&2; exit 1; }
+      export DEV_UID="${DEV_UID:-$(id -u)}" DEV_GID="${DEV_GID:-$(id -g)}"
+      "${compose[@]}" up -d frontend-dev
+      echo "Frontend with hot reload: http://localhost:8081  (first start installs packages: give it a minute)"
+      echo "Watch it start:  ./scripts/stack.sh logs -f frontend-dev"
       ;;
     down)
       if $volumes; then confirm_wipe; "${compose[@]}" down -v --remove-orphans
@@ -120,7 +133,7 @@ run_command() {
       "${compose[@]}" down -v --remove-orphans
       args=(up -d)
       if $build && ! $prod; then args+=(--build); fi
-      "${compose[@]}" "${args[@]}"
+      if $prod; then "${compose[@]}" "${args[@]}"; else "${compose[@]}" "${args[@]}" "${default_services[@]}"; fi
       "${compose[@]}" ps
       ;;
     logs)
@@ -149,7 +162,7 @@ run_command() {
 
 # --- Menu (used when the script is started with no arguments) ---------------
 
-known_services=(postgres minio keycloak backend frontend)
+known_services=(postgres minio keycloak backend frontend frontend-dev)
 
 # Ask which service(s): Enter = all. Fills the "services" array.
 choose_services() {
@@ -183,6 +196,7 @@ show_menu() {
   echo "  7) Show logs"
   echo "  8) Show sign-in codes (development)"
   echo "  9) Delete all data and start fresh"
+  echo "  d) Frontend with hot reload (development)"
   echo "  p) Switch development / production"
   echo "  q) Quit"
 }
@@ -205,6 +219,7 @@ menu() {
          [[ "$f" =~ ^[Yy] ]] && follow=true ;;
       8) cmd=codes ;;
       9) cmd=reset ;;
+      d|D) cmd=dev ;;
       p|P) if $prod; then prod=false; else prod=true; fi; set_compose; continue ;;
       q|Q|0) echo "Bye."; return 0 ;;
       *) echo "Please type one of the numbers above."; continue ;;
