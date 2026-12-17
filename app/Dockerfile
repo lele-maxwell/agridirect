@@ -12,17 +12,22 @@ ENV EXPO_PUBLIC_VERSION=$VERSION
 RUN npm run build:web
 
 # 2. Build Caddy itself, with patched Go libraries.
-# Caddy 2.11.9 ships golang.org/x/net v0.60.0, which has CVE-2026-78661 (HIGH).
-# Remove the --replace line once a Caddy release includes x/net 0.62.0 or later.
+# Caddy 2.11.9 ships Go libraries with known HIGH issues (checked 2026-12-17):
+#   golang.org/x/net < 0.64.0 (CVE-2026-97044, CVE-2026-97047),
+#   github.com/klauspost/compress < 1.20.2 (CVE-2026-116591).
+# Remove the --replace lines once a Caddy release includes these versions.
 FROM caddy:2.11.9-builder-alpine AS caddy
 RUN xcaddy build v2.11.9 \
-      --replace golang.org/x/net=golang.org/x/net@v0.62.0 \
+      --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
+      --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2 \
       --output /usr/bin/caddy
 
 # 3. Serve them. Only Caddy and the built files end up in the final image.
 FROM caddy:2.11.9-alpine
 COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
-RUN addgroup -S agridirect && adduser -S -G agridirect agridirect \
+# Take the Alpine security fixes released since the base image was built (busybox, openssl...).
+RUN apk upgrade --no-cache \
+ && addgroup -S agridirect && adduser -S -G agridirect agridirect \
  && mkdir -p /data /config && chown -R agridirect:agridirect /data /config
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv

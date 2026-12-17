@@ -20,6 +20,10 @@ updates:
     groups:
       expo:                 # Expo and React Native versions must move together
         patterns: ["expo*", "jest-expo", "eslint-config-expo", "react", "react-dom", "react-native*", "@react-native/*", "@types/react"]
+    open-pull-requests-limit: 5
+    ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: cargo
     directory: /api
@@ -28,6 +32,10 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore(api)
+    open-pull-requests-limit: 5
+    ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker     # base images in app/Dockerfile
     directory: /app
@@ -36,6 +44,10 @@ updates:
       interval: weekly
     commit-message:
       prefix: build(app)
+    open-pull-requests-limit: 5
+    ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker     # base images in api/Dockerfile
     directory: /api
@@ -44,6 +56,10 @@ updates:
       interval: weekly
     commit-message:
       prefix: build(api)
+    open-pull-requests-limit: 5
+    ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: maven      # Keycloak extension
     directory: /keycloak/phone-otp
@@ -55,6 +71,10 @@ updates:
     groups:
       keycloak:                   # move together with the image tag in keycloak/Dockerfile
         patterns: ["org.keycloak:*"]
+    open-pull-requests-limit: 5
+    ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker     # Keycloak and Maven base images
     directory: /keycloak
@@ -63,6 +83,10 @@ updates:
       interval: weekly
     commit-message:
       prefix: build(keycloak)
+    open-pull-requests-limit: 5
+    ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker-compose   # postgres, minio, caddy tags in the Compose files
     directories: ["/", "/deploy"]
@@ -71,3 +95,7 @@ updates:
       interval: weekly
     commit-message:
       prefix: build(deploy)
+    open-pull-requests-limit: 5
+    ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
