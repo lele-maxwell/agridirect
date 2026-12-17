@@ -4,6 +4,8 @@
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 
+use crate::models::listing::Photo;
+
 /// What a seller sends to create or change a listing. The owner, town and region come from the
 /// token and the profile, never from here.
 #[derive(Deserialize)]
@@ -37,6 +39,8 @@ pub struct MyListing {
     /// `draft`, `pending_review`, `active`, `paused`, `sold`, `rejected` or `expired`.
     pub status: String,
     pub updated_at: String,
+    #[sqlx(skip)]
+    pub photos: Vec<Photo>,
 }
 
 /// One listing in the admin review list.
@@ -55,4 +59,6 @@ pub struct ListingReview {
     pub available_until: String,
     pub status: String,
     pub created_at: String,
+    #[sqlx(skip)]
+    pub photos: Vec<Photo>,
 }

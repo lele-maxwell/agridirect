@@ -78,7 +78,9 @@ pub async fn listings(
     }
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
     let status = q.status.as_deref().unwrap_or("pending_review");
-    Ok(Json(listings::for_review(db, &user, status).await?))
+    Ok(Json(
+        listings::for_review(db, state.storage.as_deref(), &user, status).await?,
+    ))
 }
 
 /// `POST /api/v1/admin/listings/{id}/approve`

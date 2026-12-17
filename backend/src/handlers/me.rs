@@ -56,6 +56,7 @@ mod tests {
             AppState {
                 db: None,
                 auth: Some(auth),
+                storage: None,
             },
             Default::default(),
         )
@@ -246,5 +247,39 @@ mod tests {
                 StatusCode::SERVICE_UNAVAILABLE
             );
         }
+    }
+
+    #[tokio::test]
+    async fn photo_routes_need_a_token_and_a_sensible_body() {
+        let id = "00000000-0000-4000-8000-0000000000d1";
+        let photo = "00000000-0000-4000-8000-0000000000f1";
+        let upload = format!("/api/v1/me/listings/{id}/photos/upload");
+        let add = format!("/api/v1/me/listings/{id}/photos");
+        let remove = format!("/api/v1/me/listings/{id}/photos/{photo}");
+        for (method, uri) in [("POST", &upload), ("POST", &add), ("DELETE", &remove)] {
+            assert_eq!(
+                send(method, uri, None, "{}").await,
+                StatusCode::UNAUTHORIZED
+            );
+        }
+        assert_eq!(
+            send("POST", &upload, Some(token()), "nope").await,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            send("POST", &add, Some(token()), "{}").await,
+            StatusCode::BAD_REQUEST
+        );
+        // Without photo storage configured, a valid request is "unavailable", not an error page.
+        assert_eq!(
+            send(
+                "POST",
+                &upload,
+                Some(token()),
+                r#"{"content_type":"image/jpeg"}"#
+            )
+            .await,
+            StatusCode::SERVICE_UNAVAILABLE
+        );
     }
 }

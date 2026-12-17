@@ -1,0 +1,199 @@
+//! Rules for listing photos: who may add them, what a file name must look like, and how photo
+//! addresses are put on listings.
+
+use std::collections::HashMap;
+
+use sqlx::PgPool;
+
+use crate::{
+    auth::AuthUser,
+    error::ApiError,
+    models::{
+        listing::{ListingView, Photo},
+        my_listing::{ListingReview, MyListing},
+    },
+    repositories::{my_listings as listings_repo, photos as repo},
+    services::{listings::is_uuid, my_listings},
+    storage::{Storage, UploadForm},
+};
+
+const TYPES: [(&str, &str); 3] = [
+    ("image/jpeg", "jpg"),
+    ("image/png", "png"),
+    ("image/webp", "webp"),
+];
+
+/// Anything that carries photos in an API answer.
+pub trait HasPhotos {
+    fn listing_id(&self) -> &str;
+    fn set_photos(&mut self, photos: Vec<Photo>);
+}
+
+impl HasPhotos for MyListing {
+    fn listing_id(&self) -> &str {
+        &self.id
+    }
+    fn set_photos(&mut self, photos: Vec<Photo>) {
+        self.photos = photos;
+    }
+}
+impl HasPhotos for ListingReview {
+    fn listing_id(&self) -> &str {
+        &self.id
+    }
+    fn set_photos(&mut self, photos: Vec<Photo>) {
+        self.photos = photos;
+    }
+}
+impl HasPhotos for ListingView {
+    fn listing_id(&self) -> &str {
+        &self.id
+    }
+    fn set_photos(&mut self, photos: Vec<Photo>) {
+        self.photos = photos;
+    }
+}
+
+/// Puts each listing's photos on it. Without storage configured, listings simply have none.
+pub async fn attach<T: HasPhotos>(
+    db: &PgPool,
+    store: Option<&Storage>,
+    items: &mut [T],
+) -> Result<(), ApiError> {
+    let Some(store) = store else { return Ok(()) };
+    if items.is_empty() {
+        return Ok(());
+    }
+    let ids: Vec<String> = items.iter().map(|i| i.listing_id().to_string()).collect();
+    let mut by_listing: HashMap<String, Vec<Photo>> = HashMap::new();
+    for (listing, id, key) in repo::for_listings(db, &ids).await? {
+        by_listing.entry(listing).or_default().push(Photo {
+            id,
+            url: store.photo_url(&key),
+        });
+    }
+    for item in items {
+        item.set_photos(by_listing.remove(item.listing_id()).unwrap_or_default());
+    }
+    Ok(())
+}
+
+/// `listings/<uuid>/<32 hex>.<jpg|png|webp>` for exactly this listing.
+pub fn key_is_for(key: &str, listing_id: &str) -> bool {
+    let Some(rest) = key.strip_prefix(&format!("listings/{listing_id}/")) else {
+        return false;
+    };
+    let Some((name, ext)) = rest.split_once('.') else {
+        return false;
+    };
+    name.len() == 32
+        && name.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f'))
+        && TYPES.iter().any(|(_, e)| *e == ext)
+}
+
+async fn editable_listing(db: &PgPool, user: &AuthUser, id: &str) -> Result<MyListing, ApiError> {
+    my_listings::require_seller(db, user).await?;
+    if !is_uuid(id) {
+        return Err(ApiError::NotFound);
+    }
+    let l = listings_repo::find_mine(db, &user.id, id)
+        .await?
+        .ok_or(ApiError::NotFound)?;
+    if l.status != "draft" && l.status != "rejected" {
+        return Err(ApiError::Conflict("not_editable"));
+    }
+    Ok(l)
+}
+
+pub fn content_type_ok(content_type: &str) -> Option<&'static str> {
+    TYPES
+        .iter()
+        .find(|(t, _)| *t == content_type)
+        .map(|(_, e)| *e)
+}
+
+/// A signed upload form for one photo.
+pub async fn upload_form(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: &AuthUser,
+    listing_id: &str,
+    content_type: &str,
+) -> Result<UploadForm, ApiError> {
+    let store = store.ok_or(ApiError::Unavailable)?;
+    let ext = content_type_ok(content_type).ok_or(ApiError::BadRequest("invalid_type"))?;
+    editable_listing(db, user, listing_id).await?;
+    if repo::count(db, listing_id).await? >= repo::MAX_PHOTOS {
+        return Err(ApiError::Conflict("too_many_photos"));
+    }
+    let key = Storage::new_key(listing_id, ext);
+    Ok(store.upload_form_now(&key, content_type))
+}
+
+/// Records an uploaded photo, after checking the file is really in storage.
+pub async fn add(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: &AuthUser,
+    listing_id: &str,
+    key: &str,
+) -> Result<MyListing, ApiError> {
+    let store = store.ok_or(ApiError::Unavailable)?;
+    editable_listing(db, user, listing_id).await?;
+    if !key_is_for(key, listing_id) {
+        return Err(ApiError::BadRequest("invalid_key"));
+    }
+    if !store.exists(key).await {
+        return Err(ApiError::BadRequest("photo_not_uploaded"));
+    }
+    if !repo::add(db, &user.id, listing_id, key).await? {
+        return Err(ApiError::Conflict("too_many_photos"));
+    }
+    my_listings::one(db, Some(store), user, listing_id).await
+}
+
+pub async fn remove(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: &AuthUser,
+    listing_id: &str,
+    photo_id: &str,
+) -> Result<MyListing, ApiError> {
+    editable_listing(db, user, listing_id).await?;
+    if !is_uuid(photo_id) || !repo::remove(db, &user.id, listing_id, photo_id).await? {
+        return Err(ApiError::NotFound);
+    }
+    my_listings::one(db, store, user, listing_id).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const L: &str = "00000000-0000-4000-8000-000000000001";
+
+    #[test]
+    fn only_this_listings_random_names_are_accepted() {
+        let name = "0123456789abcdef0123456789abcdef";
+        assert!(key_is_for(&format!("listings/{L}/{name}.jpg"), L));
+        assert!(key_is_for(&format!("listings/{L}/{name}.webp"), L));
+        let other = "00000000-0000-4000-8000-000000000002";
+        for bad in [
+            format!("listings/{other}/{name}.jpg"),
+            format!("listings/{L}/{name}.gif"),
+            format!("listings/{L}/../{name}.jpg"),
+            format!("listings/{L}/short.jpg"),
+            format!("listings/{L}/{}.jpg", name.to_uppercase()),
+            format!("private/{L}/{name}.jpg"),
+        ] {
+            assert!(!key_is_for(&bad, L), "{bad}");
+        }
+    }
+
+    #[test]
+    fn only_photo_types_are_allowed() {
+        assert_eq!(content_type_ok("image/jpeg"), Some("jpg"));
+        assert_eq!(content_type_ok("image/svg+xml"), None);
+        assert_eq!(content_type_ok("text/html"), None);
+    }
+}

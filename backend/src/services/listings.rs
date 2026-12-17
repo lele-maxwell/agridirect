@@ -6,6 +6,8 @@ use crate::{
     error::ApiError,
     models::listing::{ListingFilter, ListingView, SellerView, Sort},
     repositories::listings as repo,
+    services::photos::attach,
+    storage::Storage,
 };
 
 /// What the caller put in the query string, before any check.
@@ -88,19 +90,31 @@ pub fn is_uuid(id: &str) -> bool {
             .all(|(n, p)| p.len() == *n && p.chars().all(|c| c.is_ascii_hexdigit()))
 }
 
-pub async fn list(db: &PgPool, filter: &ListingFilter) -> Result<Vec<ListingView>, ApiError> {
+pub async fn list(
+    db: &PgPool,
+    store: Option<&Storage>,
+    filter: &ListingFilter,
+) -> Result<Vec<ListingView>, ApiError> {
     let rows = repo::find_listings(db, filter).await?;
-    Ok(rows.into_iter().map(Into::into).collect())
+    let mut views: Vec<ListingView> = rows.into_iter().map(Into::into).collect();
+    attach(db, store, &mut views).await?;
+    Ok(views)
 }
 
-pub async fn listing(db: &PgPool, id: &str) -> Result<ListingView, ApiError> {
+pub async fn listing(
+    db: &PgPool,
+    store: Option<&Storage>,
+    id: &str,
+) -> Result<ListingView, ApiError> {
     if !is_uuid(id) {
         return Err(ApiError::NotFound);
     }
-    repo::find_listing(db, id)
+    let row = repo::find_listing(db, id)
         .await?
-        .map(Into::into)
-        .ok_or(ApiError::NotFound)
+        .ok_or(ApiError::NotFound)?;
+    let mut views = vec![ListingView::from(row)];
+    attach(db, store, &mut views).await?;
+    views.pop().ok_or(ApiError::Internal)
 }
 
 pub async fn seller(db: &PgPool, id: &str) -> Result<SellerView, ApiError> {
@@ -113,14 +127,20 @@ pub async fn seller(db: &PgPool, id: &str) -> Result<SellerView, ApiError> {
         .ok_or(ApiError::NotFound)
 }
 
-pub async fn seller_listings(db: &PgPool, id: &str) -> Result<Vec<ListingView>, ApiError> {
+pub async fn seller_listings(
+    db: &PgPool,
+    store: Option<&Storage>,
+    id: &str,
+) -> Result<Vec<ListingView>, ApiError> {
     if !is_uuid(id) {
         return Err(ApiError::NotFound);
     }
     // An unknown or hidden seller is a 404, not an empty list.
     repo::find_seller(db, id).await?.ok_or(ApiError::NotFound)?;
     let rows = repo::find_seller_listings(db, id).await?;
-    Ok(rows.into_iter().map(Into::into).collect())
+    let mut views: Vec<ListingView> = rows.into_iter().map(Into::into).collect();
+    attach(db, store, &mut views).await?;
+    Ok(views)
 }
 
 #[cfg(test)]

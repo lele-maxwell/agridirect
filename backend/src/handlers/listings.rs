@@ -41,7 +41,9 @@ pub async fn list(
         sort: query.sort,
         limit: query.limit,
     })?;
-    Ok(Json(service::list(pool(&state)?, &filter).await?))
+    Ok(Json(
+        service::list(pool(&state)?, state.storage.as_deref(), &filter).await?,
+    ))
 }
 
 /// `GET /api/v1/listings/{id}`
@@ -49,7 +51,9 @@ pub async fn listing(
     State(state): State<AppState>,
     Path(id): Path<String>,
 ) -> Result<Json<ListingView>, ApiError> {
-    Ok(Json(service::listing(pool(&state)?, &id).await?))
+    Ok(Json(
+        service::listing(pool(&state)?, state.storage.as_deref(), &id).await?,
+    ))
 }
 
 /// `GET /api/v1/sellers/{id}`
@@ -65,7 +69,9 @@ pub async fn seller_listings(
     State(state): State<AppState>,
     Path(id): Path<String>,
 ) -> Result<Json<Vec<ListingView>>, ApiError> {
-    Ok(Json(service::seller_listings(pool(&state)?, &id).await?))
+    Ok(Json(
+        service::seller_listings(pool(&state)?, state.storage.as_deref(), &id).await?,
+    ))
 }
 
 #[cfg(test)]

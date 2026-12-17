@@ -17,6 +17,13 @@ impl Text {
     }
 }
 
+/// One photo: its id (to remove it) and the address a browser shows it from.
+#[derive(Serialize)]
+pub struct Photo {
+    pub id: String,
+    pub url: String,
+}
+
 #[derive(Serialize)]
 pub struct Price {
     pub amount: f64,
@@ -58,6 +65,7 @@ pub struct ListingView {
     pub updated_at: String,
     pub demo: bool,
     pub seller: SellerRef,
+    pub photos: Vec<Photo>,
 }
 
 #[derive(Serialize)]
@@ -149,6 +157,7 @@ impl From<ListingRow> for ListingView {
                 name: r.seller_name,
                 kind: kind_of(&r.seller_role),
             },
+            photos: Vec::new(), // filled in by the service, which knows where photos live
         }
     }
 }

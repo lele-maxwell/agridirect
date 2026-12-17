@@ -7,7 +7,8 @@ use crate::{
     error::ApiError,
     models::my_listing::{ListingInput, ListingReview, MyListing},
     repositories::my_listings as repo,
-    services::listings::is_uuid,
+    services::{listings::is_uuid, photos::attach},
+    storage::Storage,
 };
 
 const UNITS: [&str; 5] = ["kg", "tonne", "bag", "crate", "bunch"];
@@ -74,7 +75,7 @@ fn check_id(user: &AuthUser) -> Result<(), ApiError> {
 }
 
 /// Only approved sellers (not admins, not people still waiting) have listings.
-async fn require_seller(db: &PgPool, user: &AuthUser) -> Result<(), ApiError> {
+pub async fn require_seller(db: &PgPool, user: &AuthUser) -> Result<(), ApiError> {
     check_id(user)?;
     if repo::is_approved_seller(db, &user.id).await? {
         Ok(())
@@ -91,24 +92,50 @@ async fn checked(db: &PgPool, l: ListingInput) -> Result<ListingInput, ApiError>
     Ok(l)
 }
 
-pub async fn list_mine(db: &PgPool, user: &AuthUser) -> Result<Vec<MyListing>, ApiError> {
-    require_seller(db, user).await?;
-    Ok(repo::list_mine(db, &user.id).await?)
+/// One of the seller's listings, with its photos.
+pub async fn one(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: &AuthUser,
+    id: &str,
+) -> Result<MyListing, ApiError> {
+    let mut found = vec![
+        repo::find_mine(db, &user.id, id)
+            .await?
+            .ok_or(ApiError::NotFound)?,
+    ];
+    attach(db, store, &mut found).await?;
+    found.pop().ok_or(ApiError::Internal)
 }
 
-pub async fn create(db: &PgPool, user: &AuthUser, l: ListingInput) -> Result<MyListing, ApiError> {
+pub async fn list_mine(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: &AuthUser,
+) -> Result<Vec<MyListing>, ApiError> {
+    require_seller(db, user).await?;
+    let mut all = repo::list_mine(db, &user.id).await?;
+    attach(db, store, &mut all).await?;
+    Ok(all)
+}
+
+pub async fn create(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: &AuthUser,
+    l: ListingInput,
+) -> Result<MyListing, ApiError> {
     require_seller(db, user).await?;
     let l = checked(db, l).await?;
     let id = repo::create(db, &user.id, &l)
         .await?
         .ok_or(ApiError::BadRequest("invalid_category"))?;
-    repo::find_mine(db, &user.id, &id)
-        .await?
-        .ok_or(ApiError::Internal)
+    one(db, store, user, &id).await
 }
 
 pub async fn update(
     db: &PgPool,
+    store: Option<&Storage>,
     user: &AuthUser,
     id: &str,
     l: ListingInput,
@@ -128,12 +155,15 @@ pub async fn update(
             Some(_) => Err(ApiError::Conflict("not_editable")),
         };
     }
-    repo::find_mine(db, &user.id, id)
-        .await?
-        .ok_or(ApiError::Internal)
+    one(db, store, user, id).await
 }
 
-pub async fn submit(db: &PgPool, user: &AuthUser, id: &str) -> Result<MyListing, ApiError> {
+pub async fn submit(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: &AuthUser,
+    id: &str,
+) -> Result<MyListing, ApiError> {
     require_seller(db, user).await?;
     if !is_uuid(id) {
         return Err(ApiError::NotFound);
@@ -144,9 +174,7 @@ pub async fn submit(db: &PgPool, user: &AuthUser, id: &str) -> Result<MyListing,
             Some(_) => Err(ApiError::Conflict("not_a_draft")),
         };
     }
-    repo::find_mine(db, &user.id, id)
-        .await?
-        .ok_or(ApiError::Internal)
+    one(db, store, user, id).await
 }
 
 fn require_admin(user: &AuthUser) -> Result<(), ApiError> {
@@ -159,6 +187,7 @@ fn require_admin(user: &AuthUser) -> Result<(), ApiError> {
 
 pub async fn for_review(
     db: &PgPool,
+    store: Option<&Storage>,
     user: &AuthUser,
     status: &str,
 ) -> Result<Vec<ListingReview>, ApiError> {
@@ -166,7 +195,9 @@ pub async fn for_review(
     if !["pending_review", "active", "rejected"].contains(&status) {
         return Err(ApiError::BadRequest("invalid_status"));
     }
-    Ok(repo::list_for_review(db, status).await?)
+    let mut all = repo::list_for_review(db, status).await?;
+    attach(db, store, &mut all).await?;
+    Ok(all)
 }
 
 pub async fn review(db: &PgPool, user: &AuthUser, id: &str, approve: bool) -> Result<(), ApiError> {

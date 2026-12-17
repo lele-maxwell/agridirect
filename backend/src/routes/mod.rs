@@ -2,7 +2,7 @@
 
 use axum::{
     Router, middleware,
-    routing::{get, post, put},
+    routing::{delete, get, post, put},
 };
 
 use crate::{
@@ -32,6 +32,18 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         .route(
             "/api/v1/me/listings/{id}/submit",
             post(handlers::my_listings::submit),
+        )
+        .route(
+            "/api/v1/me/listings/{id}/photos/upload",
+            post(handlers::my_listings::photo_upload),
+        )
+        .route(
+            "/api/v1/me/listings/{id}/photos",
+            post(handlers::my_listings::photo_add),
+        )
+        .route(
+            "/api/v1/me/listings/{id}/photos/{photo_id}",
+            delete(handlers::my_listings::photo_remove),
         )
         // Admins only: the review queue of new sellers.
         .route("/api/v1/admin/sellers", get(handlers::admin::sellers))
