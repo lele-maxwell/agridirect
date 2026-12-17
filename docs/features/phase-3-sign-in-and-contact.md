@@ -70,7 +70,7 @@ Payments and bundles, push notifications, reports and the admin second factor (P
 - **Why a retry is safe.** A new listing carries a `client_key` and a photo a `client_id`, both made up on the phone. The API returns the same listing or photo for the same key (`listings.client_key`, unique per seller, migration 0004; the photo's file name comes from its `client_id`). So a first try that did arrive but whose answer was lost does not create a copy.
 - **How it is sent.** The seller's list screen sends the queue when the phone is online and signed in, oldest first, one run at a time. A network problem stops the run and keeps order (another try after 15 seconds); an item the API refuses is dropped so it cannot block the rest. The list shows "Waiting to be sent".
 - **Tried for real:** a listing saved while every API call failed was stored (`agridirect-outbox` held it), then sent once the app loaded with the network back, and the queue was empty. The same create sent twice with one key gave one listing, and the same photo twice gave one photo.
-- **Not done:** the Sell screen cannot open without a network yet (the account is not cached), so sending starts the next time it opens online; that comes with the offline shell in the PWA step. A queued photo was not tried through the real file chooser. Editing a listing offline needs its data cached, so only changes made while online-then-dropped are kept for now.
+- **Not done:** the Sell screen now opens offline (see the PWA note), and queued items are sent when the app is next open online. A queued photo was not tried through the real file chooser. Editing a listing offline needs its data cached, so only changes made while online-then-dropped are kept for now.
 
 ## Design of step 5 (buyer contact)
 

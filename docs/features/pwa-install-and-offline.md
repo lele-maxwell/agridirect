@@ -1,6 +1,6 @@
 # Feature: Install, offline shell and service worker (PWA)
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-17
 
 The architecture ("PWA, offline and weak networks") sets the goal. This note fixes what is built now and one change from it.
@@ -32,3 +32,11 @@ Web Push (Phase 4), the Android build, background sync (the outbox sends when th
 
 ## Open questions
 None.
+
+## Notes on what was built
+- Files: `frontend/public/manifest.json`, `public/index.html` (page template with the links), `public/icons/` (made from `icons-src/`, see its README), `public/sw.js`, `scripts/inject-sw.mjs` (runs after the export: lists the app files, sets a version from their content), `src/pwa/useAppUpdate.ts` (registers the worker and shows the update note), `src/pwa/persist.ts` (saves the seller's own data). Caddy never caches `sw.js`.
+- The first install downloads about 3.7 MB (the five Inter weights are the largest part; importing the weights one by one took about 4 MB off the build).
+- The session now survives no network at start: only Keycloak refusing the refresh token signs the person out.
+- **Tried for real** in a headless Chromium (the app's browser pane cannot run service workers): the worker installs and controls the page, 50 app files and the public list are cached; with the network cut, `/en/produce` opens and shows the saved listings, `/en/sell` and `/fr` open. Signed in as a test seller and with the network cut, the Sell screen opens with the account, "8 of 10 free listings left" and all listings. No page errors.
+- **Not tried:** the "new version is ready" note (needs two builds in one browser), install on a real phone, a throttled 3G run, and the photo cache with real uploaded photos.
+- **Not done:** the Install prompt inside the app (browsers offer their own), Web Push, a bundle-size check in CI.
