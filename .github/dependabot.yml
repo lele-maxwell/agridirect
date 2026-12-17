@@ -11,12 +11,12 @@ updates:
       prefix: ci
 
   - package-ecosystem: npm
-    directory: /app
+    directory: /frontend
     target-branch: develop
     schedule:
       interval: weekly
     commit-message:
-      prefix: chore(app)
+      prefix: chore(frontend)
     groups:
       expo:                 # Expo and React Native versions must move together
         patterns: ["expo*", "jest-expo", "eslint-config-expo", "react", "react-dom", "react-native*", "@react-native/*", "@types/react"]
@@ -26,36 +26,36 @@ updates:
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: cargo
-    directory: /api
+    directory: /backend
     target-branch: develop
     schedule:
       interval: weekly
     commit-message:
-      prefix: chore(api)
+      prefix: chore(backend)
     open-pull-requests-limit: 5
     ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
-  - package-ecosystem: docker     # base images in app/Dockerfile
-    directory: /app
+  - package-ecosystem: docker     # base images in frontend/Dockerfile
+    directory: /frontend
     target-branch: develop
     schedule:
       interval: weekly
     commit-message:
-      prefix: build(app)
+      prefix: build(frontend)
     open-pull-requests-limit: 5
     ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
-  - package-ecosystem: docker     # base images in api/Dockerfile
-    directory: /api
+  - package-ecosystem: docker     # base images in backend/Dockerfile
+    directory: /backend
     target-branch: develop
     schedule:
       interval: weekly
     commit-message:
-      prefix: build(api)
+      prefix: build(backend)
     open-pull-requests-limit: 5
     ignore:                     # major versions (Postgres 18, Node 26...) are planned by hand
       - dependency-name: "*"

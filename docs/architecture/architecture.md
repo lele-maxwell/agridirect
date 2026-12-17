@@ -2,7 +2,7 @@
 
 > Copied on 2026-12-17 from the Claude doc "AgriDirect architecture and tech stack". Changes since that copy:
 >
-> - The repository is **public** on GitHub (`lele-maxwell/agridirect`), with the monorepo layout `app/`, `api/`, `keycloak/`, `deploy/`, `docs/`.
+> - The repository is **public** on GitHub (`lele-maxwell/agridirect`), with the monorepo layout `frontend/`, `backend/`, `keycloak/`, `deploy/`, `docs/`.
 > - MinIO: official images are no longer published, so we run the community fork `pgsty/minio`, pinned ([decision 0002](decisions/0002-minio-image.md)).
 > - Server size is still open: 4 GB (default memory limits) or 8 GB ([deployment.md](deployment.md)).
 
@@ -233,7 +233,7 @@ Self-hosting means we own server updates, monitoring (proposal: Uptime Kuma, whi
 
 The build follows the spec’s phases, reordered so a buyer can find produce and reach a farmer by the end of phase 3; each phase ends with something testable on a real phone.
 
-1. **Setup**: GitHub repo (monorepo: `app/` Expo, `api/` Rust, `keycloak/` extension and realm export, `deploy/` Compose files), Docker Compose for local development, database migrations (SQLx), CI (Rust and TypeScript lint, type check, tests, image builds), staging on the VPS, README and environment list.
+1. **Setup**: GitHub repo (monorepo: `frontend/` Expo, `backend/` Rust, `keycloak/` extension and realm export, `deploy/` Compose files), Docker Compose for local development, database migrations (SQLx), CI (Rust and TypeScript lint, type check, tests, image builds), staging on the VPS, README and environment list.
    - Done when: `docker compose up` starts all containers locally, and staging deploys from `main`.
 2. **Public marketplace**: theme and components from the prototype, EN/FR, home, produce search and filters, listing detail, seller page, seeded demo data, PWA manifest, service worker and offline shell.
    - Done when: a visitor on a phone can install the app, browse demo listings in both languages and open them offline, within the bundle budget.

@@ -33,17 +33,17 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-    depends_on: [app, api, keycloak]
+    depends_on: [frontend, backend, keycloak]
     mem_limit: ${PROXY_MEM_LIMIT:-128m}
 
-  app:
+  frontend:
     <<: *restart
-    image: ghcr.io/lele-maxwell/agridirect-app:${AGRIDIRECT_VERSION:-latest}
-    mem_limit: ${APP_MEM_LIMIT:-64m}
+    image: ghcr.io/lele-maxwell/agridirect-frontend:${AGRIDIRECT_VERSION:-latest}
+    mem_limit: ${FRONTEND_MEM_LIMIT:-64m}
 
-  api:
+  backend:
     <<: *restart
-    image: ghcr.io/lele-maxwell/agridirect-api:${AGRIDIRECT_VERSION:-latest}
+    image: ghcr.io/lele-maxwell/agridirect-backend:${AGRIDIRECT_VERSION:-latest}
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,7 +58,7 @@ services:
       S3_PUBLIC_URL: https://${AGRIDIRECT_DOMAIN}/media
       OTP_CHANNEL: ${OTP_CHANNEL:-}
       MOMO_PROVIDER: ${MOMO_PROVIDER:-}
-    mem_limit: ${API_MEM_LIMIT:-256m}
+    mem_limit: ${BACKEND_MEM_LIMIT:-256m}
 
   keycloak:
     <<: *restart

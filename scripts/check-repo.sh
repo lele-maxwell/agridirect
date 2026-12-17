@@ -49,7 +49,7 @@ if [ $# -ge 1 ]; then
       bad "commit $short: remove the AI attribution line from the commit message."
     fi
     if ! grep -qE '^(feat|fix|docs|refactor|test|chore|ci|build|perf|style|revert)(\([a-z0-9-]+\))?!?: .+' <<< "$subject"; then
-      bad "commit $short: subject '$subject' must look like 'type(scope): what changed' (see AGENTS.md, "Git")."
+      bad "commit $short: subject '$subject' must look like 'type(scope): what changed' (see AGENTS.md, section Git)."
     fi
   done
 fi
