@@ -17,6 +17,12 @@ pub struct Config {
     pub seed_demo_data: bool,
     /// Origins allowed to read the public API from another address (development only).
     pub cors_allow_origins: String,
+    /// Keycloak realm address as the API reaches it (inside Docker). Without it nobody can sign in.
+    pub keycloak_issuer_url: Option<String>,
+    /// The `iss` a token must carry: the address users reach Keycloak at. Defaults to the one above.
+    pub keycloak_token_issuer: Option<String>,
+    /// The app's Keycloak client: tokens issued to any other client are refused.
+    pub keycloak_client_id: String,
 }
 
 impl Config {
@@ -30,11 +36,19 @@ impl Config {
         let database_url = std::env::var("DATABASE_URL").ok().filter(|s| !s.is_empty());
         let seed_demo_data = std::env::var("SEED_DEMO_DATA").is_ok_and(|v| v == "true");
         let cors_allow_origins = std::env::var("CORS_ALLOW_ORIGINS").unwrap_or_default();
+        let var = |name: &str| std::env::var(name).ok().filter(|s| !s.is_empty());
+        let keycloak_issuer_url = var("KEYCLOAK_ISSUER_URL");
+        let keycloak_token_issuer = var("KEYCLOAK_TOKEN_ISSUER");
+        let keycloak_client_id =
+            var("KEYCLOAK_CLIENT_ID").unwrap_or_else(|| "agridirect-frontend".to_string());
         Ok(Self {
             addr: SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), port),
             database_url,
             seed_demo_data,
             cors_allow_origins,
+            keycloak_issuer_url,
+            keycloak_token_issuer,
+            keycloak_client_id,
         })
     }
 }

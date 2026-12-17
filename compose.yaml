@@ -98,7 +98,8 @@ services:
       SEED_DEMO_DATA: "true"   # development only: loads the fictional demo listings
       CORS_ALLOW_ORIGINS: http://localhost:8080,http://localhost:8081   # development only: the two app addresses
       DATABASE_URL: postgres://agridirect:${AGRIDIRECT_DB_PASSWORD}@postgres:5432/agridirect
-      KEYCLOAK_ISSUER_URL: http://keycloak:8080/auth/realms/agridirect
+      KEYCLOAK_ISSUER_URL: http://keycloak:8080/auth/realms/agridirect   # where the API fetches Keycloak's keys
+      KEYCLOAK_TOKEN_ISSUER: http://localhost:8180/auth/realms/agridirect   # the address in tokens (Keycloak's public address)
       S3_ENDPOINT: http://minio:9000
       S3_ACCESS_KEY: ${MINIO_ROOT_USER}
       S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}

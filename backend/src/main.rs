@@ -1,6 +1,7 @@
 //! AgriDirect API: `/health`, `/ready`, the public read-only listing routes under `/api/v1`,
 //! and the database migrations at start.
 
+mod auth;
 mod config;
 mod cors;
 mod error;
@@ -11,6 +12,8 @@ mod routes;
 mod seed;
 mod services;
 mod state;
+
+use std::sync::Arc;
 
 use sqlx::postgres::PgPoolOptions;
 use tracing_subscriber::EnvFilter;
@@ -44,13 +47,29 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
 
+    let auth = config.keycloak_issuer_url.as_ref().map(|base| {
+        let base = base.trim_end_matches('/');
+        let issuer = config
+            .keycloak_token_issuer
+            .as_deref()
+            .map_or_else(|| base.to_string(), |i| i.trim_end_matches('/').to_string());
+        Arc::new(auth::Verifier::keycloak(
+            issuer,
+            format!("{base}/protocol/openid-connect/certs"),
+            config.keycloak_client_id.clone(),
+        ))
+    });
+    if auth.is_none() {
+        tracing::warn!("KEYCLOAK_ISSUER_URL not set: signed-in routes answer 401");
+    }
+
     let listener = tokio::net::TcpListener::bind(config.addr).await?;
     tracing::info!(addr = %config.addr, version = config::VERSION, "agridirect-backend listening");
 
     axum::serve(
         listener,
         routes::router(
-            AppState { db },
+            AppState { db, auth },
             cors::AllowedOrigins::parse(&config.cors_allow_origins),
         ),
     )

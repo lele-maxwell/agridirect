@@ -61,6 +61,7 @@
         "${AGRIDIRECT_PUBLIC_URL}"
       ],
       "defaultClientScopes": [
+        "basic",
         "profile",
         "roles",
         "web-origins"

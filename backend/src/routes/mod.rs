@@ -15,6 +15,8 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         // Same checks through the public proxy (Caddy sends /api/* here unchanged).
         .route("/api/health", get(handlers::health::health))
         .route("/api/ready", get(handlers::health::ready))
+        // Signed in.
+        .route("/api/v1/me", get(handlers::me::me))
         // Public, read-only: what buyers see.
         .route("/api/v1/listings", get(handlers::listings::list))
         .route("/api/v1/listings/{id}", get(handlers::listings::listing))

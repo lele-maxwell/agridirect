@@ -13,6 +13,8 @@ pub enum ApiError {
     /// The request is wrong in a way the caller can fix.
     BadRequest(&'static str),
     NotFound,
+    /// No valid token: sign in first.
+    Unauthorized,
     /// No database connection (or it failed): try again later.
     Unavailable,
     Internal,
@@ -34,6 +36,11 @@ impl IntoResponse for ApiError {
         let (status, code, message_key) = match self {
             ApiError::BadRequest(code) => (StatusCode::BAD_REQUEST, code, "error.badRequest"),
             ApiError::NotFound => (StatusCode::NOT_FOUND, "not_found", "error.notFound"),
+            ApiError::Unauthorized => (
+                StatusCode::UNAUTHORIZED,
+                "unauthorized",
+                "error.unauthorized",
+            ),
             ApiError::Unavailable => (
                 StatusCode::SERVICE_UNAVAILABLE,
                 "unavailable",
