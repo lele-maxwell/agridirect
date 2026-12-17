@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- AgriDirect phone + one-time code sign-in for Keycloak 26.
-     Built into a jar that keycloak/Dockerfile copies into /opt/keycloak/providers. -->
+     Built into a jar that backend/keycloak/Dockerfile copies into /opt/keycloak/providers. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -12,7 +12,7 @@
   <packaging>jar</packaging>
 
   <properties>
-    <!-- Keep in step with the image tag in keycloak/Dockerfile. -->
+    <!-- Keep in step with the image tag in backend/keycloak/Dockerfile. -->
     <keycloak.version>26.8.3</keycloak.version>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

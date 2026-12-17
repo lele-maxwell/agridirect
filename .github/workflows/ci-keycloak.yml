@@ -4,10 +4,10 @@ name: CI Keycloak
 on:
   pull_request:
     branches: [develop, main]
-    paths: ["keycloak/**", ".github/workflows/ci-keycloak.yml"]
+    paths: ["backend/keycloak/**", ".github/workflows/ci-keycloak.yml"]
   push:
     branches: [develop, main]
-    paths: ["keycloak/**", ".github/workflows/ci-keycloak.yml"]
+    paths: ["backend/keycloak/**", ".github/workflows/ci-keycloak.yml"]
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: keycloak/phone-otp
+        working-directory: backend/keycloak/phone-otp
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v6
@@ -30,12 +30,12 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-          cache-dependency-path: keycloak/phone-otp/pom.xml
+          cache-dependency-path: backend/keycloak/phone-otp/pom.xml
       - run: mvn -B verify
       - uses: actions/upload-artifact@v4
         with:
           name: agridirect-phone-otp
-          path: keycloak/phone-otp/target/agridirect-phone-otp.jar
+          path: backend/keycloak/phone-otp/target/agridirect-phone-otp.jar
 
   realm:
     name: Realm file
@@ -44,8 +44,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Realm JSON is valid and holds no real secret
         run: |
-          jq empty keycloak/realm/agridirect-realm.json
-          secret=$(jq -r '.clients[] | select(.secret) | .secret' keycloak/realm/agridirect-realm.json)
+          jq empty backend/keycloak/realm/agridirect-realm.json
+          secret=$(jq -r '.clients[] | select(.secret) | .secret' backend/keycloak/realm/agridirect-realm.json)
           for s in $secret; do
             case "$s" in '${'*'}') ;; *) echo "::error::client secret must be an \${ENV} placeholder, got a value"; exit 1 ;; esac
           done

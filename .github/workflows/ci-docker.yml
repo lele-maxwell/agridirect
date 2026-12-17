@@ -6,10 +6,10 @@ name: CI Docker
 on:
   pull_request:
     branches: [develop, main]
-    paths: ["frontend/**", "backend/**", "keycloak/**", "deploy/**", "scripts/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
+    paths: ["frontend/**", "backend/**", "deploy/**", "scripts/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
   push:
     branches: [develop]
-    paths: ["frontend/**", "backend/**", "keycloak/**", "deploy/**", "scripts/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
+    paths: ["frontend/**", "backend/**", "deploy/**", "scripts/**", "compose.yaml", ".env.example", ".github/workflows/ci-docker.yml"]
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
             smoke: "3000 /health"
             blocking: "1"
           - name: agridirect-keycloak
-            context: keycloak
+            context: backend/keycloak
             smoke: ""          # needs PostgreSQL to start; started in the compose job instead
             blocking: "0"      # upstream Keycloak image: report, do not block
     steps:

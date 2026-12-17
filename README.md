@@ -10,7 +10,7 @@ AgriDirect is a Cameroon-first marketplace where verified farmers and cooperativ
 |---|---|
 | [`frontend/`](frontend/) | The app: Expo + React Native + TypeScript, exported to the web as the installable PWA (Play Store later from the same code). |
 | [`backend/`](backend/) | The server: Rust (Axum + SQLx) on PostgreSQL. |
-| [`keycloak/`](keycloak/) | Sign-in: Keycloak 26 image with our phone + one-time code extension and the `agridirect` realm. |
+| [`backend/keycloak/`](backend/keycloak/) | Sign-in, part of the backend: Keycloak 26 image with our phone + one-time code extension and the `agridirect` realm. |
 | [`deploy/`](deploy/) | Production Docker Compose file, Caddy (HTTPS), database and bucket set-up, deploy script. |
 | [`docs/`](docs/) | Spec, product and design, architecture, CI/CD, deployment, roadmap. **Start here.** |
 | [`scripts/`](scripts/) | `stack.sh` to start, stop and reset the containers; repository safety checks. |
