@@ -17,7 +17,7 @@ The full design is in `docs/architecture/architecture.md` ("Auth", "Data model",
 4. **Seller listings with photos.** *(done)* Create, edit, pause, mark sold. Photos go from the phone to MinIO with a short-lived upload URL. New listings are reviewed by an admin before they are public. Drafts are saved on the device and sent when the network returns.
 5. **Buyer contact.** *(done; device token kept on the device for now)* First Call or WhatsApp asks for name, phone and code once; the device stays signed in (offline token kept by the API, cookie on the web). Every request is logged for the seller and admins.
 6. **Abuse limits and the real code channel.** *(done; no SMS provider chosen yet)* 3 codes per phone per 15 minutes and 10 per IP per hour; the SMS or WhatsApp sender once the channel is chosen.
-7. **Free listing limit** per seller.
+7. **Free listing limit** per seller. *(done)*
 
 ## What is shown (screens, in English and French)
 Per step. Farmer screens stay very simple: big buttons, plain words, few items.
@@ -103,3 +103,11 @@ Payments and bundles, push notifications, reports and the admin second factor (P
 - **Phone page:** "Send code by SMS", and a disabled "Send code by WhatsApp · Coming soon". The code page has "Send the code again". Both pages are in English and French.
 - **SMS sender:** sends the text through any HTTP provider chosen by settings (see `backend/keycloak/README.md`), refuses a non-https address (except localhost), never logs the request, and shows "We could not send the code" if the provider refuses or cannot be reached. Tested against a local stand-in server (message, Authorization header, a refusal); **not tried with a real provider or a real phone yet.**
 - **Not done:** the provider and a real-phone test, the WhatsApp sender, limits shared between several Keycloaks, and an approval or abuse alert to the team.
+
+## Notes on step 7 (free listing limit)
+
+- **The rule.** A seller keeps up to 10 listings for free (a constant in the API until the admin "Platform rules" page exists). Listings under review, live, paused, sold or expired use a space; drafts and rejected listings do not. An admin can give one seller a different limit (`seller_profiles.listing_limit_override`, set in the database for now; no screen yet).
+- **Where it is enforced.** When a draft is sent for review. The seller row is locked while counting, so two sends at once cannot both take the last space. Over the limit the API answers 409 `listing_limit_reached` and the listing stays a draft. `GET /api/v1/me/quota` gives `limit`, `used`, `left`.
+- **App.** The seller's list shows "You have N of M free listings left", or a warning when none are left; a send over the limit says the listing was saved as a draft only. English and French.
+- **Tried for real:** with a limit of 2 and one space used, the first send went to review and the second was refused with `listing_limit_reached`; the quota moved from 1 left to 0.
+- **Not done:** deleting a listing to free a space (Phase 4), buying more space with Mobile Money (bundles, later), the admin screen for the default and per-seller limits. A new listing sent in one go over the limit is saved as a draft, and pressing the button again makes another draft.

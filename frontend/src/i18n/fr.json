@@ -345,8 +345,8 @@
     "buyerName": "Nom",
     "quota": {
       "left": "Il vous reste {{left}} annonce(s) gratuite(s) sur {{limit}}.",
-      "none": "Vous avez utilisé vos {{limit}} annonces gratuites. Supprimez-en une dont vous n'avez plus besoin pour libérer une place. Plus de place arrive bientôt.",
-      "full": "Vous avez utilisé toutes vos annonces gratuites : celle-ci est seulement enregistrée en brouillon. Supprimez une annonce inutile, puis envoyez-la à nouveau."
+      "none": "Vous avez utilisé vos {{limit}} annonces gratuites. Plus de place arrive bientôt.",
+      "full": "Vous avez utilisé toutes vos annonces gratuites : celle-ci est seulement enregistrée en brouillon. Plus de place arrive bientôt."
     }
   },
   "admin": {

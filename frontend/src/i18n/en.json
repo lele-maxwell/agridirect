@@ -345,8 +345,8 @@
     "buyerName": "Name",
     "quota": {
       "left": "You have {{left}} of {{limit}} free listings left.",
-      "none": "You have used all {{limit}} free listings. Delete one you no longer need to free a space. More space is coming soon.",
-      "full": "You have used all your free listings, so this was saved as a draft only. Delete a listing you no longer need, then send it again."
+      "none": "You have used all {{limit}} free listings. More space is coming soon.",
+      "full": "You have used all your free listings, so this was saved as a draft only. More space is coming soon."
     }
   },
   "admin": {
