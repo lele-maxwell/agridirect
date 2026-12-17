@@ -10,6 +10,7 @@ import { useOnline } from '../../hooks/useOnline';
 import { useQueued } from './outbox/queue';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
+import { ListingActions } from './ListingActions';
 import { ListingStatus } from './ListingStatus';
 
 // An approved seller's produce: a big Add button and their listings.
@@ -58,20 +59,18 @@ export function MyProduce() {
         </Text>
       ) : null}
       {mine.data?.map((l) => (
-        <Pressable
-          key={l.id}
-          accessibilityRole="button"
-          onPress={() => go(`/sell/${l.id}`)}
-          style={styles.card}
-        >
-          <Text size={17} weight={700}>
-            {l.title}
-          </Text>
-          <Text size={14} muted style={styles.qty}>
-            {t(`unit.${l.unit}`, { count: l.quantity, n: l.quantity })}
-          </Text>
-          <ListingStatus status={l.status} />
-        </Pressable>
+        <View key={l.id} style={styles.card}>
+          <Pressable accessibilityRole="button" onPress={() => go(`/sell/${l.id}`)}>
+            <Text size={17} weight={700}>
+              {l.title}
+            </Text>
+            <Text size={14} muted style={styles.qty}>
+              {t(`unit.${l.unit}`, { count: l.quantity, n: l.quantity })}
+            </Text>
+            <ListingStatus status={l.status} />
+          </Pressable>
+          <ListingActions listing={l} />
+        </View>
       ))}
     </View>
   );

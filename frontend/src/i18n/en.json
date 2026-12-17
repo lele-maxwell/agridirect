@@ -345,8 +345,31 @@
     "buyerName": "Name",
     "quota": {
       "left": "You have {{left}} of {{limit}} free listings left.",
-      "none": "You have used all {{limit}} free listings. More space is coming soon.",
+      "none": "You have used all {{limit}} free listings. Delete one you no longer need to free a space. More space is coming soon.",
       "full": "You have used all your free listings, so this was saved as a draft only. More space is coming soon."
+    },
+    "actions": {
+      "renew": "Renew for 30 days",
+      "pause": "Pause",
+      "resume": "Resume",
+      "sold": "Mark sold out",
+      "delete": "Delete",
+      "deleteYes": "Yes, delete",
+      "keep": "Keep it",
+      "confirm": "Delete “{{title}}”? Buyers won’t see it anymore and it frees one listing space. This can’t be undone.",
+      "offline": "Connect to the internet to change a listing.",
+      "done": {
+        "renew": "Renewed for 30 days. Buyers see it as fresh.",
+        "pause": "Paused. Buyers no longer see it.",
+        "resume": "Live again. Buyers can see it.",
+        "sold": "Marked sold out. Buyers no longer see it.",
+        "delete": "Deleted. One space is free."
+      },
+      "error": {
+        "not_allowed_now": "This listing changed. Reload the page and try again.",
+        "listing_expired": "The date has passed. Renew it instead.",
+        "unknown": "That did not work. Try again."
+      }
     }
   },
   "admin": {

@@ -345,8 +345,31 @@
     "buyerName": "Nom",
     "quota": {
       "left": "Il vous reste {{left}} annonce(s) gratuite(s) sur {{limit}}.",
-      "none": "Vous avez utilisé vos {{limit}} annonces gratuites. Plus de place arrive bientôt.",
+      "none": "Vous avez utilisé vos {{limit}} annonces gratuites. Supprimez-en une inutile pour libérer une place. Plus de place arrive bientôt.",
       "full": "Vous avez utilisé toutes vos annonces gratuites : celle-ci est seulement enregistrée en brouillon. Plus de place arrive bientôt."
+    },
+    "actions": {
+      "renew": "Renouveler 30 jours",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre",
+      "sold": "Marquer épuisé",
+      "delete": "Supprimer",
+      "deleteYes": "Oui, supprimer",
+      "keep": "Garder",
+      "confirm": "Supprimer « {{title}} » ? Les acheteurs ne la verront plus et cela libère une place. Action irréversible.",
+      "offline": "Connectez-vous à internet pour modifier une annonce.",
+      "done": {
+        "renew": "Renouvelée pour 30 jours. Les acheteurs la voient à jour.",
+        "pause": "En pause. Les acheteurs ne la voient plus.",
+        "resume": "De nouveau en ligne. Les acheteurs la voient.",
+        "sold": "Marquée épuisée. Les acheteurs ne la voient plus.",
+        "delete": "Supprimée. Une place est libre."
+      },
+      "error": {
+        "not_allowed_now": "Cette annonce a changé. Rechargez la page et réessayez.",
+        "listing_expired": "La date est dépassée. Renouvelez-la plutôt.",
+        "unknown": "Cela n’a pas marché. Réessayez."
+      }
     }
   },
   "admin": {

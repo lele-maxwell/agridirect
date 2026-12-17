@@ -151,3 +151,32 @@ export function useRemovePhoto(listingId: string) {
     onSuccess: () => client.invalidateQueries({ queryKey: ['my-listings'] }),
   });
 }
+
+export type ListingAction = 'pause' | 'resume' | 'sold' | 'renew';
+
+// Pause, resume, mark sold out or renew a listing that is already live (needs the network).
+export function useListingAction() {
+  const withToken = useWithToken();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; action: ListingAction }) =>
+      withToken((token) =>
+        sendJson<ApiMyListing>('POST', `/me/listings/${v.id}/action`, token, { action: v.action }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['my-listings'] }),
+  });
+}
+
+// Deletes a listing for good; this frees one of the seller's listing spaces.
+export function useDeleteListing() {
+  const withToken = useWithToken();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => withToken((token) => sendJson<void>('DELETE', `/me/listings/${id}`, token)),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ['my-listings'] }),
+        client.invalidateQueries({ queryKey: ['quota'] }),
+      ]),
+  });
+}

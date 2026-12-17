@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { ApiError } from '../../api/client';
+import type { ApiListingStatus, ApiMyListing } from '../../api/types';
+import { Button } from '../../components/Button';
+import { Text } from '../../components/Text';
+import { useToast } from '../../components/Toast';
+import { useDeleteListing, useListingAction, type ListingAction } from '../../hooks/useMyListings';
+import { useOnline } from '../../hooks/useOnline';
+import { colors } from '../../theme/colors';
+
+// What a seller can do from each state (see docs/features/listing-actions.md). Delete is always there.
+const actionsFor: Partial<Record<ApiListingStatus, ListingAction[]>> = {
+  active: ['renew', 'pause', 'sold'],
+  paused: ['resume', 'sold'],
+  sold: ['renew'],
+  expired: ['renew'],
+};
+
+// Plain buttons under a listing in My produce. Delete asks first.
+export function ListingActions({ listing }: { listing: ApiMyListing }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const online = useOnline();
+  const act = useListingAction();
+  const remove = useDeleteListing();
+  const [asking, setAsking] = useState(false);
+  const busy = act.isPending || remove.isPending;
+  const failed = act.error ?? remove.error;
+
+  const run = (action: ListingAction) =>
+    act.mutate({ id: listing.id, action }, { onSuccess: () => toast(t(`sell.actions.done.${action}`)) });
+
+  if (asking) {
+    return (
+      <View style={styles.box}>
+        <Text size={14} weight={700}>
+          {t('sell.actions.confirm', { title: listing.title })}
+        </Text>
+        <View style={styles.row}>
+          <Button
+            label={t('sell.actions.deleteYes')}
+            variant="danger"
+            height={44}
+            size={14}
+            disabled={busy}
+            onPress={() =>
+              remove.mutate(listing.id, { onSuccess: () => toast(t('sell.actions.done.delete')) })
+            }
+          />
+          <Button
+            label={t('sell.actions.keep')}
+            variant="small"
+            height={44}
+            size={14}
+            onPress={() => setAsking(false)}
+          />
+        </View>
+        {failed ? <Problem error={failed} /> : null}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.box}>
+      <View style={styles.row}>
+        {(actionsFor[listing.status] ?? []).map((a) => (
+          <Button
+            key={a}
+            label={t(`sell.actions.${a}`)}
+            variant={a === 'renew' || a === 'resume' ? 'smallPrimary' : 'small'}
+            height={40}
+            size={13}
+            disabled={busy || !online}
+            onPress={() => run(a)}
+          />
+        ))}
+        <Button
+          label={t('sell.actions.delete')}
+          variant="danger"
+          height={40}
+          size={13}
+          disabled={busy || !online}
+          onPress={() => setAsking(true)}
+        />
+      </View>
+      {!online ? (
+        <Text size={12} muted style={styles.note}>
+          {t('sell.actions.offline')}
+        </Text>
+      ) : null}
+      {failed ? <Problem error={failed} /> : null}
+    </View>
+  );
+}
+
+function Problem({ error }: { error: Error }) {
+  const { t } = useTranslation();
+  const known = ['not_allowed_now', 'listing_expired'];
+  const code = error instanceof ApiError ? error.code : '';
+  return (
+    <Text size={13} color={colors.danger} style={styles.note}>
+      {t(`sell.actions.error.${known.includes(code) ? code : 'unknown'}`)}
+    </Text>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { marginTop: 12 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  note: { marginTop: 8 },
+});
