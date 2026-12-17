@@ -71,7 +71,7 @@ jobs:
         with:
           fetch-depth: 0
       - id: tag
-        uses: mathieudutour/github-tag-action@v6.2
+        uses: mathieudutour/github-tag-action@v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           default_bump: patch          # a merge with only chore/docs commits still gets a new patch version
