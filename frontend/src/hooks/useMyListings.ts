@@ -1,12 +1,17 @@
 // A seller's own listings, and the admin's review of listings.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 import * as ImagePicker from 'expo-image-picker';
 
 import { getJson, sendJson } from '../api/client';
 import type { ApiListingInput, ApiListingReview, ApiMyListing } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
-import { uploadPhoto } from '../features/sell/photoUpload';
+import { enqueue, flushQueue, useQueued } from '../features/sell/outbox/queue';
+import { newId } from '../features/sell/outbox/ids';
+import { shouldRetry } from '../features/sell/outbox/run';
+import { sendOp } from '../features/sell/outbox/send';
+import { preparePhoto, uploadBlob } from '../features/sell/photoUpload';
 
 function useWithToken() {
   const { getAccessToken } = useAuth();
@@ -27,21 +32,32 @@ export function useMyListings(enabled: boolean) {
 }
 
 // Creates a draft (no id) or changes one (id). With `send`, it is then sent for review.
+// With no network the change is kept on the device and sent later: the result is then null.
 export function useSaveListing() {
   const withToken = useWithToken();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (v: { id?: string; input: ApiListingInput; send: boolean }) =>
-      withToken(async (token) => {
-        const saved = v.id
-          ? await sendJson<ApiMyListing>('PUT', `/me/listings/${v.id}`, token, v.input)
-          : await sendJson<ApiMyListing>('POST', '/me/listings', token, v.input);
-        return v.send ? sendJson<ApiMyListing>('POST', `/me/listings/${saved.id}/submit`, token) : saved;
-      }),
+    mutationFn: async (v: { id?: string; input: ApiListingInput; send: boolean }) => {
+      const op = {
+        id: newId(),
+        kind: 'saveListing' as const,
+        clientKey: newId(),
+        listingId: v.id,
+        input: v.input,
+        send: v.send,
+        queuedAt: Date.now(),
+      };
+      try {
+        return await withToken((token) => sendOp(op, token));
+      } catch (error) {
+        if (!shouldRetry(error)) throw error;
+        await enqueue(op);
+        return null;
+      }
+    },
     onSuccess: () => client.invalidateQueries({ queryKey: ['my-listings'] }),
   });
 }
-
 export function useAdminListings(status: 'pending_review' | 'active' | 'rejected', enabled: boolean) {
   const withToken = useWithToken();
   return useQuery({
@@ -65,20 +81,46 @@ export function useReviewListing() {
 }
 
 // Choose a photo from the phone (or computer) and send it to the listing. Resolves to false if
-// the person closed the chooser without picking.
+// the person closed the chooser without picking, and to 'queued' if there is no network (the
+// shrunk photo is kept on the device and sent later).
 export function useAddPhoto(listingId: string) {
   const withToken = useWithToken();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (): Promise<boolean | 'queued'> => {
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
       const asset = result.canceled ? undefined : result.assets[0];
       if (!asset) return false;
-      await withToken((token) => uploadPhoto(listingId, asset, token));
-      return true;
+      const blob = await preparePhoto(asset);
+      const clientId = newId();
+      try {
+        await withToken((token) => uploadBlob(listingId, blob, clientId, token));
+        return true;
+      } catch (error) {
+        if (!shouldRetry(error)) throw error;
+        await enqueue({ id: newId(), kind: 'addPhoto', listingId, clientId, blob, queuedAt: Date.now() });
+        return 'queued';
+      }
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ['my-listings'] }),
   });
+}
+
+// Sends whatever is waiting in the outbox whenever the device is online and the seller is signed in.
+export function useOutboxSync(enabled: boolean, online: boolean) {
+  const withToken = useWithToken();
+  const client = useQueryClient();
+  const waiting = useQueued().length;
+  useEffect(() => {
+    if (!enabled || !online || waiting === 0) return;
+    void flushQueue(async (op) => {
+      await withToken((token) => sendOp(op, token));
+    }).then((r) => {
+      if (r && r.sent > 0) void client.invalidateQueries({ queryKey: ['my-listings'] });
+    });
+    // withToken is rebuilt each render; the trigger is the three values below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, online, waiting]);
 }
 
 export function useRemovePhoto(listingId: string) {

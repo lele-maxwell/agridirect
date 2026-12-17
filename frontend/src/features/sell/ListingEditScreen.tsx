@@ -55,7 +55,7 @@ export function ListingEditScreen({ id }: { id?: string }) {
             save.mutate(
               { id, input, send },
               // A new draft opens again so photos can be added; everything else goes back to the list.
-              { onSuccess: (saved) => go(id || send ? '/sell' : `/sell/${saved.id}`) },
+              { onSuccess: (saved) => go(!saved || id || send ? '/sell' : `/sell/${saved.id}`) },
             )
           }
         />

@@ -333,6 +333,13 @@
       "full": "Vous avez ajouté le maximum de photos (5).",
       "failed": "La photo n'a pas été envoyée. Veuillez réessayer.",
       "afterSave": "Enregistrez d'abord en brouillon, puis vous pourrez ajouter des photos."
+    },
+    "outbox": {
+      "title": "En attente d'envoi ({{count}})",
+      "photo": "Une photo",
+      "offline": "Enregistré sur ce téléphone. Il sera envoyé dès que vous serez en ligne.",
+      "sending": "Envoi en cours…",
+      "photoKept": "Enregistrée sur ce téléphone. Elle sera envoyée dès que vous serez en ligne."
     }
   },
   "admin": {

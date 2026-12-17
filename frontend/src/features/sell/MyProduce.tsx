@@ -5,7 +5,9 @@ import { Button } from '../../components/Button';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useGo } from '../../hooks/useGo';
-import { useMyListings } from '../../hooks/useMyListings';
+import { useMyListings, useOutboxSync } from '../../hooks/useMyListings';
+import { useOnline } from '../../hooks/useOnline';
+import { useQueued } from './outbox/queue';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { ListingStatus } from './ListingStatus';
@@ -15,12 +17,30 @@ export function MyProduce() {
   const { t } = useTranslation();
   const go = useGo();
   const mine = useMyListings(true);
+  const online = useOnline();
+  const waiting = useQueued();
+  useOutboxSync(true, online);
   return (
     <View style={styles.box}>
       <Button label={t('sell.listing.add')} height={64} size={18} onPress={() => go('/sell/new')} />
       <Text size={19} weight={800} style={styles.heading}>
         {t('sell.listing.mine')}
       </Text>
+      {waiting.length > 0 ? (
+        <View style={styles.waiting}>
+          <Text size={13} weight={800}>
+            {t('sell.outbox.title', { count: waiting.length })}
+          </Text>
+          {waiting.map((o) => (
+            <Text key={o.id} size={14} style={styles.waitingRow}>
+              {o.kind === 'saveListing' ? o.input.title : t('sell.outbox.photo')}
+            </Text>
+          ))}
+          <Text size={12} muted style={styles.waitingRow}>
+            {t(online ? 'sell.outbox.sending' : 'sell.outbox.offline')}
+          </Text>
+        </View>
+      ) : null}
       {mine.isPending ? <StateNotice kind="loading" /> : null}
       {mine.isError ? <StateNotice kind="error" onRetry={() => void mine.refetch()} /> : null}
       {mine.data?.length === 0 ? (
@@ -60,4 +80,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   qty: { marginTop: 3, marginBottom: 4 },
+  waiting: {
+    backgroundColor: colors.softFill,
+    borderRadius: radii.hero,
+    padding: 14,
+    marginTop: 14,
+  },
+  waitingRow: { marginTop: 4 },
 });

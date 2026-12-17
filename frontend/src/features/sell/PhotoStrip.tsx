@@ -48,6 +48,11 @@ export function PhotoStrip({ listing }: { listing: ApiMyListing }) {
       <Text size={12} muted style={styles.hint}>
         {t(full ? 'sell.photos.full' : 'sell.photos.hint')}
       </Text>
+      {add.data === 'queued' ? (
+        <Text size={13} weight={700} style={styles.queued}>
+          {t('sell.outbox.photoKept')}
+        </Text>
+      ) : null}
       {add.isError ? (
         <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">
           {t('sell.photos.failed')}
@@ -76,4 +81,5 @@ const styles = StyleSheet.create({
   },
   hint: { marginTop: 6, lineHeight: 17 },
   error: { color: colors.danger, marginTop: 8 },
+  queued: { color: colors.primaryLightText, marginTop: 8 },
 });
