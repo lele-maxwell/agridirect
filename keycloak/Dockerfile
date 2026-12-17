@@ -3,7 +3,7 @@
 # Keep the Keycloak tag in step with <keycloak.version> in phone-otp/pom.xml.
 
 # 1. Build the phone-OTP extension (Java).
-FROM maven:3.9.16-eclipse-temurin-21 AS extension
+FROM maven:3.10.0-eclipse-temurin-27 AS extension
 WORKDIR /src
 COPY phone-otp/pom.xml ./
 RUN mvn -B -q dependency:go-offline
