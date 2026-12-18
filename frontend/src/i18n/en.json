@@ -337,8 +337,7 @@
       "remove": "Remove photo",
       "hint": "Up to 5 photos. They are made smaller before sending, to save your data.",
       "full": "You have added the most photos (5).",
-      "failed": "The photo did not send. Please try again.",
-      "afterSave": "Save as draft first, then you can add photos."
+      "failed": "The photo did not send. Please try again."
     },
     "outbox": {
       "title": "Waiting to be sent ({{count}})",

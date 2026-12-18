@@ -337,8 +337,7 @@
       "remove": "Retirer la photo",
       "hint": "Jusqu'à 5 photos. Elles sont réduites avant l'envoi pour économiser vos données.",
       "full": "Vous avez ajouté le maximum de photos (5).",
-      "failed": "La photo n'a pas été envoyée. Veuillez réessayer.",
-      "afterSave": "Enregistrez d'abord en brouillon, puis vous pourrez ajouter des photos."
+      "failed": "La photo n'a pas été envoyée. Veuillez réessayer."
     },
     "outbox": {
       "title": "En attente d'envoi ({{count}})",

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
@@ -11,6 +12,7 @@ import { useGo } from '../../hooks/useGo';
 import { useMyListings, useSaveListing } from '../../hooks/useMyListings';
 import { ComingSoon } from '../soon/ComingSoon';
 import { ListingForm } from './ListingForm';
+import { NewPhotos, type HeldPhoto } from './NewPhotos';
 import { PhotoStrip } from './PhotoStrip';
 import { ListingSummary } from './ListingSummary';
 
@@ -21,6 +23,7 @@ export function ListingEditScreen({ id }: { id?: string }) {
   const go = useGo();
   const mine = useMyListings(auth.status === 'signedIn' && id !== undefined);
   const save = useSaveListing();
+  const [held, setHeld] = useState<HeldPhoto[]>([]);
 
   if (!auth.available) return <ComingSoon />;
   const current = id ? mine.data?.find((l) => l.id === id) : undefined;
@@ -40,13 +43,7 @@ export function ListingEditScreen({ id }: { id?: string }) {
   } else {
     body = (
       <>
-        {current ? (
-          <PhotoStrip listing={current} />
-        ) : (
-          <Text size={12} muted style={styles.photoNote}>
-            {t('sell.photos.afterSave')}
-          </Text>
-        )}
+        {current ? <PhotoStrip listing={current} /> : <NewPhotos photos={held} onChange={setHeld} />}
         <ListingForm
           key={current?.id ?? 'new'}
           initial={current}
@@ -55,7 +52,7 @@ export function ListingEditScreen({ id }: { id?: string }) {
           full={save.error instanceof ApiError && save.error.code === 'listing_limit_reached'}
           onSave={(input, send) =>
             save.mutate(
-              { id, input, send },
+              { id, input, send, photos: held.map((h) => h.blob) },
               // A new draft opens again so photos can be added; everything else goes back to the list.
               { onSuccess: (saved) => go(!saved || id || send ? '/sell' : `/sell/${saved.id}`) },
             )
@@ -80,5 +77,4 @@ export function ListingEditScreen({ id }: { id?: string }) {
 const styles = StyleSheet.create({
   wrap: { paddingTop: 24, paddingBottom: 40, maxWidth: 720 },
   title: { marginBottom: 16 },
-  photoNote: { marginBottom: 16, lineHeight: 17 },
 });

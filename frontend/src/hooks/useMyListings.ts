@@ -65,7 +65,7 @@ export function useSaveListing() {
   const withToken = useWithToken();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (v: { id?: string; input: ApiListingInput; send: boolean }) => {
+    mutationFn: async (v: { id?: string; input: ApiListingInput; send: boolean; photos?: Blob[] }) => {
       const op = {
         id: newId(),
         kind: 'saveListing' as const,
@@ -75,13 +75,32 @@ export function useSaveListing() {
         send: v.send,
         queuedAt: Date.now(),
       };
+      let saved;
       try {
-        return await withToken((token) => sendOp(op, token));
+        saved = await withToken((token) => sendOp(op, token));
       } catch (error) {
         if (!shouldRetry(error)) throw error;
         await enqueue(op);
         return null;
       }
+      // Photos chosen before the first save go up now, to the new draft; any that fail wait in the outbox.
+      for (const blob of v.photos ?? []) {
+        const clientId = newId();
+        try {
+          await withToken((token) => uploadBlob(saved.id, blob, clientId, token));
+        } catch (error) {
+          if (!shouldRetry(error)) continue;
+          await enqueue({
+            id: newId(),
+            kind: 'addPhoto',
+            listingId: saved.id,
+            clientId,
+            blob,
+            queuedAt: Date.now(),
+          });
+        }
+      }
+      return saved;
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ['my-listings'] }),
   });
