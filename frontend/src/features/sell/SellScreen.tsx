@@ -40,5 +40,5 @@ export function SellScreen() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingTop: 28, paddingBottom: 32, maxWidth: 480 },
+  wrap: { paddingTop: 28, paddingBottom: 32, maxWidth: 960 },
 });

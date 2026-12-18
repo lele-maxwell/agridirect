@@ -69,7 +69,7 @@ export function RequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingTop: 24, paddingBottom: 32, maxWidth: 480 },
+  wrap: { paddingTop: 24, paddingBottom: 32, maxWidth: 960 },
   lead: { marginTop: 4, marginBottom: 16, lineHeight: 19 },
   card: {
     backgroundColor: colors.white,

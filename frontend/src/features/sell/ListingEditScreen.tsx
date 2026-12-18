@@ -78,7 +78,7 @@ export function ListingEditScreen({ id }: { id?: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingTop: 24, paddingBottom: 40, maxWidth: 480 },
+  wrap: { paddingTop: 24, paddingBottom: 40, maxWidth: 720 },
   title: { marginBottom: 16 },
   photoNote: { marginBottom: 16, lineHeight: 17 },
 });

@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '../../components/Button';
 import { StateNotice } from '../../components/StateNotice';
+import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
 import { useGo } from '../../hooks/useGo';
 import { useMyListings, useMyRequests, useOutboxSync, useQuota } from '../../hooks/useMyListings';
@@ -72,25 +73,39 @@ export function MyProduce() {
           {t('sell.listing.none')}
         </Text>
       ) : null}
-      {mine.data?.map((l) => (
-        <View key={l.id} style={styles.card}>
-          <Pressable accessibilityRole="button" onPress={() => go(`/sell/${l.id}`)}>
-            <Text size={17} weight={700}>
-              {l.title}
-            </Text>
-            <Text size={14} muted style={styles.qty}>
-              {t(`unit.${l.unit}`, { count: l.quantity, n: l.quantity })}
-            </Text>
-            <ListingStatus status={l.status} needsConfirmation={l.needs_confirmation} />
-            {l.status === 'active' && l.needs_confirmation && l.team_reminded ? (
-              <Text size={13} style={styles.reminded}>
-                {t('sell.teamReminded')}
-              </Text>
-            ) : null}
-          </Pressable>
-          <ListingActions listing={l} />
-        </View>
-      ))}
+      <View style={styles.grid}>
+        {mine.data?.map((l) => (
+          <View key={l.id} style={styles.card}>
+            <Pressable accessibilityRole="button" onPress={() => go(`/sell/${l.id}`)} style={styles.top}>
+              {l.photos[0] ? (
+                <Image
+                  source={{ uri: l.photos[0].url }}
+                  style={styles.thumb}
+                  accessibilityIgnoresInvertColors
+                />
+              ) : (
+                <View style={styles.thumb} />
+              )}
+              <View style={styles.info}>
+                <Text size={17} weight={700}>
+                  {l.title}
+                </Text>
+                <Text size={14} muted style={styles.qty}>
+                  {t(`unit.${l.unit}`, { count: l.quantity, n: l.quantity })}
+                </Text>
+                <ListingStatus status={l.status} needsConfirmation={l.needs_confirmation} />
+                {l.status === 'active' && l.needs_confirmation && l.team_reminded ? (
+                  <Text size={13} style={styles.reminded}>
+                    {t('sell.teamReminded')}
+                  </Text>
+                ) : null}
+              </View>
+              <Icon name="chevronRight" size={18} color={colors.muted} />
+            </Pressable>
+            <ListingActions listing={l} />
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -109,13 +124,18 @@ const styles = StyleSheet.create({
   reminded: { marginTop: 4, color: colors.warning },
   spaces: { marginTop: 12, color: colors.textSecondary },
   full: { marginTop: 12, color: colors.warning },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  thumb: { width: 64, height: 64, borderRadius: radii.input, backgroundColor: colors.softFill },
+  info: { flex: 1 },
   card: {
+    flexGrow: 1,
+    flexBasis: 360,
     backgroundColor: colors.white,
     borderRadius: radii.hero,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 14,
-    marginBottom: 10,
   },
   qty: { marginTop: 3, marginBottom: 4 },
   waiting: {
