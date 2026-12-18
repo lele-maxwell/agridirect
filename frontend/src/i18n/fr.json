@@ -453,7 +453,29 @@
     "signInButton": "Se connecter",
     "registerButton": "Inscrire ma ferme ou ma coopérative",
     "phoneWrong": "Entrez un numéro de téléphone, par exemple +237 6XX XXX XXX.",
-    "codeHint": "Nous vous envoyons un code à 6 chiffres par SMS. Pas de mot de passe."
+    "codeHint": "Nous vous envoyons un code à 6 chiffres par SMS. Pas de mot de passe.",
+    "wizard": {
+      "step": "Étape {{n}} sur {{total}}",
+      "next": "Suivant",
+      "back": "Retour",
+      "aboutYou": "À propos de vous",
+      "aboutCoop": "À propos de votre coopérative",
+      "where": "Où vous cultivez",
+      "phoneHint": "Nous vous enverrons un code pour le confirmer. Il n'est jamais affiché sur le site.",
+      "verifyTitle": "Vérifiez votre téléphone",
+      "verifyText": "Vérifiez vos réponses. Nous enverrons un code à 6 chiffres par SMS pour confirmer votre numéro.",
+      "sendTitle": "Vérifier et envoyer",
+      "sendText": "Vérifiez vos réponses. L'équipe AgriDirect examinera votre compte, en général sous un jour ouvré.",
+      "sellingAs": "Vous vendez en tant que",
+      "verify": "Vérifier et créer le compte",
+      "creating": "Création de votre compte...",
+      "retry": "Réessayer",
+      "editAnswers": "Modifier mes réponses",
+      "photosTitle": "Ajoutez une photo",
+      "photosText": "Une photo ronde aide les acheteurs à faire confiance à votre boutique. Vous pouvez passer et l'ajouter plus tard.",
+      "photosTextCoop": "Ajoutez le logo de votre coopérative et une photo du certificat d'enregistrement pour que l'équipe le vérifie. Vous pouvez passer et les ajouter plus tard.",
+      "done": "Terminé"
+    }
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",

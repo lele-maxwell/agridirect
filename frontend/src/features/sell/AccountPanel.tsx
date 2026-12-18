@@ -14,6 +14,9 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { MyProduce } from './MyProduce';
 import { RegisterForm } from './RegisterForm';
+import { clearPhotosPending, photosPending } from './register/draft';
+import { RegisterPhotos } from './register/RegisterPhotos';
+import { RegisterWizard } from './register/RegisterWizard';
 import { SellerMedia } from './SellerMedia';
 import { needsWelcome, Welcome } from './Welcome';
 
@@ -26,6 +29,7 @@ export function AccountPanel() {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
   const [welcomed, setWelcomed] = useState(false);
+  const [photosDone, setPhotosDone] = useState(false);
   const mine = me.data?.profile;
   // Only an approved seller can have listings; a waiting one has none by definition.
   const listings = useMyListings(mine?.account_status === 'active' && mine.role !== 'buyer');
@@ -37,9 +41,21 @@ export function AccountPanel() {
   const isAdmin = auth.user?.roles.includes('admin') ?? false;
   const profile = me.data.profile;
   // Admins are not sellers; everyone else without a profile registers first.
-  if (!profile && !isAdmin) return <RegisterForm />;
+  if (!profile && !isAdmin) return <RegisterWizard signedIn />;
   // A buyer (made when they first contacted a seller) has no shop and no seller screens.
   const isBuyer = profile?.role === 'buyer';
+  // Just registered: one more step for a photo (and a cooperative's certificate), then the account.
+  if (profile && !isBuyer && !photosDone && photosPending()) {
+    return (
+      <RegisterPhotos
+        profile={profile}
+        onDone={() => {
+          clearPhotosPending();
+          setPhotosDone(true);
+        }}
+      />
+    );
+  }
 
   const status = profile?.account_status;
   const fixable = !isBuyer && (status === 'pending' || status === 'rejected');

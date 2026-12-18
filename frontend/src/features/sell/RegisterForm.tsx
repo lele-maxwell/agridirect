@@ -12,22 +12,9 @@ import { useEditRegistration, useRegister } from '../../hooks/useSeller';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { CoopFields, emptyCoop, toCooperative } from './CoopFields';
+import { regions } from './register/regions';
 
 type Kind = 'farmer' | 'cooperative';
-
-// Region names as the API knows them (slugs); the text key drops the dash.
-const regions = [
-  'adamawa',
-  'centre',
-  'east',
-  'far-north',
-  'littoral',
-  'north',
-  'north-west',
-  'south',
-  'south-west',
-  'west',
-];
 
 interface RegisterFormProps {
   /** Their answers so far: the form then edits them (waiting or rejected sellers). */

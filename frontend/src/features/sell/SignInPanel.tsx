@@ -13,7 +13,7 @@ import { colors } from '../../theme/colors';
 
 // Seller sign in, as in the prototype. The phone is typed here and handed to the sign-in, which
 // sends the code at once. Registering is the same trip: a phone with no profile goes on to the form.
-export function SignInPanel() {
+export function SignInPanel({ onRegister }: { onRegister: (phone?: string) => void }) {
   const { t } = useTranslation();
   const auth = useAuth();
   const back = useGoBack('/');
@@ -25,11 +25,8 @@ export function SignInPanel() {
     if (!phone) return setWrong(true);
     void auth.signIn(undefined, { phone });
   };
-  const register = () => {
-    // A number typed so far is used; with none, the sign-in page asks for it.
-    if (typed.trim() && !phone) return setWrong(true);
-    void auth.signIn(undefined, phone ? { phone } : undefined);
-  };
+  // Registering starts the wizard; a number typed so far goes along.
+  const register = () => onRegister(phone ?? undefined);
 
   return (
     <>

@@ -453,7 +453,29 @@
     "signInButton": "Sign in",
     "registerButton": "Register my farm or cooperative",
     "phoneWrong": "Enter a phone number, for example +237 6XX XXX XXX.",
-    "codeHint": "We will send you a 6-digit code by SMS. No password."
+    "codeHint": "We will send you a 6-digit code by SMS. No password.",
+    "wizard": {
+      "step": "Step {{n}} of {{total}}",
+      "next": "Next",
+      "back": "Back",
+      "aboutYou": "About you",
+      "aboutCoop": "About your cooperative",
+      "where": "Where you farm",
+      "phoneHint": "We will send you a code to confirm it. It is never shown on the site.",
+      "verifyTitle": "Verify your phone",
+      "verifyText": "Check your answers. We will send a 6-digit code by SMS to confirm your phone number.",
+      "sendTitle": "Check and send",
+      "sendText": "Check your answers. The AgriDirect team will review your account, usually within one working day.",
+      "sellingAs": "Selling as",
+      "verify": "Verify and create account",
+      "creating": "Creating your account...",
+      "retry": "Try again",
+      "editAnswers": "Change my answers",
+      "photosTitle": "Add a photo",
+      "photosText": "A round photo helps buyers trust your shop. You can skip this and add it later.",
+      "photosTextCoop": "Add your cooperative's logo, and a photo of the registration certificate for the team to check. You can skip this and add them later.",
+      "done": "Done"
+    }
   },
   "admin": {
     "open": "Review new sellers",
