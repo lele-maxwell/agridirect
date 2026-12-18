@@ -10,6 +10,7 @@ export function useAdminOverview(enabled: boolean) {
   return useQuery({
     queryKey: ['admin-overview'],
     enabled,
+    refetchOnMount: 'always', // the numbers move whenever the admin decides something
     queryFn: async () => {
       const token = await getAccessToken();
       if (!token) throw new Error('not signed in');
