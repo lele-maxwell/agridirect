@@ -40,7 +40,14 @@ export function RegisterWizard({ signedIn, initialPhone, onExit }: Props) {
   const lang = useLang();
   const auth = useAuth();
   const register = useRegister();
-  const [draft, setDraft] = useState<Draft>(() => readDraft() ?? emptyDraft(initialPhone));
+  const [draft, setDraft] = useState<Draft>(() => {
+    const saved = readDraft() ?? emptyDraft(initialPhone);
+    // Came back signed out (the code page was left): keep the answers, send nothing by itself.
+    if (signedIn || !saved.ready) return saved;
+    const waiting = { ...saved, ready: false };
+    saveDraft(waiting);
+    return waiting;
+  });
   const [index, setIndex] = useState(0);
   const [tried, setTried] = useState(false);
   const sentOnce = useRef(false);
@@ -78,16 +85,6 @@ export function RegisterWizard({ signedIn, initialPhone, onExit }: Props) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resuming]);
-
-  // Came back signed out (the code page was left): the answers stay, but nothing is sent by itself.
-  useEffect(() => {
-    if (!signedIn && draft.ready) {
-      const next = { ...draft, ready: false };
-      setDraft(next);
-      saveDraft(next);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   if (resuming) {
     return (
