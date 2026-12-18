@@ -16,12 +16,13 @@ import { ActivityPanel } from './ActivityPanel';
 import { ListingQueue } from './ListingQueue';
 import { OverviewPanel, type OverviewTarget } from './OverviewPanel';
 import { ReportsPanel } from './ReportsPanel';
+import { RequestsPanel } from './RequestsPanel';
 import { StalePanel } from './StalePanel';
 import { SellerRow } from './SellerRow';
 import { UsersPanel } from './UsersPanel';
 
 type Tab = 'pending' | 'active' | 'rejected';
-type Section = 'overview' | 'sellers' | 'listings' | 'reports' | 'stale' | 'users' | 'activity';
+type Section = 'overview' | 'sellers' | 'listings' | 'reports' | 'stale' | 'requests' | 'users' | 'activity';
 
 // The admin's review queue: new sellers wait here before going public.
 export function ReviewScreen() {
@@ -71,6 +72,7 @@ export function ReviewScreen() {
     { value: 'listings', label: t('admin.listings') },
     { value: 'reports', label: t('admin.reports.title') },
     { value: 'stale', label: t('admin.stale.title') },
+    { value: 'requests', label: t('admin.requests.title') },
     { value: 'users', label: t('admin.users.title') },
     { value: 'activity', label: t('admin.activity.title') },
   ];
@@ -101,6 +103,7 @@ export function ReviewScreen() {
         ) : null}
         {section === 'reports' ? <ReportsPanel /> : null}
         {section === 'stale' ? <StalePanel /> : null}
+        {section === 'requests' ? <RequestsPanel /> : null}
         {section === 'users' ? (
           <UsersPanel initialKind={preset?.section === 'users' ? preset.kind : undefined} />
         ) : null}

@@ -592,6 +592,14 @@
       "tooSoon": "Ce vendeur a déjà été relancé aujourd'hui.",
       "empty": "Aucune annonce à relancer. Les vendeurs sont à jour.",
       "remindedToday": "Relancé aujourd'hui"
+    },
+    "requests": {
+      "title": "Demandes des acheteurs",
+      "hint": "Chaque appui sur Appeler ou WhatsApp par un acheteur, du plus récent au plus ancien. Les numéros de téléphone sont réservés à l'équipe.",
+      "called": "A appelé {{seller}}",
+      "whatsapp": "A écrit à {{seller}} sur WhatsApp",
+      "shopPage": "Page de la boutique",
+      "empty": "Aucune demande pour le moment."
     }
   },
   "contact": {

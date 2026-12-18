@@ -592,6 +592,14 @@
       "tooSoon": "This seller was already reminded today.",
       "empty": "No stale listings. Sellers are keeping up.",
       "remindedToday": "Reminded today"
+    },
+    "requests": {
+      "title": "Buyer requests",
+      "hint": "Every Call and WhatsApp tap by a buyer, newest first. Phone numbers are for the team only.",
+      "called": "Called {{seller}}",
+      "whatsapp": "Messaged {{seller}} on WhatsApp",
+      "shopPage": "Shop page",
+      "empty": "No requests yet."
     }
   },
   "contact": {
