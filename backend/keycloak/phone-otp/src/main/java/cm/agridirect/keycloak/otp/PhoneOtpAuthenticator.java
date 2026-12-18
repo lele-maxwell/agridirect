@@ -104,7 +104,7 @@ public class PhoneOtpAuthenticator implements Authenticator {
             boolean onCodePage = resend && allowed == SendLimiter.Result.TOO_SOON;
             context.challenge(onCodePage
                     ? context.form().setAttribute("phone", phone).setError(message).createForm(CODE_FORM)
-                    : context.form().setError(message).createForm(PHONE_FORM));
+                    : context.form().setAttribute("phone", phone).setError(message).createForm(PHONE_FORM));
             return;
         }
         AuthenticationSessionModel session = context.getAuthenticationSession();
@@ -119,7 +119,7 @@ public class PhoneOtpAuthenticator implements Authenticator {
             OtpSender.fromEnvironment().send(phone, code, language == null ? "en" : language);
         } catch (RuntimeException e) {
             // The provider is down or refused: say so instead of waiting for a code that will not come.
-            context.challenge(context.form().setError("agridirectSendFailed").createForm(PHONE_FORM));
+            context.challenge(context.form().setAttribute("phone", phone).setError("agridirectSendFailed").createForm(PHONE_FORM));
             return;
         }
         context.challenge(context.form().setAttribute("phone", phone).createForm(CODE_FORM));
