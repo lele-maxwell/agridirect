@@ -507,4 +507,19 @@ mod tests {
             );
         }
     }
+
+    #[tokio::test]
+    async fn the_request_log_is_for_admins() {
+        let uri = "/api/v1/admin/requests";
+        assert_eq!(send("GET", uri, None, "").await, StatusCode::UNAUTHORIZED);
+        assert_eq!(
+            send("GET", uri, Some(token()), "").await,
+            StatusCode::FORBIDDEN
+        );
+        let admin = token_with(serde_json::json!(["admin"]));
+        assert_eq!(
+            send("GET", uri, Some(admin), "").await,
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+    }
 }

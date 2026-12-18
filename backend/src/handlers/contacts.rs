@@ -38,6 +38,9 @@ pub async fn all(
     State(state): State<AppState>,
     user: AuthUser,
 ) -> Result<Json<Vec<AdminRequest>>, ApiError> {
+    if !user.has_role("admin") {
+        return Err(ApiError::Forbidden);
+    }
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
     Ok(Json(service::for_admin(db, &user).await?))
 }
