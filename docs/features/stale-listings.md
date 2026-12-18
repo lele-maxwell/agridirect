@@ -1,6 +1,6 @@
 # Feature: Stale listings
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-18
 
 From `docs/product/product-and-design.md` A6 ("Stale listings: listings not confirmed for the reminder period, with Remind per listing"). Builds on `docs/features/refresh-and-expiry.md`: a live listing nobody confirmed for 14 days asks its seller "still available?", and hides by itself after 21 days.
@@ -27,6 +27,15 @@ Buyers lose trust when a listing is gone but still shown. The team can nudge the
 
 ## Out of scope
 SMS and WhatsApp reminders (need the providers), reminding all at once, changing the 14 and 21 day periods (they come with Platform rules), and a push notification.
+
+## Notes on what was built
+- API: `handlers|services|repositories/stale.rs`, migration `0014_listing_reminded.sql`, `team_reminded` on the seller's listings. Remind checks and writes in one transaction with a row lock, so two admins pressing at once give one reminder and one 409.
+- App: `StalePanel.tsx` (a section of the admin page, opened from the Overview line too), `hooks/useStaleListings.ts`, a note under the status on the seller's listing.
+
+## Tested for real
+In headless Chromium with the admin and the test seller, two stale listings (19 and 16 days): the Overview line said 2 and opened the list; the list had both, oldest first, with days, seller name and date, no phone numbers; the API list and the Overview count agreed (2) and fresh, expired and pending listings were left out. Remind showed "Reminded today" and disabled that button only; a second Remind gave 409 `reminded_recently`; a listing that is not stale and a bad id gave 404; a seller got 403 on both admin routes. The seller saw the team note on the reminded listing only, and after "Yes, I still have it" the note went and the list and Overview dropped to 1. Activity showed "Reminder sent". French labels showed.
+- **Bug found by this test:** a listing never reminded made `team_reminded` null, and the seller's whole listings list failed with a 500. Fixed with `COALESCE` (commit `c09d24f`).
+- **Not tried:** two admins pressing Remind at the same moment, the 24-hour wait running out, and a seller who is suspended after being reminded.
 
 ## Open questions
 None.
