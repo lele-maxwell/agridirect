@@ -1,6 +1,6 @@
 # Feature: Edit a live listing (photos and small details)
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-18
 
 ## Who needs it and why
@@ -43,3 +43,11 @@ No: editing a live listing needs the network (the same as renew, pause and delet
 ## Open questions
 
 None.
+
+## Tested for real
+
+In the browser and API with a test seller: a live listing shows Edit details; the form has photos, the
+note and one Save button; a quantity and date change stays live; a price change moves it to "Under
+review"; photos are refused once it is under review. Rust unit test for which fields count as big.
+Description counts as a big change as well as title, type, unit and price. Not tried: a photo upload
+on a live listing by hand, French text by eye.

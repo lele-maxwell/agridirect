@@ -8,6 +8,7 @@ import { Text } from '../../components/Text';
 import { Wrap } from '../../components/Wrap';
 import { useAuth } from '../../auth/AuthProvider';
 import { ApiError } from '../../api/client';
+import { useToast } from '../../components/Toast';
 import { useGo } from '../../hooks/useGo';
 import { useMyListings, useSaveListing } from '../../hooks/useMyListings';
 import { ComingSoon } from '../soon/ComingSoon';
@@ -23,6 +24,8 @@ export function ListingEditScreen({ id }: { id?: string }) {
   const go = useGo();
   const mine = useMyListings(auth.status === 'signedIn' && id !== undefined);
   const save = useSaveListing();
+  const toast = useToast();
+  const [editing, setEditing] = useState(false);
   const [held, setHeld] = useState<HeldPhoto[]>([]);
 
   if (!auth.available) return <ComingSoon />;
@@ -38,13 +41,14 @@ export function ListingEditScreen({ id }: { id?: string }) {
     body = <StateNotice kind="error" onRetry={() => void mine.refetch()} />;
   } else if (id && !current) {
     body = <Text size={14}>{t('listing.notFound')}</Text>;
-  } else if (!editable && current) {
-    body = <ManageListing listing={current} />;
+  } else if (!editable && !editing && current) {
+    body = <ManageListing listing={current} onEdit={() => setEditing(true)} />;
   } else {
     body = (
       <>
         {current ? <PhotoStrip listing={current} /> : <NewPhotos photos={held} onChange={setHeld} />}
         <ListingForm
+          live={!editable}
           key={current?.id ?? 'new'}
           initial={current}
           busy={save.isPending}
@@ -54,7 +58,14 @@ export function ListingEditScreen({ id }: { id?: string }) {
             save.mutate(
               { id, input, send, photos: held.map((h) => h.blob) },
               // A new draft opens again so photos can be added; everything else goes back to the list.
-              { onSuccess: (saved) => go(!saved || id || send ? '/sell' : `/sell/${saved.id}`) },
+              {
+                onSuccess: (saved) => {
+                  if (!editable && saved) {
+                    toast(t(saved.status === 'pending_review' ? 'sell.edit.sentToTeam' : 'sell.edit.saved'));
+                  }
+                  go(!saved || id || send ? '/sell' : `/sell/${saved.id}`);
+                },
+              },
             )
           }
         />
@@ -66,7 +77,13 @@ export function ListingEditScreen({ id }: { id?: string }) {
     <Page>
       <Wrap style={styles.wrap}>
         <Text accessibilityRole="header" size={24} weight={800} style={styles.title}>
-          {t(id ? (editable ? 'sell.listing.editTitle' : 'sell.manage.title') : 'sell.listing.newTitle')}
+          {t(
+            id
+              ? editable || editing
+                ? 'sell.listing.editTitle'
+                : 'sell.manage.title'
+              : 'sell.listing.newTitle',
+          )}
         </Text>
         {body}
       </Wrap>

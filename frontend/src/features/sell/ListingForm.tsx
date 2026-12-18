@@ -20,11 +20,13 @@ interface Props {
   failed: boolean;
   /** The seller has used every free listing space. */
   full?: boolean;
+  /** A live or paused listing: one Save button, and a note about what goes back to the team. */
+  live?: boolean;
   onSave: (input: ApiListingInput, send: boolean) => void;
 }
 
 // One screen with few boxes: what, how much, minimum, until when, price (optional).
-export function ListingForm({ initial, busy, failed, full, onSave }: Props) {
+export function ListingForm({ initial, busy, failed, full, live, onSave }: Props) {
   const { t } = useTranslation();
   const [v, setV] = useState<FormValues>({
     category: initial?.category ?? 'vegetables',
@@ -122,14 +124,25 @@ export function ListingForm({ initial, busy, failed, full, onSave }: Props) {
           {t(full ? 'sell.quota.full' : 'sell.listing.failed')}
         </Text>
       ) : null}
-      <Button label={t('sell.listing.send')} disabled={busy} onPress={() => submit(true)} />
-      <Button
-        label={t('sell.listing.saveDraft')}
-        variant="secondary"
-        disabled={busy}
-        style={styles.second}
-        onPress={() => submit(false)}
-      />
+      {live ? (
+        <>
+          <Text size={13} muted style={styles.liveNote}>
+            {t('sell.edit.liveNote')}
+          </Text>
+          <Button label={t('sell.edit.save')} disabled={busy} onPress={() => submit(false)} />
+        </>
+      ) : (
+        <>
+          <Button label={t('sell.listing.send')} disabled={busy} onPress={() => submit(true)} />
+          <Button
+            label={t('sell.listing.saveDraft')}
+            variant="secondary"
+            disabled={busy}
+            style={styles.second}
+            onPress={() => submit(false)}
+          />
+        </>
+      )}
     </>
   );
 }
@@ -146,6 +159,7 @@ function Picker({ label, children }: { label: string; children: React.ReactNode 
 }
 
 const styles = StyleSheet.create({
+  liveNote: { marginBottom: 12, lineHeight: 19 },
   picker: { marginBottom: 16, alignItems: 'flex-start' },
   pickerLabel: { marginBottom: 6 },
   error: { color: colors.danger, marginBottom: 12 },

@@ -385,7 +385,12 @@
       "submit": "Enregistrer et renvoyer",
       "cancel": "Annuler",
       "open": "Modifier mes informations",
-      "again": "Modifier mes informations et renvoyer"
+      "again": "Modifier mes informations et renvoyer",
+      "details": "Modifier les détails",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "sentToTeam": "Envoyé à l'équipe pour vérification",
+      "liveNote": "Les photos, la quantité, la commande minimale et la date changent tout de suite. Changer le titre, le type, la description, l'unité ou le prix renvoie cette annonce à l'équipe pour vérification : les acheteurs ne la voient pas avant."
     },
     "reasonChanges": "L’équipe AgriDirect demande des changements :",
     "reasonRejected": "Votre compte n’a pas été approuvé :",

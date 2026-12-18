@@ -385,7 +385,12 @@
       "submit": "Save and send again",
       "cancel": "Cancel",
       "open": "Edit my details",
-      "again": "Edit my details and send again"
+      "again": "Edit my details and send again",
+      "details": "Edit details",
+      "save": "Save changes",
+      "saved": "Saved",
+      "sentToTeam": "Sent to the team to check",
+      "liveNote": "Photos, quantity, minimum order and date change straight away. Changing the title, type, description, unit or price sends this listing to the team to check again, and buyers cannot see it until then."
     },
     "reasonChanges": "The AgriDirect team asked for changes:",
     "reasonRejected": "Your account was not approved:",

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, View } from 'react-native';
 
 import type { ApiMyListing } from '../../api/types';
+import { Button } from '../../components/Button';
 import { Text } from '../../components/Text';
 import { useMyRequests } from '../../hooks/useMyListings';
 import { colors } from '../../theme/colors';
@@ -18,7 +19,7 @@ function lastUpdate(iso: string, today: string, lang: string): string {
 }
 
 // A listing already created: what it is, how it is doing, and what the seller can do with it.
-export function ManageListing({ listing }: { listing: ApiMyListing }) {
+export function ManageListing({ listing, onEdit }: { listing: ApiMyListing; onEdit: () => void }) {
   const { t, i18n } = useTranslation();
   const requests = useMyRequests(true);
   // Requests carry the listing's title, so they are counted by it.
@@ -67,12 +68,23 @@ export function ManageListing({ listing }: { listing: ApiMyListing }) {
           </Text>
         </View>
       </View>
+      {listing.status === 'active' || listing.status === 'paused' ? (
+        <Button
+          label={t('sell.edit.details')}
+          variant="secondary"
+          height={52}
+          size={15}
+          style={styles.edit}
+          onPress={onEdit}
+        />
+      ) : null}
       <ListingActions listing={listing} stacked />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  edit: { marginBottom: 10 },
   card: {
     flexDirection: 'row',
     gap: 14,
