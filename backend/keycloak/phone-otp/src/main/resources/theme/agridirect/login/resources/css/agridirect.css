@@ -1,0 +1,31 @@
+/* AgriDirect sign-in pages. Values come from the app's design tokens (frontend/src/theme/colors.ts):
+   keep the two in step. Inter is bundled here (no Google Fonts). */
+@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url("../fonts/Inter-400Regular.woff2") format("woff2"); }
+@font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url("../fonts/Inter-700Bold.woff2") format("woff2"); }
+
+:root {
+  --primary: #14532d; --primary-hover: #0f3f22; --bg: #f6f8f7; --text: #14261c; --muted: #56665c;
+  --border: #e4eae6; --input-border: #d5dee8; --danger: #a2321f; --warning: #8a5a00; --ok: #166534;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.45 Inter, system-ui, sans-serif; }
+.ad-page { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+.ad-brand { display: flex; align-items: center; gap: 8px; color: var(--primary); font-weight: 700; font-size: 18px; margin-bottom: 20px; }
+.ad-lang { margin-left: auto; display: flex; gap: 6px; }
+.ad-lang a { color: var(--muted); text-decoration: none; font-weight: 700; font-size: 13px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: #fff; }
+.ad-lang a[aria-current] { color: #fff; background: var(--primary); border-color: var(--primary); }
+.ad-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 22px 20px; }
+h1 { margin: 0 0 14px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+p { margin: 0 0 14px; color: var(--muted); }
+label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--input-border); border-radius: 14px; font: inherit; font-size: 16px; color: var(--text); background: #fff; margin-bottom: 16px; }
+input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+button { width: 100%; height: 50px; border: 0; border-radius: 999px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; background: var(--primary); color: #fff; margin-bottom: 10px; }
+button:hover { background: var(--primary-hover); }
+button.secondary { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+button.secondary:hover { background: #f1f4f2; }
+button:disabled { background: #f1f4f2; color: var(--muted); border: 1px solid var(--border); cursor: not-allowed; }
+.ad-message { padding: 10px 12px; border-radius: 12px; background: #f1f4f2; font-size: 14px; font-weight: 700; }
+.ad-error { color: var(--danger); } .ad-warning { color: var(--warning); } .ad-success, .ad-info { color: var(--ok); }
+.ad-info { margin-top: 12px; }
+a { color: var(--primary); font-weight: 700; }

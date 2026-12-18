@@ -2,6 +2,7 @@
   "realm": "agridirect",
   "enabled": true,
   "displayName": "AgriDirect",
+  "loginTheme": "agridirect",
   "internationalizationEnabled": true,
   "supportedLocales": [
     "en",

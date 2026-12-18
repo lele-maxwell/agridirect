@@ -22,6 +22,10 @@ Codes are sent by an `OtpSender`, picked with `AGRIDIRECT_OTP_CHANNEL`:
 
 `SendLimiter`: 3 codes per phone in 15 minutes, 10 per IP address in an hour, and 30 seconds between two codes to one phone. "Send the code again" on the code page counts like any other. Codes expire after 5 minutes and allow 5 tries. The counts live in this Keycloak's memory (fine for one Keycloak; they restart from zero when it restarts). The address is the real client address because Keycloak runs with `KC_PROXY_HEADERS=xforwarded` behind Caddy.
 
+## Login pages
+
+The `agridirect` login theme lives in the extension jar (`phone-otp/src/main/resources/theme/agridirect/login/`: our own `template.ftl`, `css/agridirect.css`, Inter as small woff2 files) and is the realm's `loginTheme`. The two code pages are in `theme-resources/templates/`. The app passes the phone as `login_hint`: the code is sent at once and the code page opens, with "Use another number" if it was wrong. A realm that already exists does not re-read the realm file, so set it once with `kcadm.sh update realms/agridirect -s loginTheme=agridirect`. Decision: `docs/architecture/decisions/0004-themed-keycloak-sign-in.md`.
+
 ## Commands
 
 ```sh
@@ -33,4 +37,3 @@ cd phone-otp && mvn verify          # build and test the extension
 ## Still to do
 
 - Admin accounts: second factor (authenticator app) in a conditional flow.
-- Themed login pages that match the app.

@@ -8,6 +8,7 @@ import org.keycloak.authentication.Authenticator;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
 import org.keycloak.models.UserModel;
+import org.keycloak.protocol.oidc.OIDCLoginProtocol;
 import org.keycloak.sessions.AuthenticationSessionModel;
 
 /**
@@ -28,6 +29,7 @@ public class PhoneOtpAuthenticator implements Authenticator {
     private static final String NOTE_HASH = "agridirect.otp.hash";
     private static final String NOTE_EXPIRES = "agridirect.otp.expires";
     private static final String NOTE_ATTEMPTS = "agridirect.otp.attempts";
+    private static final String NOTE_HINT_USED = "agridirect.otp.hint_used";
 
     static final String CHANNEL_SMS = "sms";
     static final String CHANNEL_WHATSAPP = "whatsapp";
@@ -37,13 +39,39 @@ public class PhoneOtpAuthenticator implements Authenticator {
 
     @Override
     public void authenticate(AuthenticationFlowContext context) {
+        AuthenticationSessionModel session = context.getAuthenticationSession();
+        String sent = session.getAuthNote(NOTE_PHONE);
+        if (sent != null && session.getAuthNote(NOTE_HASH) != null) {
+            // The page was reloaded (or the language switched) after a code went out: show the code page, send nothing.
+            context.challenge(context.form().setAttribute("phone", sent).createForm(CODE_FORM));
+            return;
+        }
+        // The app already asked for the phone number and passed it as login_hint: send the code at once.
+        String hint = session.getClientNote(OIDCLoginProtocol.LOGIN_HINT_PARAM);
+        if (hint != null && session.getAuthNote(NOTE_HINT_USED) == null) {
+            session.setAuthNote(NOTE_HINT_USED, "1");
+            String phone = hint.replaceAll("[\\s.-]", "");
+            if (OtpCodes.isValidPhone(phone)) {
+                sendCode(context, phone, CHANNEL_SMS, false);
+                return;
+            }
+            context.challenge(context.form().setAttribute("phone", hint).setError("agridirectInvalidPhone").createForm(PHONE_FORM));
+            return;
+        }
         context.challenge(context.form().createForm(PHONE_FORM));
     }
 
     @Override
     public void action(AuthenticationFlowContext context) {
         MultivaluedMap<String, String> form = context.getHttpRequest().getDecodedFormParameters();
-        if (form.containsKey("resend")) {
+        if (form.containsKey("change")) {
+            // Wrong number: forget the code that was sent and ask for the phone again (prefilled).
+            AuthenticationSessionModel session = context.getAuthenticationSession();
+            String phone = session.getAuthNote(NOTE_PHONE);
+            session.removeAuthNote(NOTE_HASH);
+            session.removeAuthNote(NOTE_PHONE);
+            context.challenge(context.form().setAttribute("phone", phone == null ? "" : phone).createForm(PHONE_FORM));
+        } else if (form.containsKey("resend")) {
             // "Send again" on the code page: the phone is the one already given.
             String phone = context.getAuthenticationSession().getAuthNote(NOTE_PHONE);
             sendCode(context, phone, CHANNEL_SMS, true);
