@@ -46,6 +46,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Admin Overview: six tiles and a needs-your-attention list (`docs/features/admin-overview.md`)
 - [x] Stale listings list with a Remind button (`docs/features/stale-listings.md`)
 - [x] Admin request log screen (`docs/features/admin-request-log.md`)
+- [x] Branded sign-in: AgriDirect-themed Keycloak pages, phone typed in the app, seller sign in like the prototype, first steps for sellers with no listing (`docs/features/branded-sign-in.md`)
 - [ ] Choose the Mobile Money provider; bundles
 
 ## Phase 5 – Hardening and pilot

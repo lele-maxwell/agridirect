@@ -1,6 +1,6 @@
 # Feature: Branded sign-in and first steps for sellers
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-18
 
 Decision: `docs/architecture/decisions/0004-themed-keycloak-sign-in.md`. From the owner's review of the running app: the Keycloak page looks foreign, the seller sign-in should look like the prototype's Seller sign in, and new sellers should be shown the "List your produce in 2 minutes" steps.
@@ -29,5 +29,15 @@ The device cookie from `docs/features/device-session-cookie.md` keeps a returnin
 ## Out of scope
 A password, a custom in-app code screen, WhatsApp codes (still "coming soon"), changing the registration form, and an "email me" option.
 
+## Notes on what was built
+- Keycloak: `agridirect` login theme in the extension jar (`template.ftl`, `css/agridirect.css`, Inter 400 and 700 as 12 KB woff2 files, EN/FR switch), `loginTheme` in the realm file and set once on the existing dev realm with `kcadm`. The authenticator reads `login_hint`, sends the code at once, shows the code page again on a reload after a code went out, and has "Use another number". Pages that refuse (wait 30 seconds, send failed) keep the typed number.
+- App: `auth/phone.ts` (+237 default, E.164 check), `login_hint` and `ui_locales` on the sign-in address, the new `SignInPanel`, a phone field on the Call, WhatsApp and Report sheets, and the first-steps rule (`AccountPanel`, `Welcome`, flag in the sign-in trip store, cleared at each sign-in).
+- Found by testing: Keycloak ignored `kc_locale` on the first request, so French readers got English pages. The app now sends `ui_locales` as well.
+- A reload of the Keycloak code page starts the sign-in again, so within 30 seconds it shows the phone page (number kept) with the wait message. The first code stays valid only in the first attempt.
+
+## Tested for real
+In headless Chromium on a phone-sized screen against the dev stack, with fake numbers: the seller sign-in layout (title, lead, phone field, Sign in, Register, note, round back button, no password field); a bad number refused in the app; a typed number went straight to the code page (no phone page), in Inter and the app colours; "Use another number" returned to the phone page with the number filled; the 30-second wait kept the number; a cooperative with no listing saw the three steps (Next, Next, Start) and then the account; a farmer with a listing saw none; Register with a new number reached the registration form, and sending it showed the steps with "Thanks. We are checking your account." and then the waiting screen; the buyer sheet asked for name and phone, kept Send disabled until both were valid, refused a bad number with a hint, and a valid one went straight to the code page and back to the listing with the contact done; the French sell screen and French code page showed. The test accounts were removed afterwards.
+- **Not tried:** a real phone and real SMS, the page on a 3G line, the Report sheet with the new field by hand (same code as the Call sheet), a number in another country, Keycloak's error and expired pages by eye, and signing out and in again on the same tab to see the steps return.
+
 ## Open questions
-None.
+- The prototype registers in steps ("Step X of 5"). We kept one form, with the phone check first. A step-by-step wizard would be its own task.
