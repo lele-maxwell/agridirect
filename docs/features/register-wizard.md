@@ -1,6 +1,6 @@
 # Feature: Seller registration wizard
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-18
 
 From `docs/product/product-and-design.md` F1 ("Register and verify the phone"): a step-by-step flow with "Step X of Y". Today registration is one long form (`RegisterForm`) that opens only after the phone code. The owner asked for the prototype's wizard.
@@ -35,6 +35,15 @@ Nothing new: `POST /api/v1/me/registration`, then the existing photo and certifi
 
 ## Out of scope
 A password, WhatsApp codes, saving drafts on the server, and changing the editing form.
+
+## Notes on what was built
+- App only; the API is unchanged. `features/sell/register/`: `draft.ts` (steps, checks, the saved draft, the registration the API wants; 6 unit tests), `RegisterWizard.tsx`, `Steps.tsx` (kind, about, where, papers), `SummaryStep.tsx` (verify or send), `StepBar.tsx`, `RegisterPhotos.tsx` (the last step, reusing `SellerMedia`) and `regions.ts` (shared with the editing form). `SellScreen` opens the wizard from the Register button; `AccountPanel` opens it for a signed-in person with no profile and shows the photo step once after registering.
+- The answers are kept in local storage on the device and removed when the registration is sent. If the code page is left and the person comes back signed out, nothing is sent by itself.
+- Not changed: `RegisterForm` still edits a waiting or rejected seller's answers.
+
+## Tested for real
+In headless Chromium on a phone-sized screen with fake numbers, against the dev stack: the farmer path (Step 1 of 5, Next blocked with empty names and with no town, the draft saved and the answers kept after a reload, Back, the summary with the phone, a straight trip to the code page for that number, then "creating", the photo step 5 of 5, Done, the first-steps cards with "Thanks. We are checking your account.", and the waiting screen; a reload did not show the photo step again); the cooperative path (6 steps, the papers step blocked until filled, the certificate in the last step); a phone with no account signing in (no phone question, "Check and send", Send for approval, then the photo step with a real photo uploaded and shown); French labels. The database showed a pending farmer and a pending cooperative with its papers row, with the names typed. The test sellers were removed afterwards.
+- **Not tried:** a real phone, sending fails after the code (the "Try again" screen), a certificate upload from the wizard (same component as the account page, tested earlier), a slow connection, and the admin queue card for a wizard-made seller (the registration data is the same as before).
 
 ## Open questions
 None.

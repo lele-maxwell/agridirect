@@ -40,4 +40,4 @@ In headless Chromium on a phone-sized screen against the dev stack, with fake nu
 - **Not tried:** a real phone and real SMS, the page on a 3G line, the Report sheet with the new field by hand (same code as the Call sheet), a number in another country, Keycloak's error and expired pages by eye, and signing out and in again on the same tab to see the steps return.
 
 ## Open questions
-- The prototype registers in steps ("Step X of 5"). We kept one form, with the phone check first. A step-by-step wizard would be its own task.
+- None. The step-by-step registration is done: `docs/features/register-wizard.md`.
