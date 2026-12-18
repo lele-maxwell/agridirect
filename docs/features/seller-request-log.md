@@ -34,4 +34,4 @@ None.
 - **Tried for real** (headless Chromium, real API): a seller with 3 requests sees "Buyer requests, 3 this week" on the Sell tab; the list shows the buyer's name, "Called you" and "Your shop page" with "Today"; no phone number appears on the page or in the API answer; with the network cut and the page reloaded, the list still shows; Back returns to the Sell tab. A seller with none sees "None yet" and the empty text. French title, empty text and Sell tab entry were checked too.
 - **Not tried:** a request about a single listing (the title shows in place of "Your shop page", same code), a WhatsApp line on screen, the list at 100 requests.
 - **Testing note:** the per-phone code limit (3 in 15 minutes) also applies to repeated browser tests; restarting the dev Keycloak resets it.
-- **Still open:** the admin request log screen, per-listing contact counts, a notification when a new request comes.
+- **Still open:** per-listing contact counts, a notification when a new request comes.

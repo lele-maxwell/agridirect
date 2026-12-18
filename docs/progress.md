@@ -45,7 +45,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Buyer reports: Report button on listings, admin Reports section with Hide, Dismiss, Suspend (`docs/features/buyer-reports.md`)
 - [x] Admin Overview: six tiles and a needs-your-attention list (`docs/features/admin-overview.md`)
 - [x] Stale listings list with a Remind button (`docs/features/stale-listings.md`)
-- [ ] Admin request log screen
+- [x] Admin request log screen (`docs/features/admin-request-log.md`)
 - [ ] Choose the Mobile Money provider; bundles
 
 ## Phase 5 – Hardening and pilot

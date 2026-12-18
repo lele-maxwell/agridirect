@@ -1,6 +1,6 @@
 # Feature: Admin request log
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-18
 
 From `docs/product/product-and-design.md` (every request is logged for the seller and admins) and the last open line of the admin tools. The API `GET /api/v1/admin/requests` already exists (Phase 3, step 5); this step gives admins a screen for it, like `docs/features/seller-request-log.md` did for sellers.
@@ -24,6 +24,14 @@ Nothing new: `GET /api/v1/admin/requests`. A route test is added for the 401 and
 
 ## Out of scope
 Search and filters, "mark as handled", per-listing counts, and paging past 200.
+
+## Notes on what was built
+- App: `features/admin/RequestsPanel.tsx`, `hooks/useAdminRequests.ts`, a **Buyer requests** section in the admin page. The API route was not changed except that the handler now checks the admin role before the database, with a route test (401, 403, 503 without a database).
+- The list is fetched again each time the section opens.
+
+## Tested for real
+In headless Chromium as the admin with 9 logged requests, two added for the test (a Call about a listing and a WhatsApp from the shop page): the API list was newest first; the page showed buyer name and phone, "Called [seller]", "Messaged [seller] on WhatsApp", the listing title or "Shop page", the age, and the team-only note. No token gave 401; a seller on the admin route got 403, and the seller's own log still holds no phone. French labels showed. The two test rows were removed afterwards.
+- **Not tried:** the empty state, 200 rows, and a very long buyer name.
 
 ## Open questions
 None.
