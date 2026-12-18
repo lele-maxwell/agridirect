@@ -447,7 +447,8 @@
       "certChange": "Send a new photo",
       "certSent": "Certificate sent",
       "certHint": "Only the AgriDirect team can see this. It is never shown to buyers."
-    }
+    },
+    "teamReminded": "The AgriDirect team asked you to check this listing."
   },
   "admin": {
     "open": "Review new sellers",
@@ -524,7 +525,8 @@
       "action_listing_reject": "Listing rejected",
       "action_certificate_view": "Certificate opened",
       "action_report_hide": "Reported listing hidden",
-      "action_report_dismiss": "Reports dismissed"
+      "action_report_dismiss": "Reports dismissed",
+      "action_listing_remind": "Reminder sent"
     },
     "coop": {
       "certSent": "Certificate photo sent",
@@ -576,6 +578,20 @@
       "line_reports_other": "{{count}} reported listings",
       "line_stale_one": "{{count}} live listing not confirmed for 14 days",
       "line_stale_other": "{{count}} live listings not confirmed for 14 days"
+    },
+    "stale": {
+      "title": "Stale listings",
+      "hint": "Live listings their seller has not confirmed for 14 days, oldest first. Remind is shown to the seller in the app; messages by SMS and WhatsApp come later.",
+      "seller": "Seller: {{name}}",
+      "days_one": "Not confirmed for {{count}} day",
+      "days_other": "Not confirmed for {{count}} days",
+      "until": "Available until {{date}}",
+      "reminded_one": "Reminded {{count}} day ago",
+      "reminded_other": "Reminded {{count}} days ago",
+      "remind": "Remind",
+      "tooSoon": "This seller was already reminded today.",
+      "empty": "No stale listings. Sellers are keeping up.",
+      "remindedToday": "Reminded today"
     }
   },
   "contact": {

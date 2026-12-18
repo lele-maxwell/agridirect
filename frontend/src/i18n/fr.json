@@ -447,7 +447,8 @@
       "certChange": "Envoyer une nouvelle photo",
       "certSent": "Certificat envoyé",
       "certHint": "Seule l'équipe AgriDirect peut le voir. Il n'est jamais montré aux acheteurs."
-    }
+    },
+    "teamReminded": "L'équipe AgriDirect vous demande de vérifier cette annonce."
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",
@@ -524,7 +525,8 @@
       "action_listing_reject": "Annonce refusée",
       "action_certificate_view": "Certificat ouvert",
       "action_report_hide": "Annonce signalée masquée",
-      "action_report_dismiss": "Signalements classés"
+      "action_report_dismiss": "Signalements classés",
+      "action_listing_remind": "Relance envoyée"
     },
     "coop": {
       "certSent": "Photo du certificat envoyée",
@@ -576,6 +578,20 @@
       "line_reports_other": "{{count}} annonces signalées",
       "line_stale_one": "{{count}} annonce en ligne non confirmée depuis 14 jours",
       "line_stale_other": "{{count}} annonces en ligne non confirmées depuis 14 jours"
+    },
+    "stale": {
+      "title": "Annonces à relancer",
+      "hint": "Annonces en ligne que le vendeur n'a pas confirmées depuis 14 jours, les plus anciennes d'abord. La relance s'affiche au vendeur dans l'application ; les messages par SMS et WhatsApp viendront plus tard.",
+      "seller": "Vendeur : {{name}}",
+      "days_one": "Non confirmée depuis {{count}} jour",
+      "days_other": "Non confirmée depuis {{count}} jours",
+      "until": "Disponible jusqu'au {{date}}",
+      "reminded_one": "Relancé il y a {{count}} jour",
+      "reminded_other": "Relancé il y a {{count}} jours",
+      "remind": "Relancer",
+      "tooSoon": "Ce vendeur a déjà été relancé aujourd'hui.",
+      "empty": "Aucune annonce à relancer. Les vendeurs sont à jour.",
+      "remindedToday": "Relancé aujourd'hui"
     }
   },
   "contact": {

@@ -13,7 +13,8 @@ export type OverviewTarget =
   | { section: 'users'; kind: UserKind }
   | { section: 'listings'; tab: 'pending_review' | 'active' }
   | { section: 'sellers' }
-  | { section: 'reports' };
+  | { section: 'reports' }
+  | { section: 'stale' };
 
 // The first thing an admin sees: six numbers and what is waiting. Each opens its list.
 export function OverviewPanel({ onOpen }: { onOpen: (target: OverviewTarget) => void }) {
@@ -42,7 +43,7 @@ export function OverviewPanel({ onOpen }: { onOpen: (target: OverviewTarget) => 
     { key: 'sellers', n: o.sellers_to_review, to: { section: 'sellers' } },
     { key: 'listings', n: o.listings_to_review, to: { section: 'listings', tab: 'pending_review' } },
     { key: 'reports', n: o.open_reports, to: { section: 'reports' } },
-    { key: 'stale', n: o.stale_listings }, // a count only: its list is a later step
+    { key: 'stale', n: o.stale_listings, to: { section: 'stale' } },
   ];
   const lines = all.filter((l) => l.n > 0);
 

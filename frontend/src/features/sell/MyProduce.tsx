@@ -82,6 +82,11 @@ export function MyProduce() {
               {t(`unit.${l.unit}`, { count: l.quantity, n: l.quantity })}
             </Text>
             <ListingStatus status={l.status} needsConfirmation={l.needs_confirmation} />
+            {l.status === 'active' && l.needs_confirmation && l.team_reminded ? (
+              <Text size={13} style={styles.reminded}>
+                {t('sell.teamReminded')}
+              </Text>
+            ) : null}
           </Pressable>
           <ListingActions listing={l} />
         </View>
@@ -101,6 +106,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginTop: 14,
   },
+  reminded: { marginTop: 4, color: colors.warning },
   spaces: { marginTop: 12, color: colors.textSecondary },
   full: { marginTop: 12, color: colors.warning },
   card: {

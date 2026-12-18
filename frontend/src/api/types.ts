@@ -118,6 +118,16 @@ export interface ApiOverview {
   stale_listings: number;
 }
 
+export interface ApiStaleListing {
+  id: string;
+  title: string;
+  seller_id: string;
+  seller_name: string;
+  available_until: string;
+  days_since_confirmed: number;
+  reminded_days_ago: number | null;
+}
+
 export interface ApiReport {
   listing_id: string;
   title: string;
@@ -151,6 +161,8 @@ export interface ApiMyListing extends ApiListingInput {
   status: ApiListingStatus;
   /** A live listing not confirmed for a while: ask the seller "still available?". */
   needs_confirmation: boolean;
+  /** The team asked the seller to confirm this listing. */
+  team_reminded: boolean;
   updated_at: string;
   photos: ApiPhoto[];
 }
