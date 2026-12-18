@@ -14,7 +14,7 @@ import { ComingSoon } from '../soon/ComingSoon';
 import { ListingForm } from './ListingForm';
 import { NewPhotos, type HeldPhoto } from './NewPhotos';
 import { PhotoStrip } from './PhotoStrip';
-import { ListingSummary } from './ListingSummary';
+import { ManageListing } from './ManageListing';
 
 // Add produce (no id) or change a draft / rejected listing (id).
 export function ListingEditScreen({ id }: { id?: string }) {
@@ -39,7 +39,7 @@ export function ListingEditScreen({ id }: { id?: string }) {
   } else if (id && !current) {
     body = <Text size={14}>{t('listing.notFound')}</Text>;
   } else if (!editable && current) {
-    body = <ListingSummary listing={current} />;
+    body = <ManageListing listing={current} />;
   } else {
     body = (
       <>
@@ -66,7 +66,7 @@ export function ListingEditScreen({ id }: { id?: string }) {
     <Page>
       <Wrap style={styles.wrap}>
         <Text accessibilityRole="header" size={24} weight={800} style={styles.title}>
-          {t(id ? 'sell.listing.editTitle' : 'sell.listing.newTitle')}
+          {t(id ? (editable ? 'sell.listing.editTitle' : 'sell.manage.title') : 'sell.listing.newTitle')}
         </Text>
         {body}
       </Wrap>

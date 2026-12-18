@@ -479,6 +479,12 @@
       "photosText": "Une photo ronde aide les acheteurs à faire confiance à votre boutique. Vous pouvez passer et l'ajouter plus tard.",
       "photosTextCoop": "Ajoutez le logo de votre coopérative et une photo du certificat d'enregistrement pour que l'équipe le vérifie. Vous pouvez passer et les ajouter plus tard.",
       "done": "Terminé"
+    },
+    "manage": {
+      "title": "Gérer l'annonce",
+      "taps": "Contacts",
+      "updated": "Dernière mise à jour",
+      "today": "Aujourd'hui"
     }
   },
   "admin": {

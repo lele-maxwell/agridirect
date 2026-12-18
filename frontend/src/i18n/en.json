@@ -479,6 +479,12 @@
       "photosText": "A round photo helps buyers trust your shop. You can skip this and add it later.",
       "photosTextCoop": "Add your cooperative's logo, and a photo of the registration certificate for the team to check. You can skip this and add them later.",
       "done": "Done"
+    },
+    "manage": {
+      "title": "Manage listing",
+      "taps": "Contact taps",
+      "updated": "Last update",
+      "today": "Today"
     }
   },
   "admin": {

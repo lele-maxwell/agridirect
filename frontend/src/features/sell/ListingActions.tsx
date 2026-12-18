@@ -20,7 +20,7 @@ const actionsFor: Partial<Record<ApiListingStatus, ListingAction[]>> = {
 };
 
 // Plain buttons under a listing in My produce. Delete asks first.
-export function ListingActions({ listing }: { listing: ApiMyListing }) {
+export function ListingActions({ listing, stacked = false }: { listing: ApiMyListing; stacked?: boolean }) {
   const { t } = useTranslation();
   const toast = useToast();
   const online = useOnline();
@@ -82,14 +82,22 @@ export function ListingActions({ listing }: { listing: ApiMyListing }) {
           {t('sell.actions.stillAsk', { title: listing.title })}
         </Text>
       ) : null}
-      <View style={styles.row}>
+      <View style={stacked ? styles.stack : styles.row}>
         {actions.map((a) => (
           <Button
             key={a}
             label={t(label(a))}
-            variant={a === 'renew' || a === 'resume' || a === 'confirm' ? 'smallPrimary' : 'small'}
-            height={40}
-            size={13}
+            variant={
+              a === 'renew' || a === 'resume' || a === 'confirm'
+                ? stacked
+                  ? 'primary'
+                  : 'smallPrimary'
+                : stacked
+                  ? 'secondary'
+                  : 'small'
+            }
+            height={stacked ? 52 : 40}
+            size={stacked ? 15 : 13}
             disabled={busy || !online}
             onPress={() => run(a)}
           />
@@ -97,8 +105,8 @@ export function ListingActions({ listing }: { listing: ApiMyListing }) {
         <Button
           label={t('sell.actions.delete')}
           variant="danger"
-          height={40}
-          size={13}
+          height={stacked ? 52 : 40}
+          size={stacked ? 15 : 13}
           disabled={busy || !online}
           onPress={() => setAsking(true)}
         />
@@ -127,6 +135,7 @@ function Problem({ error }: { error: Error }) {
 const styles = StyleSheet.create({
   box: { marginTop: 12 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  stack: { gap: 10, marginTop: 4 },
   note: { marginTop: 8 },
   ask: { marginBottom: 4 },
 });
