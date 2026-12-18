@@ -132,7 +132,8 @@ pub async fn hide(db: &PgPool, user: &AuthUser, listing: &str) -> Result<(), Api
 }
 
 /// Suspends the listing's seller (with the usual reason and activity entry), then closes the
-/// reports. Nothing is closed if the suspension cannot be done.
+/// reports. Nothing is closed if the suspension cannot be done. A seller who is already suspended
+/// just has the reports closed.
 pub async fn suspend(
     db: &PgPool,
     user: &AuthUser,
@@ -141,10 +142,14 @@ pub async fn suspend(
 ) -> Result<(), ApiError> {
     require_admin(user)?;
     check_listing(listing)?;
-    let seller = repo::seller_of(db, listing)
+    let (seller, status) = repo::seller_of(db, listing)
         .await?
         .ok_or(ApiError::NotFound)?;
-    users::suspend(db, user, &seller, reason).await?;
+    // A seller already suspended (for example by an earlier click that stopped halfway) only
+    // needs the reports closed.
+    if status != "suspended" {
+        users::suspend(db, user, &seller, reason).await?;
+    }
     done(repo::close(db, admin(user), listing, "seller_suspended", None).await?)
 }
 

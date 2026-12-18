@@ -28,8 +28,8 @@ A buyer who finds a listing that is not real, not available, or asks for money i
 ## API
 - `POST /api/v1/reports` `{ listing_id, reason, buyer_name? }` -> 204. `buyer_name` is needed only when the person has no profile yet.
 - `GET /api/v1/admin/reports?status=open|handled` -> one entry per listing and status: `listing_id`, `title`, `listing_status`, `seller_id`, `seller_name`, `seller_status`, `count`, `reasons` (newest first), `status`, `last_at`.
-- `POST /api/v1/admin/reports/{listing_id}/hide`, `/dismiss`, `/suspend` (`{ reason }`) act on the open reports of that listing. 404 when none are open, 409 `not_allowed_now` when the seller cannot be suspended.
-- Table `reports` (migration `0012`): reporter, listing, reason, status (`open`, `dismissed`, `listing_hidden`, `seller_suspended`), handled by and when.
+- `POST /api/v1/admin/reports/{listing_id}/hide`, `/dismiss`, `/suspend` (`{ reason }`) act on the open reports of that listing. 404 when none are open, 409 `not_allowed_now` when the seller cannot be suspended (a seller who is already suspended just has the reports closed).
+- Table `reports` (migrations `0012` and `0013`): reporter, listing, reason, status (`open`, `dismissed`, `listing_hidden`, `seller_suspended`), handled by (a plain id, as admins have no profile row) and when.
 
 ## Out of scope
 Reporting a seller shop (only listings for now), a free-text note with the report, telling the reporter the outcome, a Report button for signed-in sellers on other sellers' listings beyond what the same rules allow, an SMS to the seller, and the Overview tile "Open reports" (it comes with the Overview tiles).

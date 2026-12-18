@@ -114,10 +114,16 @@ pub async fn close(
     Ok(Outcome::Done)
 }
 
-/// The seller of a listing, if it exists.
-pub async fn seller_of(db: &PgPool, listing: &str) -> Result<Option<String>, sqlx::Error> {
-    sqlx::query_scalar("SELECT owner_id::text FROM listings WHERE id = $1::uuid")
-        .bind(listing)
-        .fetch_optional(db)
-        .await
+/// The seller of a listing and the seller's account status, if the listing exists.
+pub async fn seller_of(
+    db: &PgPool,
+    listing: &str,
+) -> Result<Option<(String, String)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT l.owner_id::text, p.account_status FROM listings l
+         JOIN profiles p ON p.id = l.owner_id WHERE l.id = $1::uuid",
+    )
+    .bind(listing)
+    .fetch_optional(db)
+    .await
 }
