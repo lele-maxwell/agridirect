@@ -20,6 +20,7 @@ import { radii } from '../../theme/tokens';
 import { useBreakpoint } from '../../theme/useBreakpoint';
 import type { Listing } from '../listings/types';
 import { useContactFlow } from '../contact/useContactFlow';
+import { useReportFlow } from '../report/useReportFlow';
 import type { Channel } from '../contact/links';
 import { NotFound } from '../soon/NotFound';
 import { SellerAvatar } from '../produce/SellerHits';
@@ -65,7 +66,15 @@ function ContactButtons({
   );
 }
 
-function Details({ listing, onContact }: { listing: Listing; onContact: (c: Channel) => void }) {
+function Details({
+  listing,
+  onContact,
+  onReport,
+}: {
+  listing: Listing;
+  onContact: (c: Channel) => void;
+  onReport: () => void;
+}) {
   const { t } = useTranslation();
   const go = useGo();
   const toast = useToast();
@@ -169,7 +178,7 @@ function Details({ listing, onContact }: { listing: Listing; onContact: (c: Chan
           size={12}
           weight={700}
           color={colors.primary}
-          onPress={soon}
+          onPress={onReport}
           accessibilityRole="button"
           style={styles.link}
         >
@@ -187,6 +196,7 @@ export function ListingScreen() {
   const { t } = useTranslation();
   const back = useGoBack('/produce');
   const contact = useContactFlow({ listingId: String(id) }, listing?.title ?? '');
+  const report = useReportFlow(String(id));
   const { isWeb, isPhone } = useBreakpoint();
 
   if (!listing) {
@@ -236,11 +246,12 @@ export function ListingScreen() {
             </Photo>
           </View>
           <View style={[styles.half, isWeb && styles.halfWeb]}>
-            <Details listing={listing} onContact={contact.start} />
+            <Details listing={listing} onContact={contact.start} onReport={report.start} />
           </View>
         </View>
       </Wrap>
       {contact.sheet}
+      {report.sheet}
     </Page>
   );
 }

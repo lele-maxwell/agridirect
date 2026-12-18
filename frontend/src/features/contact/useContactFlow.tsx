@@ -16,7 +16,8 @@ export function useContactFlow(target: ContactTarget, subject: string) {
   const [, redraw] = useState(0);
   // Back from the code, the contact the buyer started is still waiting (kept for this tab).
   const waiting = auth.status === 'signedIn' ? readPending(pathname) : null;
-  const channel = picked ?? waiting?.channel ?? null;
+  const waitingChannel = waiting && waiting.channel !== 'report' ? waiting.channel : null;
+  const channel = picked ?? waitingChannel;
   const close = () => {
     clearPending();
     setPicked(null);

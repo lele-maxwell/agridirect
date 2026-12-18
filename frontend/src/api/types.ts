@@ -107,6 +107,20 @@ export interface ApiSellerReview {
   has_certificate?: boolean;
 }
 
+export interface ApiReport {
+  listing_id: string;
+  title: string;
+  listing_status: ApiListingStatus;
+  seller_id: string;
+  seller_name: string;
+  seller_status: ApiProfile['account_status'];
+  count: number;
+  reasons: string[];
+  reporters: string[];
+  status: 'open' | 'dismissed' | 'listing_hidden' | 'seller_suspended';
+  last_at: string;
+}
+
 export type ApiListingStatus =
   'draft' | 'pending_review' | 'active' | 'paused' | 'sold' | 'rejected' | 'expired';
 

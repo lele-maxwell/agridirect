@@ -522,7 +522,9 @@
       "action_buyer_unblock": "Buyer unblocked",
       "action_listing_approve": "Listing approved",
       "action_listing_reject": "Listing rejected",
-      "action_certificate_view": "Certificate opened"
+      "action_certificate_view": "Certificate opened",
+      "action_report_hide": "Reported listing hidden",
+      "action_report_dismiss": "Reports dismissed"
     },
     "coop": {
       "certSent": "Certificate photo sent",
@@ -535,6 +537,25 @@
       "check1": "Check the registration number and the name against the official register.",
       "check2": "Check that the certificate photo matches the number and the name.",
       "check3": "Call the contact person on their phone number."
+    },
+    "reports": {
+      "title": "Reports",
+      "tab_open": "Open",
+      "tab_handled": "Handled",
+      "empty": "No reports here.",
+      "seller": "Seller: {{name}}",
+      "count_one": "{{count}} report",
+      "count_other": "{{count}} reports",
+      "by": "Reported by: {{names}}",
+      "status_open": "Open",
+      "status_dismissed": "Dismissed",
+      "status_listing_hidden": "Listing hidden",
+      "status_seller_suspended": "Seller suspended",
+      "hide": "Hide listing",
+      "dismiss": "Dismiss",
+      "suspend": "Suspend seller",
+      "suspendReason": "Why is the seller suspended?",
+      "suspendSend": "Suspend with this reason"
     }
   },
   "contact": {
@@ -588,5 +609,29 @@
   "pwa": {
     "updateReady": "A new version is ready.",
     "update": "Update"
+  },
+  "report": {
+    "title": "Report this listing",
+    "why": "What is wrong with this listing?",
+    "reason_unavailable": "Produce is not available",
+    "reason_wrong_details": "Quantity or details are wrong",
+    "reason_advance_payment": "Seller asked for payment in advance",
+    "reason_fake": "Looks fake or suspicious",
+    "reason_other": "Something else",
+    "before": "To send a report, tell us your name and confirm your phone once.",
+    "send": "Send report",
+    "thanks": "Thank you. The AgriDirect team will look at it.",
+    "close": "Close",
+    "adminNo": "Admins do not send reports.",
+    "error": {
+      "already_reported": "You already reported this listing.",
+      "too_many_reports": "You sent many reports today. Please try again tomorrow.",
+      "own_listing": "This is your own listing.",
+      "not_found": "This listing is not online any more.",
+      "forbidden": "Your account cannot send reports.",
+      "name_needed": "Please enter your name (at least 2 letters).",
+      "phone_in_use": "This phone number is used by another account.",
+      "unknown": "We could not send the report. Please try again."
+    }
   }
 }

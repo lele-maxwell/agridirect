@@ -6,7 +6,9 @@ import type { Channel } from './links';
 const KEY = 'agridirect.pending-contact';
 
 export interface Pending {
-  channel: Channel;
+  channel: Channel | 'report';
+  /** For a report: the reason already picked. */
+  reason?: string;
   /** The name typed before the code, used to make the buyer's profile. */
   name: string;
   /** The page they were on, so the contact carries on there. */
@@ -17,11 +19,14 @@ export function keepPending(p: Pending) {
   tripStore.set(KEY, JSON.stringify(p));
 }
 
-export function readPending(path: string): Pending | null {
+/** What is waiting on this page: a contact (Call or WhatsApp) or a report. */
+export function readPending(path: string, wanted: 'contact' | 'report' = 'contact'): Pending | null {
   try {
     const raw = tripStore.get(KEY);
     const p = raw ? (JSON.parse(raw) as Pending) : null;
-    return p && p.path === path && (p.channel === 'call' || p.channel === 'whatsapp') ? p : null;
+    if (!p || p.path !== path) return null;
+    const isContact = p.channel === 'call' || p.channel === 'whatsapp';
+    return (wanted === 'contact' ? isContact : p.channel === 'report') ? p : null;
   } catch {
     return null;
   }
