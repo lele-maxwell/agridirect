@@ -48,3 +48,5 @@ export const tripStore = make('session');
 
 export const SESSION_KEY = 'agridirect.session';
 export const TRIP_KEY = 'agridirect.signin';
+/** Set once the seller has seen or skipped the first steps in this sign-in. */
+export const WELCOMED_KEY = 'agridirect.welcomed';

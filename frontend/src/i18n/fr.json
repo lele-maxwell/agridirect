@@ -402,7 +402,8 @@
       "fresh": {
         "title": "Gardez vos annonces à jour",
         "text": "10 annonces sont gratuites. Dites-nous quand un produit est vendu ou en pause, et renouvelez une annonce pour montrer qu’elle est toujours disponible."
-      }
+      },
+      "pending": "Merci. Nous vérifions votre compte."
     },
     "reasonSuspended": "Votre compte est suspendu :",
     "requests": {
@@ -448,7 +449,11 @@
       "certSent": "Certificat envoyé",
       "certHint": "Seule l'équipe AgriDirect peut le voir. Il n'est jamais montré aux acheteurs."
     },
-    "teamReminded": "L'équipe AgriDirect vous demande de vérifier cette annonce."
+    "teamReminded": "L'équipe AgriDirect vous demande de vérifier cette annonce.",
+    "signInButton": "Se connecter",
+    "registerButton": "Inscrire ma ferme ou ma coopérative",
+    "phoneWrong": "Entrez un numéro de téléphone, par exemple +237 6XX XXX XXX.",
+    "codeHint": "Nous vous envoyons un code à 6 chiffres par SMS. Pas de mot de passe."
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",
@@ -623,7 +628,9 @@
       "not_found": "Ce produit n'est plus disponible.",
       "unknown": "Cela n'a pas fonctionné. Veuillez réessayer.",
       "forbidden": "Vous ne pouvez pas envoyer de demandes pour l’instant."
-    }
+    },
+    "phone": "Votre numéro de téléphone",
+    "phoneWrong": "Entrez un numéro de téléphone, par exemple +237 6XX XXX XXX."
   },
   "testimonials": {
     "eyebrow": "CE QUE DISENT LES GENS",

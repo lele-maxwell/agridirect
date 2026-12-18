@@ -41,6 +41,15 @@ describe('sign-in trip', () => {
     expect((await completeSignIn('?code=abc&state=x', origin)).kind).toBe('failed');
   });
 
+  it('hands the typed phone number to the sign-in as login_hint, and only then', async () => {
+    const withPhone = new URL(
+      await beginSignIn({ origin, lang: 'en', returnTo: '/en/sell', phone: '+237677000000' }),
+    );
+    expect(withPhone.searchParams.get('login_hint')).toBe('+237677000000');
+    const without = new URL(await beginSignIn({ origin, lang: 'en', returnTo: '/en/sell' }));
+    expect(without.searchParams.has('login_hint')).toBe(false);
+  });
+
   it('exchanges the code for tokens when the state matches', async () => {
     const url = new URL(await beginSignIn({ origin, lang: 'en', returnTo: '/en/sell' }));
     const state = url.searchParams.get('state') ?? '';

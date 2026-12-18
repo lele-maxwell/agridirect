@@ -22,6 +22,8 @@ export function authorizeUrl(p: {
   lang: 'en' | 'fr';
   /** Ask for a long-lived device session (buyers: one code per device). */
   offline?: boolean;
+  /** The number already typed in the app: Keycloak sends the code at once. */
+  phone?: string;
 }): string {
   const q = new URLSearchParams({
     client_id: clientId,
@@ -33,6 +35,7 @@ export function authorizeUrl(p: {
     code_challenge_method: 'S256',
     kc_locale: p.lang, // the sign-in pages open in the reader's language
   });
+  if (p.phone) q.set('login_hint', p.phone);
   return `${absolute(endpoint('auth'), p.origin)}?${q.toString()}`;
 }
 

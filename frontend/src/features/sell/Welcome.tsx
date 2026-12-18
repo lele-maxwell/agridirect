@@ -4,29 +4,29 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../components/Button';
 import { Text } from '../../components/Text';
-import { deviceStore } from '../../auth/storage';
+import { tripStore, WELCOMED_KEY } from '../../auth/storage';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 
 const CARDS = ['list', 'contact', 'fresh'] as const;
-const seenKey = (userId: string) => `agridirect.welcome.${userId}`;
 
-/** True until this seller has seen or skipped the welcome on this device. */
-export const needsWelcome = (userId: string) => deviceStore.get(seenKey(userId)) === null;
+/** True until the seller has seen or skipped the first steps in this sign-in. */
+export const needsWelcome = () => tripStore.get(WELCOMED_KEY) === null;
 
-// Three short cards the first time an approved seller opens the Sell tab. Skip is always there.
-export function Welcome({ userId, onDone }: { userId: string; onDone: () => void }) {
+// Three short cards for a seller with no listing yet: after registering, and when signing in.
+// Skip is always there.
+export function Welcome({ approved, onDone }: { approved: boolean; onDone: () => void }) {
   const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const last = step === CARDS.length - 1;
   const finish = () => {
-    deviceStore.set(seenKey(userId), '1');
+    tripStore.set(WELCOMED_KEY, '1');
     onDone();
   };
   return (
     <View style={styles.box}>
       <Text size={13} weight={700} style={styles.approved}>
-        {t('sell.welcome.approved')}
+        {t(approved ? 'sell.welcome.approved' : 'sell.welcome.pending')}
       </Text>
       <Text accessibilityRole="header" size={24} weight={800} style={styles.title}>
         {t(`sell.welcome.${CARDS[step]}.title`)}

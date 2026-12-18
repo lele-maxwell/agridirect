@@ -5,6 +5,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { ApiError } from '../../api/client';
 import { useAuth } from '../../auth/AuthProvider';
+import { normalizePhone } from '../../auth/phone';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { Sheet } from '../../components/Sheet';
@@ -45,6 +46,7 @@ export function ReportSheet({ visible, listingId, onClose }: Props) {
   const waiting = readPending(pathname, 'report');
   const [picked, setReason] = useState<string | null>(null);
   const [typed, setName] = useState<string | null>(null);
+  const [phoneText, setPhoneText] = useState('');
   const reason = picked ?? waiting?.reason ?? null;
   const name = typed ?? waiting?.name ?? '';
   const profile = me.data?.profile ?? null;
@@ -74,17 +76,27 @@ export function ReportSheet({ visible, listingId, onClose }: Props) {
               {t('report.before')}
             </Text>
             <Field label={t('contact.yourName')} value={name} onChangeText={setName} autoComplete="name" />
+            <Field
+              label={t('contact.phone')}
+              value={phoneText}
+              onChangeText={setPhoneText}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              placeholder="+237 6XX XXX XXX"
+              maxLength={20}
+              hint={phoneText.trim() && !normalizePhone(phoneText) ? t('contact.phoneWrong') : undefined}
+            />
           </>
         )}
         <Button
           label={t(signedOut ? 'contact.sendCode' : 'report.send')}
           height={54}
-          disabled={send.isPending || !reason || who.length < 2}
+          disabled={send.isPending || !reason || who.length < 2 || (signedOut && !normalizePhone(phoneText))}
           onPress={() => {
             if (!reason) return;
             if (signedOut) {
               keepPending({ channel: 'report', reason, name: name.trim(), path: pathname });
-              void auth.signIn(pathname, { offline: true });
+              void auth.signIn(pathname, { offline: true, phone: normalizePhone(phoneText) ?? undefined });
               return;
             }
             send.mutate({ listingId, reason, buyerName: profile ? undefined : who });

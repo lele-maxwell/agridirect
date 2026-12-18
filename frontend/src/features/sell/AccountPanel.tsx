@@ -9,6 +9,7 @@ import { Text } from '../../components/Text';
 import { useAuth } from '../../auth/AuthProvider';
 import { useGo } from '../../hooks/useGo';
 import { useMe } from '../../hooks/useMe';
+import { useMyListings } from '../../hooks/useMyListings';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { MyProduce } from './MyProduce';
@@ -25,6 +26,9 @@ export function AccountPanel() {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
   const [welcomed, setWelcomed] = useState(false);
+  const mine = me.data?.profile;
+  // Only an approved seller can have listings; a waiting one has none by definition.
+  const listings = useMyListings(mine?.account_status === 'active' && mine.role !== 'buyer');
 
   if (me.isPending) return null;
   // With a saved copy (no network), show it instead of an error.
@@ -55,9 +59,14 @@ export function AccountPanel() {
       />
     );
   }
-  // The first time an approved seller opens the Sell tab on this device: a short welcome.
-  if (status === 'active' && !isBuyer && auth.user && !welcomed && needsWelcome(auth.user.id)) {
-    return <Welcome userId={auth.user.id} onDone={() => setWelcomed(true)} />;
+  // A seller with no listing yet sees the first steps once per sign-in: right after registering
+  // (waiting for approval) and when signing in later.
+  const live = status === 'active' || status === 'pending';
+  if (live && !isBuyer && !welcomed && needsWelcome()) {
+    if (status === 'active' && listings.isPending) return null;
+    if (status === 'pending' || listings.data?.length === 0) {
+      return <Welcome approved={status === 'active'} onDone={() => setWelcomed(true)} />;
+    }
   }
   return (
     <>

@@ -5,6 +5,7 @@ import { Linking, Platform, StyleSheet } from 'react-native';
 
 import { ApiError } from '../../api/client';
 import { useAuth } from '../../auth/AuthProvider';
+import { normalizePhone } from '../../auth/phone';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { Sheet } from '../../components/Sheet';
@@ -41,6 +42,7 @@ export function ContactSheet({ channel: asked, subject, target, onClose }: Props
   const me = useMe();
   const send = useContactRequest();
   const [typed, setName] = useState<string | null>(null);
+  const [phoneText, setPhoneText] = useState('');
   const profile = me.data?.profile ?? null;
   const isAdmin = me.data?.roles.includes('admin') ?? false;
 
@@ -60,13 +62,23 @@ export function ContactSheet({ channel: asked, subject, target, onClose }: Props
           {t('contact.before')}
         </Text>
         <Field label={t('contact.yourName')} value={name} onChangeText={setName} autoComplete="name" />
+        <Field
+          label={t('contact.phone')}
+          value={phoneText}
+          onChangeText={setPhoneText}
+          keyboardType="phone-pad"
+          autoComplete="tel"
+          placeholder="+237 6XX XXX XXX"
+          maxLength={20}
+          hint={phoneText.trim() && !normalizePhone(phoneText) ? t('contact.phoneWrong') : undefined}
+        />
         <Button
           label={t('contact.sendCode')}
           height={54}
-          disabled={name.trim().length < 2}
+          disabled={name.trim().length < 2 || !normalizePhone(phoneText)}
           onPress={() => {
             keepPending({ channel: channel ?? 'call', name: name.trim(), path: pathname });
-            void auth.signIn(pathname, { offline: true });
+            void auth.signIn(pathname, { offline: true, phone: normalizePhone(phoneText) ?? undefined });
           }}
         />
       </>

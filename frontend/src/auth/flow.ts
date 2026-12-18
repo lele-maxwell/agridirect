@@ -2,7 +2,7 @@
 // that the app exchanges for tokens. Kept apart from React so it can be tested on its own.
 import { authorizeUrl, exchangeCode, type Tokens } from './oidc';
 import { challengeFor, randomString } from './pkce';
-import { TRIP_KEY, tripStore } from './storage';
+import { TRIP_KEY, tripStore, WELCOMED_KEY } from './storage';
 
 interface Trip {
   verifier: string;
@@ -19,11 +19,13 @@ export async function beginSignIn(p: {
   lang: 'en' | 'fr';
   returnTo: string;
   offline?: boolean;
+  phone?: string;
 }): Promise<string> {
   const verifier = randomString(48);
   const state = randomString(16);
   const trip: Trip = { verifier, state, returnTo: p.returnTo };
   tripStore.set(TRIP_KEY, JSON.stringify(trip));
+  tripStore.remove(WELCOMED_KEY); // a new sign-in: the first steps may show again
   return authorizeUrl({
     origin: p.origin,
     redirectUri: redirectUriFor(p.origin),
@@ -31,6 +33,7 @@ export async function beginSignIn(p: {
     challenge: await challengeFor(verifier),
     lang: p.lang,
     offline: p.offline,
+    phone: p.phone,
   });
 }
 

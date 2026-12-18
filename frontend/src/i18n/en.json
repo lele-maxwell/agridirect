@@ -402,7 +402,8 @@
       "fresh": {
         "title": "Keep your listings fresh",
         "text": "10 listings are free. Tell us when produce is sold or paused, and renew a listing so buyers see it is still available."
-      }
+      },
+      "pending": "Thanks. We are checking your account."
     },
     "reasonSuspended": "Your account is suspended:",
     "requests": {
@@ -448,7 +449,11 @@
       "certSent": "Certificate sent",
       "certHint": "Only the AgriDirect team can see this. It is never shown to buyers."
     },
-    "teamReminded": "The AgriDirect team asked you to check this listing."
+    "teamReminded": "The AgriDirect team asked you to check this listing.",
+    "signInButton": "Sign in",
+    "registerButton": "Register my farm or cooperative",
+    "phoneWrong": "Enter a phone number, for example +237 6XX XXX XXX.",
+    "codeHint": "We will send you a 6-digit code by SMS. No password."
   },
   "admin": {
     "open": "Review new sellers",
@@ -623,7 +628,9 @@
       "not_found": "This produce is no longer available.",
       "unknown": "It did not work. Please try again.",
       "forbidden": "You can’t send requests right now."
-    }
+    },
+    "phone": "Your phone number",
+    "phoneWrong": "Enter a phone number, for example +237 6XX XXX XXX."
   },
   "testimonials": {
     "eyebrow": "WHAT PEOPLE SAY",

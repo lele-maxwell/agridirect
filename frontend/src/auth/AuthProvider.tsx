@@ -20,7 +20,7 @@ export interface Auth {
   /** Sign-in runs in the web app for now. */
   available: boolean;
   /** `offline` keeps the device signed in without asking for a code again (buyers). */
-  signIn: (returnTo?: string, options?: { offline?: boolean }) => Promise<void>;
+  signIn: (returnTo?: string, options?: { offline?: boolean; phone?: string }) => Promise<void>;
   signOut: () => void;
   /** A token that works now (renewed if it ran out), or null when signed out. */
   getAccessToken: () => Promise<string | null>;
@@ -154,7 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [accept, forget]);
 
   const signIn = useCallback(
-    async (returnTo?: string, options?: { offline?: boolean }) => {
+    async (returnTo?: string, options?: { offline?: boolean; phone?: string }) => {
       if (!isWeb) return;
       setFailed(false);
       const url = await beginSignIn({
@@ -162,6 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         lang,
         returnTo: returnTo ?? `/${lang}/sell`,
         offline: options?.offline,
+        phone: options?.phone,
       });
       window.location.assign(url);
     },
