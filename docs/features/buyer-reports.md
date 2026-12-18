@@ -1,6 +1,6 @@
 # Feature: Buyer reports
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-18
 
 From `docs/product/product-and-design.md`: B6 "Report this listing" and A5 "Reports from buyers". The roadmap item also named the admin overview tiles, the stale listings list and the admin request log screen: those are separate steps.
@@ -33,6 +33,15 @@ A buyer who finds a listing that is not real, not available, or asks for money i
 
 ## Out of scope
 Reporting a seller shop (only listings for now), a free-text note with the report, telling the reporter the outcome, a Report button for signed-in sellers on other sellers' listings beyond what the same rules allow, an SMS to the seller, and the Overview tile "Open reports" (it comes with the Overview tiles).
+
+## Notes on what was built
+- API: `POST /api/v1/reports` and the admin routes (`handlers/reports.rs`, `services/reports.rs`, `repositories/reports.rs`, migrations `0012` and `0013`). Admin handlers check the role before anything else.
+- App: `features/report/` (the sheet and the flow that carries on after the phone code), `features/admin/ReportsPanel.tsx` and `ReportCard.tsx`, texts in English and French. The sign-in trip is kept by `contact/pending.ts`, which now tells a contact from a report.
+- A bug found by the browser test and fixed: "handled by" pointed at `profiles`, but admins have no profile row, so Hide and Dismiss failed with a database error. It is now a plain id, and a seller already suspended by a half-finished click just has the reports closed.
+
+## Tested for real
+In headless Chromium with fake people and test listings: a new buyer opens Report, sees the five reasons, cannot send before picking one and giving a name, confirms a phone, lands back on the listing with the sheet open, the reason and the name kept, and sends ("Thank you"); a returning buyer is not asked for a name. Same person twice 409, a bad reason 400, an unknown listing 404, no token 401, own listing 400, an admin 403, a seller on the admin routes 403. The admin card shows the title, seller, count, reasons, reporters and no phone numbers. Dismiss keeps the listing public; Hide takes it off the public pages (404) and sets it to Not approved; Suspend needs a reason, takes the seller's listings off the public pages and locks the seller out. Handled cards show the outcome, there are no action buttons on them, and an action on a listing with nothing open is 404. The activity list shows the three entries; the French Reports screen shows Classé, Annonce masquée, Vendeur suspendu and "Signalé par".
+- **Not tried:** the daily limit of ten reports, the English Handled tab by clicking (checked in French and in the database), a report after the phone code on a real phone, and a report from a seller account that has a shop.
 
 ## Open questions
 None.
