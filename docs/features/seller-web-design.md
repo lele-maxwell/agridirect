@@ -1,4 +1,4 @@
-# Feature: Seller screens like the prototype, on web and phone
+# Feature: Seller and admin screens like the prototype, on web and phone
 
 **Status:** approved
 **Date:** 2026-12-18
@@ -23,6 +23,18 @@ The owner wants the web to use the screen better than the prototype's single col
 3. **Dashboard like the prototype.** "Hello, [shop name]", My produce as rows with a photo thumbnail, title, quantity, status word and an arrow. The account card (name, phone, status, log out) moves to the bottom.
 4. **Manage listing page** (`/sell/<id>`): as in the prototype, with the actions. **Contact taps** is the number of Call and WhatsApp requests for that listing (we already log them). **Last update** is the listing's last change. A listing the seller edits keeps its current edit screen.
 5. **Views and Alerts (decide before building).** "Views" needs a new counter of listing page opens, and Alerts needs a list of events. Both are new features with their own notes; see the open questions.
+
+## Admin screens (from the owner's screenshots of "Web · Admin")
+| Prototype | Today |
+|---|---|
+| Header navigation **Overview, Review (red count), Users, Reports (red count), More**; bell with a count, online, language; no buyer navigation | One "Review queue" page with a Section picker (Overview, Sellers, Listings, Reports, Stale listings, Buyer requests, Users, Activity) under the buyer navigation |
+| **Overview**: a full-width dark green band with "AGRIDIRECT OPERATIONS", "Good morning, [name]" and the six tiles in one row (translucent on the band); below, **Needs your attention** as three cards with a big number, a title, a line and an arrow (Sellers and listings to review, Reports from buyers, Stale listings) | Six grey tiles in a grid and a list of lines |
+| **Review**: "Review queue", chips All (n), Sellers, Listings; cards in **two columns** with the kind ("New listing", "New seller account"), "Waiting", the details, a one-line check note, and Approve, Ask changes, Reject | The same actions in one narrow column behind a picker |
+| **Users**: search, chips, and a **table** (avatar initials and name, type, phone, town, joined, activity, status) | Cards in one narrow column |
+| **Reports**: cards in two columns | One narrow column |
+| **More**: a list with counts and arrows (Market prices, Post an update, Bundles and payments, Stale listings, Activity log, Categories and regions, Platform rules) and **Log out** | Not there |
+
+Built from this, in order, after the seller steps: (6) the admin header navigation with counts and the page frame at full width; (7) the Overview band and attention cards; (8) Review with the All / Sellers / Listings chips in two columns; (9) Users as a table on web (cards on phone); (10) Reports in two columns; (11) More, listing only what exists (Stale listings, Buyer requests, Activity log) and Log out. The prototype's Market prices, Post an update, Bundles and payments, Categories and regions and Platform rules are other roadmap items and are not drawn until they are built. "Good morning, [name]" uses the name from the sign-in when there is one and plain "Good morning" when there is not.
 
 ## Photos for produce
 Sellers can already add up to 5 photos to each listing (the Photos strip in Add produce and in editing, compressed before upload; they wait in the outbox when offline, `docs/features/phase-3-sign-in-and-contact.md` step 4). This stays. The rows and the Manage page show the first photo.
