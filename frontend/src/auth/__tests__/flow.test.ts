@@ -46,6 +46,7 @@ describe('sign-in trip', () => {
       await beginSignIn({ origin, lang: 'en', returnTo: '/en/sell', phone: '+237677000000' }),
     );
     expect(withPhone.searchParams.get('login_hint')).toBe('+237677000000');
+    expect(withPhone.searchParams.get('ui_locales')).toBe('en');
     const without = new URL(await beginSignIn({ origin, lang: 'en', returnTo: '/en/sell' }));
     expect(without.searchParams.has('login_hint')).toBe(false);
   });

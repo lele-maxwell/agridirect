@@ -33,7 +33,8 @@ export function authorizeUrl(p: {
     state: p.state,
     code_challenge: p.challenge,
     code_challenge_method: 'S256',
-    kc_locale: p.lang, // the sign-in pages open in the reader's language
+    kc_locale: p.lang,
+    ui_locales: p.lang, // the sign-in pages open in the reader's language (Keycloak reads this one first)
   });
   if (p.phone) q.set('login_hint', p.phone);
   return `${absolute(endpoint('auth'), p.origin)}?${q.toString()}`;
