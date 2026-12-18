@@ -71,7 +71,7 @@ export function SignInPanel({ onRegister }: { onRegister: (phone?: string) => vo
       </Text>
       <Button label={t('sell.signInButton')} onPress={signIn} />
       <View style={styles.gap}>
-        <Button label={t('sell.registerButton')} variant="outline" onPress={register} />
+        <Button label={t('sell.registerButton')} variant="secondary" onPress={register} />
       </View>
       <Text size={12} muted style={styles.note}>
         {t('sell.note')}
