@@ -16,14 +16,19 @@
     "home": "Accueil",
     "produce": "Produits",
     "prices": "Prix",
-    "sell": "Vendre"
+    "sell": "Vendre",
+    "dashboard": "Tableau de bord",
+    "add": "Ajouter",
+    "market": "Marché",
+    "alerts": "Alertes"
   },
   "bar": {
     "notifications": "Notifications",
     "myList": "Ma liste",
     "language": "Changer de langue",
     "online": "En ligne",
-    "offline": "Hors ligne"
+    "offline": "Hors ligne",
+    "account": "Mon compte : {{name}}"
   },
   "offline": {
     "banner": "Pas de connexion internet. Annonces de votre dernière visite."

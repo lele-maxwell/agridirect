@@ -10,6 +10,7 @@ import { colors } from '../../theme/colors';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
 import { IconButton } from './IconButton';
+import { useShellNav } from './useShellNav';
 
 // Notifications, My list, online status and the language switch: the same icons on web and phone.
 export function BarActions({ size }: { size: number }) {
@@ -19,6 +20,7 @@ export function BarActions({ size }: { size: number }) {
   const pathname = usePathname();
   const lang = useLang();
   const online = useOnline();
+  const nav = useShellNav();
 
   const switchLanguage = () => {
     const next = lang === 'en' ? 'fr' : 'en';
@@ -54,11 +56,30 @@ export function BarActions({ size }: { size: number }) {
           {lang.toUpperCase()}
         </Text>
       </Pressable>
+      {nav.seller ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('bar.account', { name: nav.shop })}
+          onPress={() => go('/sell')}
+          style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}
+        >
+          <Text size={size > 36 ? 14 : 12} weight={800} color={colors.white}>
+            {nav.initials}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 0 },
+  avatar: {
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 4,
+    cursor: 'pointer',
+  },
   lang: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4, cursor: 'pointer' },
 });

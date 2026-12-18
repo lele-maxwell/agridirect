@@ -16,14 +16,19 @@
     "home": "Home",
     "produce": "Produce",
     "prices": "Prices",
-    "sell": "Sell"
+    "sell": "Sell",
+    "dashboard": "Dashboard",
+    "add": "Add",
+    "market": "Market",
+    "alerts": "Alerts"
   },
   "bar": {
     "notifications": "Notifications",
     "myList": "My list",
     "language": "Change language",
     "online": "Online",
-    "offline": "Offline"
+    "offline": "Offline",
+    "account": "My account: {{name}}"
   },
   "offline": {
     "banner": "No internet connection. Showing listings from your last visit."

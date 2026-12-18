@@ -1,4 +1,3 @@
-import { useSegments } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,7 +7,7 @@ import { layout, radii } from '../../theme/tokens';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
 import { BarActions } from './BarActions';
-import { buyerNav } from './nav';
+import { useShellNav } from './useShellNav';
 
 function Brand({ iconSize, textSize }: { iconSize: number; textSize: number }) {
   const go = useGo();
@@ -31,12 +30,12 @@ function Brand({ iconSize, textSize }: { iconSize: number; textSize: number }) {
 export function WebHeader() {
   const { t } = useTranslation();
   const go = useGo();
-  const active = (useSegments() as string[])[1] ?? 'home';
+  const { items, active } = useShellNav();
   return (
     <View style={styles.web}>
       <Brand iconSize={26} textSize={19} />
       <View style={styles.links}>
-        {buyerNav.map((item) => {
+        {items.map((item) => {
           const on = item.key === active;
           return (
             <Pressable

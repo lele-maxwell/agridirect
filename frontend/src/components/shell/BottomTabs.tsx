@@ -1,4 +1,3 @@
-import { useSegments } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -6,16 +5,16 @@ import { useGo } from '../../hooks/useGo';
 import { colors } from '../../theme/colors';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
-import { buyerNav } from './nav';
+import { useShellNav } from './useShellNav';
 
 // Phone only: the fixed bar at the bottom of the top-level pages.
 export function BottomTabs() {
   const { t } = useTranslation();
   const go = useGo();
-  const active = (useSegments() as string[])[1] ?? 'home';
+  const { items, active } = useShellNav();
   return (
     <View style={styles.bar} accessibilityRole="tablist">
-      {buyerNav.map((item) => {
+      {items.map((item) => {
         const on = item.key === active;
         const ink = on ? colors.primary : colors.inactiveIcon;
         return (

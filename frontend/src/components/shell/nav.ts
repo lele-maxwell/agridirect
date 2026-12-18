@@ -1,7 +1,7 @@
 import type { AnyIconName } from '../Icon';
 
 export interface NavItem {
-  key: 'home' | 'produce' | 'prices' | 'sell';
+  key: 'home' | 'produce' | 'prices' | 'sell' | 'dashboard' | 'add' | 'market' | 'alerts';
   icon: AnyIconName;
   path: string;
 }
@@ -14,5 +14,33 @@ export const buyerNav: NavItem[] = [
   { key: 'sell', icon: 'sell', path: '/sell' },
 ];
 
+// A signed-in farmer or cooperative sees this instead, as in the prototype's Farmer frames.
+export const sellerNav: NavItem[] = [
+  { key: 'dashboard', icon: 'dash', path: '/sell' },
+  { key: 'add', icon: 'add', path: '/sell/new' },
+  { key: 'market', icon: 'grid', path: '/produce' },
+  { key: 'alerts', icon: 'bell', path: '/alerts' },
+];
+
 // The top-level pages that show the bottom tabs on phones (the prototype hides them on inner pages).
-export const topLevelSegments = ['produce', 'prices', 'sell'] as const;
+export const topLevelSegments = ['produce', 'prices', 'sell', 'alerts'] as const;
+
+export const isSellerRole = (role?: string | null) => role === 'farmer' || role === 'cooperative';
+
+/** Which nav item is on, from the route segments (`['[lang]', 'sell', 'new']`). */
+export function activeNav(seller: boolean, segments: string[]): string {
+  const page = segments[1] ?? 'home';
+  if (!seller) return page;
+  if (page === 'sell') return segments[2] === 'new' ? 'add' : 'dashboard';
+  if (page === 'produce' || page === 'listing' || page === 'seller') return 'market';
+  return page === 'alerts' ? 'alerts' : '';
+}
+
+/** "Green Valley Farm" becomes "GV"; one word gives one letter. */
+export function initials(name?: string | null): string {
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  return words
+    .slice(0, 2)
+    .map((w) => Array.from(w)[0]?.toUpperCase() ?? '')
+    .join('');
+}
