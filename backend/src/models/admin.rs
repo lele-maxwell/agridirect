@@ -33,3 +33,18 @@ pub struct Activity {
     pub detail: Option<String>,
     pub created_at: String,
 }
+
+/// The numbers on the admin's overview.
+#[derive(FromRow, Serialize)]
+pub struct Overview {
+    pub farmers: i64,
+    pub cooperatives: i64,
+    pub buyers: i64,
+    pub live_listings: i64,
+    pub sellers_to_review: i64,
+    pub listings_to_review: i64,
+    /// Listings with at least one open report.
+    pub open_reports: i64,
+    /// Live listings nobody confirmed for the reminder period.
+    pub stale_listings: i64,
+}

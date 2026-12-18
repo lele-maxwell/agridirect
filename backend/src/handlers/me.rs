@@ -466,4 +466,20 @@ mod tests {
             );
         }
     }
+
+    #[tokio::test]
+    async fn the_overview_is_for_admins() {
+        let uri = "/api/v1/admin/overview";
+        assert_eq!(send("GET", uri, None, "").await, StatusCode::UNAUTHORIZED);
+        assert_eq!(
+            send("GET", uri, Some(token()), "").await,
+            StatusCode::FORBIDDEN
+        );
+        let admin = token_with(serde_json::json!(["admin"]));
+        // An admin gets past the check; this test has no database.
+        assert_eq!(
+            send("GET", uri, Some(admin), "").await,
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+    }
 }

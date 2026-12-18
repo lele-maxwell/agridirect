@@ -7,5 +7,6 @@ pub mod listing_actions;
 pub mod listings;
 pub mod me;
 pub mod my_listings;
+pub mod overview;
 pub mod reports;
 pub mod seller_media;
