@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use sqlx::PgPool;
 
-use crate::repositories::expiry;
+use crate::repositories::{device_sessions, expiry};
 
 /// Hides live listings nobody confirmed: once when the API starts, then every hour.
 pub fn start(db: PgPool) {
@@ -17,6 +17,9 @@ pub fn start(db: PgPool) {
                 Ok(Some(n)) if n > 0 => tracing::info!(listings = n, "expired stale listings"),
                 Ok(_) => {}
                 Err(e) => tracing::warn!(error = %e, "expiry job failed"),
+            }
+            if let Err(e) = device_sessions::clean_up(&db).await {
+                tracing::warn!(error = %e, "device session clean-up failed");
             }
         }
     });

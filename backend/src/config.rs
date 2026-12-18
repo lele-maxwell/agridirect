@@ -25,6 +25,10 @@ pub struct Config {
     pub keycloak_client_id: String,
     /// Photo storage (MinIO): where the API reaches it, where browsers reach it, and the keys.
     pub s3: Option<S3Config>,
+    /// Key that encrypts the device refresh tokens kept in the database (64 hex characters).
+    pub device_key: Option<[u8; 32]>,
+    /// Mark the device cookie `Secure` (set when the site is served over https).
+    pub cookie_secure: bool,
 }
 
 pub struct S3Config {
@@ -66,6 +70,14 @@ impl Config {
             }
             _ => None,
         };
+        let device_key = match var("DEVICE_TOKEN_KEY") {
+            Some(k) => Some(
+                crate::sealing::key_from_hex(&k)
+                    .ok_or("DEVICE_TOKEN_KEY must be 64 hex characters (openssl rand -hex 32)")?,
+            ),
+            None => None,
+        };
+        let cookie_secure = var("COOKIE_SECURE").is_some_and(|v| v == "true");
         Ok(Self {
             addr: SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), port),
             database_url,
@@ -75,6 +87,8 @@ impl Config {
             keycloak_token_issuer,
             keycloak_client_id,
             s3,
+            device_key,
+            cookie_secure,
         })
     }
 }

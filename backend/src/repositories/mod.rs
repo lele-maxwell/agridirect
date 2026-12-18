@@ -1,6 +1,7 @@
 pub mod admin_users;
 pub mod audit;
 pub mod contacts;
+pub mod device_sessions;
 pub mod expiry;
 pub mod listing_actions;
 pub mod listings;

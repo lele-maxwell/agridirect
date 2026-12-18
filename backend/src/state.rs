@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use sqlx::PgPool;
 
-use crate::{auth::Verifier, storage::Storage};
+use crate::{auth::Verifier, services::device_sessions::Device, storage::Storage};
 
 #[derive(Clone, Default)]
 pub struct AppState {
@@ -14,4 +14,6 @@ pub struct AppState {
     pub auth: Option<Arc<Verifier>>,
     /// `None` when photo storage is not configured: photos are then left out and cannot be added.
     pub storage: Option<Arc<Storage>>,
+    /// `None` when `DEVICE_TOKEN_KEY` or Keycloak is not set: device sign-in answers 503.
+    pub device: Option<Arc<Device>>,
 }

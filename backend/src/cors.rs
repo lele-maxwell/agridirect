@@ -4,7 +4,8 @@
 //!
 //! Only the exact origins in the list are allowed. Requests that carry a sign-in token make the
 //! browser ask first (a "preflight" OPTIONS request); that is answered here too. No cookies or
-//! other credentials are ever allowed: the token travels in the Authorization header.
+//! other credentials are allowed except for these exact origins, which may send the device
+//! cookie to `/api/v1/auth/*` (development: the app and the API are on different ports).
 
 use axum::{
     extract::{Request, State},
@@ -67,6 +68,11 @@ pub async fn allow_listed_origins(
     if let Some(origin) = origin {
         let headers = res.headers_mut();
         headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin);
+        // Needed for the device cookie, which is only ever sent to these exact origins.
+        headers.insert(
+            header::ACCESS_CONTROL_ALLOW_CREDENTIALS,
+            HeaderValue::from_static("true"),
+        );
         headers.insert(header::VARY, HeaderValue::from_static("Origin"));
     }
     res

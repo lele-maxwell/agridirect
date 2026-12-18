@@ -73,6 +73,7 @@ mod tests {
                 db: None,
                 auth: Some(auth),
                 storage: None,
+                device: None,
             },
             Default::default(),
         )
@@ -421,5 +422,22 @@ mod tests {
             .await,
             StatusCode::FORBIDDEN
         );
+    }
+
+    #[tokio::test]
+    async fn device_sign_in_routes_answer_without_a_database() {
+        // Nothing configured: the code exchange and renewal are "try later", sign-out too, and a
+        // body that is not JSON is refused first.
+        assert_eq!(
+            send("POST", "/api/v1/auth/session", None, "nope").await,
+            StatusCode::BAD_REQUEST
+        );
+        for uri in ["/api/v1/auth/refresh", "/api/v1/auth/logout"] {
+            assert_eq!(
+                send("POST", uri, None, "").await,
+                StatusCode::SERVICE_UNAVAILABLE,
+                "{uri}"
+            );
+        }
     }
 }

@@ -18,6 +18,10 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         // Same checks through the public proxy (Caddy sends /api/* here unchanged).
         .route("/api/health", get(handlers::health::health))
         .route("/api/ready", get(handlers::health::ready))
+        // Device sign-in: the code exchange, renewal and sign-out, with the HttpOnly cookie.
+        .route("/api/v1/auth/session", post(handlers::device_auth::session))
+        .route("/api/v1/auth/refresh", post(handlers::device_auth::refresh))
+        .route("/api/v1/auth/logout", post(handlers::device_auth::logout))
         // Signed in.
         .route("/api/v1/me", get(handlers::me::me))
         .route(

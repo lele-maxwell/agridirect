@@ -7,9 +7,11 @@ mod cors;
 mod error;
 mod handlers;
 mod jobs;
+mod keycloak;
 mod models;
 mod repositories;
 mod routes;
+mod sealing;
 mod seed;
 mod services;
 mod state;
@@ -81,13 +83,32 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tracing::warn!("S3_* not set: listing photos are off");
     }
 
+    let device = match (&config.keycloak_issuer_url, config.device_key) {
+        (Some(realm), Some(key)) => Some(Arc::new(services::device_sessions::Device {
+            sealer: sealing::Sealer::new(&key),
+            keycloak: keycloak::TokenClient::new(realm, &config.keycloak_client_id),
+            secure_cookie: config.cookie_secure,
+        })),
+        _ => {
+            tracing::warn!(
+                "DEVICE_TOKEN_KEY or KEYCLOAK_ISSUER_URL not set: device sign-in is off"
+            );
+            None
+        }
+    };
+
     let listener = tokio::net::TcpListener::bind(config.addr).await?;
     tracing::info!(addr = %config.addr, version = config::VERSION, "agridirect-backend listening");
 
     axum::serve(
         listener,
         routes::router(
-            AppState { db, auth, storage },
+            AppState {
+                db,
+                auth,
+                storage,
+                device,
+            },
             cors::AllowedOrigins::parse(&config.cors_allow_origins),
         ),
     )

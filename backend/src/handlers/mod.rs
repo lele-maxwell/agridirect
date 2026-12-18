@@ -1,6 +1,7 @@
 pub mod admin;
 pub mod admin_users;
 pub mod contacts;
+pub mod device_auth;
 pub mod health;
 pub mod listing_actions;
 pub mod listings;
