@@ -1,5 +1,6 @@
-// Where the app keeps the sign-in on this device. Only the refresh token and the id token are
-// stored (the short-lived access token stays in memory). When the browser refuses storage
+// Where the app keeps the sign-in on this device. Only the id token and who is signed in (display
+// only) are stored; the short-lived access token stays in memory and the long-lived refresh token
+// never reaches the browser: the API keeps it and gives the device an HttpOnly cookie. When the browser refuses storage
 // (private mode), it works for this visit and the person signs in again next time.
 
 const memory = new Map<string, string>();

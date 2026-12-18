@@ -1,4 +1,5 @@
 import { beginSignIn, completeSignIn } from '../flow';
+import { refreshTokens, TokenRefused } from '../oidc';
 import { challengeFor } from '../pkce';
 import { claimsOf } from '../tokens';
 
@@ -45,16 +46,31 @@ describe('sign-in trip', () => {
     const state = url.searchParams.get('state') ?? '';
     const fetchMock = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ access_token: 'a', refresh_token: 'r', id_token: 'i', expires_in: 300 }),
+      json: async () => ({ access_token: 'a', id_token: 'i', expires_in: 300 }),
     });
     globalThis.fetch = fetchMock as never;
     const arrival = await completeSignIn(`?code=abc&state=${state}`, origin);
     expect(arrival.kind).toBe('signedIn');
-    const body = String((fetchMock.mock.calls[0][1] as { body: string }).body);
-    expect(body).toContain('grant_type=authorization_code');
-    expect(body).toContain('code_verifier=');
+    // The code goes to our API (which holds the refresh token), with the cookie allowed.
+    expect(String(fetchMock.mock.calls[0][0])).toContain('/api/v1/auth/session');
+    const init = fetchMock.mock.calls[0][1] as { body: string; credentials: string };
+    expect(init.credentials).toBe('include');
+    expect(JSON.parse(init.body)).toMatchObject({ code: 'abc', redirect_uri: `${origin}/` });
+    expect(JSON.parse(init.body).code_verifier).toBeTruthy();
+    if (arrival.kind === 'signedIn') expect(Object.keys(arrival.tokens)).not.toContain('refreshToken');
     // a trip is used once
     expect((await completeSignIn(`?code=abc&state=${state}`, origin)).kind).toBe('failed');
+  });
+});
+
+describe('device session', () => {
+  it('a refusal ends the session, a server problem does not', async () => {
+    globalThis.fetch = jest.fn().mockResolvedValue({ ok: false, status: 401 }) as never;
+    await expect(refreshTokens()).rejects.toBeInstanceOf(TokenRefused);
+    globalThis.fetch = jest.fn().mockResolvedValue({ ok: false, status: 503 }) as never;
+    await expect(refreshTokens()).rejects.not.toBeInstanceOf(TokenRefused);
+    globalThis.fetch = jest.fn().mockRejectedValue(new TypeError('offline')) as never;
+    await expect(refreshTokens()).rejects.not.toBeInstanceOf(TokenRefused);
   });
 });
 

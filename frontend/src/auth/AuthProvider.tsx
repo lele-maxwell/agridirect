@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 
 import { useLang } from '../hooks/useFormat';
 import { beginSignIn, completeSignIn, redirectUriFor } from './flow';
-import { logoutUrl, refreshTokens, TokenRefused, type Tokens } from './oidc';
+import { endDeviceSession, logoutUrl, refreshTokens, TokenRefused, type Tokens } from './oidc';
 import { clearPersisted } from '../pwa/persist';
 import { SESSION_KEY, deviceStore } from './storage';
 import { claimsOf, type TokenUser } from './tokens';
@@ -43,7 +43,6 @@ const isWeb = Platform.OS === 'web' && typeof window !== 'undefined';
 const RENEW_BEFORE_MS = 30_000;
 
 interface Stored {
-  refreshToken: string;
   idToken: string;
   /** Who was signed in, so the app can open offline (display only; the API checks the token). */
   user?: TokenUser;
@@ -52,7 +51,14 @@ interface Stored {
 const readStored = (): Stored | null => {
   try {
     const raw = deviceStore.get(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as Stored) : null;
+    if (!raw) return null;
+    const stored = JSON.parse(raw) as Stored & { refreshToken?: string };
+    if (stored.refreshToken) {
+      // Kept by an earlier version that stored the refresh token here: remove it and sign in again.
+      deviceStore.remove(SESSION_KEY);
+      return null;
+    }
+    return stored;
   } catch {
     return null;
   }
@@ -75,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const accept = useCallback((t: Tokens) => {
     tokens.current = t;
     const who = claimsOf(t.accessToken);
-    const saved: Stored = { refreshToken: t.refreshToken, idToken: t.idToken, user: who ?? undefined };
+    const saved: Stored = { idToken: t.idToken, user: who ?? undefined };
     deviceStore.set(SESSION_KEY, JSON.stringify(saved));
     setUser(who);
     setStatus('signedIn');
@@ -107,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const stored = readStored();
       if (!stored) return setStatus('signedOut');
       try {
-        accept(await refreshTokens(stored.refreshToken));
+        accept(await refreshTokens());
       } catch (error) {
         if (error instanceof TokenRefused || !stored.user) {
           forget(); // the session ended (signed out elsewhere, or too long ago)
@@ -129,10 +135,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const getAccessToken = useCallback(async () => {
     const current = tokens.current;
     if (current && current.expiresAt - RENEW_BEFORE_MS > Date.now()) return current.accessToken;
-    // Renew with the refresh token in memory, or the stored one (started with no network).
-    const refreshToken = current?.refreshToken ?? readStored()?.refreshToken;
-    if (!refreshToken) return null;
-    renewing.current ??= refreshTokens(refreshToken)
+    // Renew through the API (the device cookie says who). Nothing to renew when signed out.
+    if (!current && !readStored()) return null;
+    renewing.current ??= refreshTokens()
       .then((fresh) => {
         accept(fresh);
         return fresh.accessToken;
@@ -166,8 +171,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(() => {
     const idToken = tokens.current?.idToken ?? readStored()?.idToken ?? '';
     forget();
-    if (isWeb && idToken) {
-      // Ends the Keycloak session too, so the next sign-in asks for a code again.
+    if (!isWeb) return;
+    // End this device's session on the server first, then the Keycloak session too, so the next
+    // sign-in asks for a code again.
+    void endDeviceSession().then(() => {
+      if (!idToken) return;
       window.location.assign(
         logoutUrl({
           origin: window.location.origin,
@@ -175,7 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           redirectUri: `${redirectUriFor(window.location.origin)}`,
         }),
       );
-    }
+    });
   }, [forget]);
 
   const value = useMemo<Auth>(
