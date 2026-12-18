@@ -99,7 +99,10 @@ async fn editable_listing(db: &PgPool, user: &AuthUser, id: &str) -> Result<MyLi
     let l = listings_repo::find_mine(db, &user.id, id)
         .await?
         .ok_or(ApiError::NotFound)?;
-    if l.status != "draft" && l.status != "rejected" {
+    if !matches!(
+        l.status.as_str(),
+        "draft" | "rejected" | "active" | "paused"
+    ) {
         return Err(ApiError::Conflict("not_editable"));
     }
     Ok(l)

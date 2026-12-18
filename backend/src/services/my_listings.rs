@@ -162,6 +162,16 @@ pub async fn create(
     one(db, store, user, &id).await
 }
 
+/// Does this change show buyers a different product? Title, type, description, unit and price do;
+/// quantity, minimum order and the date do not. Photos are handled on their own.
+pub fn needs_review(old: &MyListing, new: &ListingInput) -> bool {
+    old.title != new.title
+        || old.category != new.category
+        || old.description != new.description
+        || old.unit != new.unit
+        || old.price != new.price
+}
+
 pub async fn update(
     db: &PgPool,
     store: Option<&Storage>,
@@ -174,6 +184,16 @@ pub async fn update(
         return Err(ApiError::NotFound);
     }
     let l = checked(db, l).await?;
+    // A live or paused listing: small changes stay live, big ones go back to the team.
+    if let Some(m) = repo::find_mine(db, &user.id, id).await?
+        && (m.status == "active" || m.status == "paused")
+    {
+        let review = needs_review(&m, &l);
+        if !repo::update_live(db, &user.id, id, &l, review).await? {
+            return Err(ApiError::BadRequest("invalid_category"));
+        }
+        return one(db, store, user, id).await;
+    }
     if !repo::update(db, &user.id, id, &l).await? {
         // Not theirs, not found, a bad category, or already sent for review.
         return match repo::find_mine(db, &user.id, id).await? {
@@ -292,6 +312,47 @@ mod tests {
             let mut l = good();
             change(&mut l);
             assert!(clean_listing(l).is_err());
+        }
+    }
+
+    fn live(l: &ListingInput) -> MyListing {
+        MyListing {
+            id: String::new(),
+            category: l.category.clone(),
+            title: l.title.clone(),
+            description: l.description.clone(),
+            quantity: l.quantity,
+            unit: l.unit.clone(),
+            min_order_qty: l.min_order_qty,
+            price: l.price,
+            available_until: l.available_until.clone(),
+            status: "active".into(),
+            needs_confirmation: false,
+            team_reminded: false,
+            updated_at: String::new(),
+            photos: vec![],
+        }
+    }
+
+    #[test]
+    fn only_big_changes_go_back_to_review() {
+        let old = good();
+        let current = live(&old);
+        let mut small = good();
+        small.quantity += 10.0;
+        small.min_order_qty = 1.0;
+        small.available_until = "2099-01-01".into();
+        assert!(!needs_review(&current, &small));
+        for change in [
+            |l: &mut ListingInput| l.title = "Other".into(),
+            |l: &mut ListingInput| l.category = "coffee".into(),
+            |l: &mut ListingInput| l.description = "New words".into(),
+            |l: &mut ListingInput| l.unit = "kg".into(),
+            |l: &mut ListingInput| l.price = Some(9999.0),
+        ] {
+            let mut big = good();
+            change(&mut big);
+            assert!(needs_review(&current, &big));
         }
     }
 

@@ -37,7 +37,7 @@ pub async fn add(
         "INSERT INTO listing_images (listing_id, object_key, position)
          SELECT l.id, $3, (SELECT count(*) FROM listing_images i WHERE i.listing_id = l.id)
          FROM listings l
-         WHERE l.id = $2::uuid AND l.owner_id = $1::uuid AND l.status IN ('draft', 'rejected')
+         WHERE l.id = $2::uuid AND l.owner_id = $1::uuid AND l.status IN ('draft', 'rejected', 'active', 'paused')
            AND (SELECT count(*) FROM listing_images i WHERE i.listing_id = l.id) < $4
          ON CONFLICT DO NOTHING",
     )
@@ -60,7 +60,7 @@ pub async fn remove(
     let rows = sqlx::query(
         "DELETE FROM listing_images i USING listings l
          WHERE i.id = $3::uuid AND i.listing_id = l.id AND l.id = $2::uuid
-           AND l.owner_id = $1::uuid AND l.status IN ('draft', 'rejected')",
+           AND l.owner_id = $1::uuid AND l.status IN ('draft', 'rejected', 'active', 'paused')",
     )
     .bind(owner)
     .bind(listing_id)

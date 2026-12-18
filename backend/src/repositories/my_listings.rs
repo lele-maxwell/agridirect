@@ -147,6 +147,44 @@ pub async fn update(
     Ok(rows > 0)
 }
 
+/// Changes a live or paused listing. A small change (`review` false) keeps the status; a big one
+/// sends it back to the team. False if there is no such listing in one of those states.
+pub async fn update_live(
+    db: &PgPool,
+    owner: &str,
+    id: &str,
+    l: &ListingInput,
+    review: bool,
+) -> Result<bool, sqlx::Error> {
+    let rows = sqlx::query(
+        "UPDATE listings SET category_id = c.id, title_en = $4, title_fr = $4,
+             description_en = $5, description_fr = $5, quantity = $6::float8, unit = $7,
+             min_order_qty = $8::float8, price = $9::float8,
+             price_unit = CASE WHEN $9::float8 IS NULL THEN NULL ELSE $7 END,
+             available_until = $10::date,
+             status = CASE WHEN $11 THEN 'pending_review' ELSE listings.status END,
+             updated_at = now()
+         FROM produce_categories c
+         WHERE listings.owner_id = $1::uuid AND listings.id = $2::uuid AND c.slug = $3 AND c.active
+           AND listings.status IN ('active', 'paused')",
+    )
+    .bind(owner)
+    .bind(id)
+    .bind(&l.category)
+    .bind(&l.title)
+    .bind(&l.description)
+    .bind(l.quantity)
+    .bind(&l.unit)
+    .bind(l.min_order_qty)
+    .bind(l.price)
+    .bind(&l.available_until)
+    .bind(review)
+    .execute(db)
+    .await?
+    .rows_affected();
+    Ok(rows > 0)
+}
+
 /// Statuses that use up one of a seller's listing spaces. A draft (or a rejected listing being
 /// changed) does not; deleting a listing frees its space.
 const COUNTED: &str = "'pending_review', 'active', 'paused', 'sold', 'expired'";
