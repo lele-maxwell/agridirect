@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Field } from '../../../components/Field';
+import { Icon } from '../../../components/Icon';
 import { SelectPill, type SelectOption } from '../../../components/SelectPill';
 import { Text } from '../../../components/Text';
 import { colors } from '../../../theme/colors';
@@ -35,10 +36,15 @@ export function KindStep({ draft, onChange }: StepProps) {
           onPress={() => onChange({ kind: k })}
           style={[styles.kind, draft.kind === k && styles.kindOn]}
         >
-          <Text size={16} weight={700}>
-            {t(`sell.register.${k}`)}
-          </Text>
-          <Text size={13} muted style={styles.kindText}>
+          <View style={styles.kindHead}>
+            <Text size={18} weight={800} color={draft.kind === k ? colors.primary : colors.text}>
+              {t(`sell.register.${k}`)}
+            </Text>
+            <View style={[styles.dot, draft.kind === k && styles.dotOn]}>
+              {draft.kind === k ? <Icon name="check" size={14} color={colors.white} strokeWidth={3} /> : null}
+            </View>
+          </View>
+          <Text size={15} style={styles.kindText}>
             {t(`sell.register.${k}Text`)}
           </Text>
         </Pressable>
@@ -127,11 +133,25 @@ const styles = StyleSheet.create({
     borderRadius: radii.hero,
     borderWidth: 1.5,
     borderColor: colors.inputBorder,
-    padding: 14,
-    marginBottom: 10,
+    paddingVertical: 24,
+    paddingHorizontal: 20,
+    minHeight: 110,
+    justifyContent: 'center',
+    marginBottom: 14,
   },
-  kindOn: { borderColor: colors.primary },
-  kindText: { marginTop: 4, lineHeight: 18 },
+  kindOn: { backgroundColor: colors.primaryLight, borderColor: colors.primary, borderWidth: 2 },
+  kindHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  dot: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.inputBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dotOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  kindText: { marginTop: 8, lineHeight: 21, color: colors.textSecondary },
   region: { marginBottom: 16, alignItems: 'flex-start' },
   regionLabel: { marginBottom: 6 },
 });
