@@ -482,4 +482,29 @@ mod tests {
             StatusCode::SERVICE_UNAVAILABLE
         );
     }
+
+    #[tokio::test]
+    async fn the_stale_routes_are_for_admins() {
+        let l = "00000000-0000-4000-8000-000000000001";
+        for (m, uri) in [
+            ("GET", "/api/v1/admin/stale-listings".to_string()),
+            ("POST", format!("/api/v1/admin/listings/{l}/remind")),
+        ] {
+            assert_eq!(
+                send(m, &uri, None, "").await,
+                StatusCode::UNAUTHORIZED,
+                "{uri}"
+            );
+            assert_eq!(
+                send(m, &uri, Some(token()), "").await,
+                StatusCode::FORBIDDEN,
+                "{uri}"
+            );
+            let admin = token_with(serde_json::json!(["admin"]));
+            assert_eq!(
+                send(m, &uri, Some(admin), "").await,
+                StatusCode::SERVICE_UNAVAILABLE
+            );
+        }
+    }
 }

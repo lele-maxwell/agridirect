@@ -23,6 +23,11 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         .route("/api/v1/auth/refresh", post(handlers::device_auth::refresh))
         .route("/api/v1/auth/logout", post(handlers::device_auth::logout))
         // Signed in.
+        .route("/api/v1/admin/stale-listings", get(handlers::stale::list))
+        .route(
+            "/api/v1/admin/listings/{id}/remind",
+            post(handlers::stale::remind),
+        )
         .route("/api/v1/admin/overview", get(handlers::overview::overview))
         .route("/api/v1/reports", post(handlers::reports::create))
         .route("/api/v1/admin/reports", get(handlers::reports::list))

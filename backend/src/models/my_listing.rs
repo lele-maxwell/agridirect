@@ -44,6 +44,8 @@ pub struct MyListing {
     pub status: String,
     /// A live listing not confirmed for a while: its seller is asked "still available?".
     pub needs_confirmation: bool,
+    /// The team asked the seller to confirm this listing (shown in the app).
+    pub team_reminded: bool,
     pub updated_at: String,
     #[sqlx(skip)]
     pub photos: Vec<Photo>,

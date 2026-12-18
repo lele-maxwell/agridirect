@@ -16,6 +16,8 @@ fn mine() -> String {
         l.min_order_qty::float8 AS min_order_qty, l.price::float8 AS price,
         l.available_until::text AS available_until, l.status,
         (l.status = 'active' AND l.last_confirmed_at < now() - make_interval(days => {REMINDER_DAYS})) AS needs_confirmation,
+        (l.status = 'active' AND l.last_confirmed_at < now() - make_interval(days => {REMINDER_DAYS})
+           AND l.reminded_at > l.last_confirmed_at) AS team_reminded,
         l.updated_at::text AS updated_at
      FROM listings l JOIN produce_categories c ON c.id = l.category_id"
     )

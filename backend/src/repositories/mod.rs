@@ -11,3 +11,4 @@ pub mod photos;
 pub mod profiles;
 pub mod reports;
 pub mod seller_media;
+pub mod stale;

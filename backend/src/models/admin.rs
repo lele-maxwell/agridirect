@@ -48,3 +48,16 @@ pub struct Overview {
     /// Live listings nobody confirmed for the reminder period.
     pub stale_listings: i64,
 }
+
+/// A live listing nobody confirmed for the reminder period, for the admin.
+#[derive(FromRow, Serialize)]
+pub struct StaleListing {
+    pub id: String,
+    pub title: String,
+    pub seller_id: String,
+    pub seller_name: String,
+    pub available_until: String,
+    pub days_since_confirmed: i32,
+    /// Days since the team's last reminder (counted only if it came after the last confirmation).
+    pub reminded_days_ago: Option<i32>,
+}
