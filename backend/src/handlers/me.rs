@@ -440,4 +440,30 @@ mod tests {
             );
         }
     }
+
+    #[tokio::test]
+    async fn report_routes_check_the_caller_and_the_body() {
+        let t = Some(token());
+        let l = "00000000-0000-4000-8000-000000000001";
+        assert_eq!(
+            send("POST", "/api/v1/reports", None, "{}").await,
+            StatusCode::UNAUTHORIZED
+        );
+        assert_eq!(
+            send("POST", "/api/v1/reports", t.clone(), "nope").await,
+            StatusCode::BAD_REQUEST
+        );
+        // A signed-in non-admin cannot read or act on the admin reports.
+        assert_eq!(
+            send("GET", "/api/v1/admin/reports", t.clone(), "").await,
+            StatusCode::FORBIDDEN
+        );
+        for action in ["hide", "dismiss", "suspend"] {
+            let uri = format!("/api/v1/admin/reports/{l}/{action}");
+            assert_eq!(
+                send("POST", &uri, t.clone(), "").await,
+                StatusCode::FORBIDDEN
+            );
+        }
+    }
 }
