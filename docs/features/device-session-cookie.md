@@ -1,6 +1,6 @@
 # Feature: Keep the device sign-in behind an HttpOnly cookie
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-18
 
 Replaces the interim choice in `docs/features/phase-3-sign-in-and-contact.md` (the long-lived refresh token kept in the browser's storage). The target design is in `docs/architecture/architecture.md` (Auth, steps 3 and 4).
@@ -38,6 +38,16 @@ Table `device_sessions`: id, a hash of the cookie value (the cookie itself is ne
 
 ## Out of scope
 A list of a person's devices and "sign out everywhere", an Android secure-storage version, and moving the Keycloak pages behind the API.
+
+## Notes on what was built
+- API: `POST /api/v1/auth/session`, `/auth/refresh`, `/auth/logout` (handler `device_auth`, service `device_sessions`, repository `device_sessions`, Keycloak calls in `keycloak.rs`, encryption in `sealing.rs`, migration `0011`). The hourly job also deletes old sessions.
+- App: `auth/oidc.ts` sends the code and the renewal to the API with `credentials: 'include'`; `AuthProvider` stores only the id token and the user. An older stored session that still holds a refresh token is removed and the person signs in once more.
+- Config: `DEVICE_TOKEN_KEY` (production requires it; development compose has a dev-only default) and `COOKIE_SECURE=true` (set in the production compose). The API allows credentials only for the exact origins in `CORS_ALLOW_ORIGINS`.
+- The id token is still kept on the device, as before: it is needed to end the Keycloak browser session on log out and is not a way to renew a sign-in.
+
+## Tested for real
+In headless Chromium against the dev stack with a fake buyer: sign-in sets the cookie (HttpOnly, SameSite=Lax, path `/api/v1/auth`, 400 days) and the browser's storage holds no refresh token; the cookie is invisible to page scripts; a reload renews through the cookie; a renewal without the cookie is 401; the answer holds only `access_token`, `id_token`, `expires_in` and is `no-store`; the database holds an encrypted token (741 bytes, no readable token inside) and the browser name; with Keycloak stopped the device stays signed in and its session is kept (503, not 401), and it renews once Keycloak is back; log out removes the cookie and revokes the session, and the old cookie value is then 401 and is cleared. Unit tests cover the encryption (wrong key, changed value), the cookie shape and parsing, the form encoding and the app's refusal-versus-outage handling.
+- **Not tried:** the buyer's Call-or-WhatsApp sign-in screen with the long-lived (offline) option, over https with `Secure`, two tabs renewing together, a very old session being cleaned up, Safari or Firefox cookie handling.
 
 ## Open questions
 None.

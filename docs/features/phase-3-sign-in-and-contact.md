@@ -15,7 +15,7 @@ The full design is in `docs/architecture/architecture.md` ("Auth", "Data model",
 2. **The app signs people in.** *(done, web only)* OpenID Connect with PKCE against Keycloak: phone, then code. The app keeps the session, shows who is signed in, and signs out.
 3. **Seller registration and admin approval.** *(done, basic)* A signed-in person registers as farmer or cooperative (name, region, town). Status starts as pending. An admin lists pending sellers and approves or rejects. Approval sets `verified_at` and the Keycloak role.
 4. **Seller listings with photos.** *(done)* Create, edit, pause, mark sold. Photos go from the phone to MinIO with a short-lived upload URL. New listings are reviewed by an admin before they are public. Drafts are saved on the device and sent when the network returns.
-5. **Buyer contact.** *(done; device token kept on the device for now)* First Call or WhatsApp asks for name, phone and code once; the device stays signed in (offline token kept by the API, cookie on the web). Every request is logged for the seller and admins.
+5. **Buyer contact.** *(done; the device token is kept by the API behind an HttpOnly cookie, see `docs/features/device-session-cookie.md`)* First Call or WhatsApp asks for name, phone and code once; the device stays signed in (offline token kept by the API, cookie on the web). Every request is logged for the seller and admins.
 6. **Abuse limits and the real code channel.** *(done; no SMS provider chosen yet)* 3 codes per phone per 15 minutes and 10 per IP per hour; the SMS or WhatsApp sender once the channel is chosen.
 7. **Free listing limit** per seller. *(done)*
 
@@ -85,7 +85,7 @@ Payments and bundles, push notifications, reports and the admin second factor (P
 - `GET /api/v1/admin/requests` (admins): the same with buyer name and phone.
 - Stored in `contact_requests` (buyer, seller, listing, channel, time). The "My list" items table comes with that feature.
 
-**Device sign-in (decision, interim).** The architecture note says the buyer's long-lived device token is kept by the API behind an HttpOnly cookie. For this step buyers use the same sign-in and session storage as sellers (a refresh token on the device, the access token in memory), asking Keycloak for an offline session so the device stays signed in without asking for a code again. The token is a little more exposed to a script on the page than the cookie design. Before launch the cookie design (`device_sessions`, token encrypted by the API) replaces it; it is tracked as a follow-up and does not change the API above.
+**Device sign-in (decision, interim).** The architecture note says the buyer's long-lived device token is kept by the API behind an HttpOnly cookie. For this step buyers use the same sign-in and session storage as sellers (a refresh token on the device, the access token in memory), asking Keycloak for an offline session so the device stays signed in without asking for a code again. The token is a little more exposed to a script on the page than the cookie design. **Replaced:** the cookie design (`device_sessions`, token encrypted by the API) is built; see `docs/features/device-session-cookie.md`.
 
 **Not in step 5.** Rate limits on codes and the real code channel (step 6), blocking buyers and the Users page (Phase 4), "My list" sent by one WhatsApp message, seller stats from requests.
 
@@ -95,7 +95,7 @@ Payments and bundles, push notifications, reports and the admin second factor (P
 - **API refusals tried:** your own listing, a draft listing, a wrong channel, no target, a made-up id (all refused), and no sign-in (401). A seller's page works as a target too (`seller_id`). The seller and admin log queries were run against real rows; the app has no screen for those logs yet (a later step with seller stats and the admin Users page).
 - **App.** `features/contact/`: `ContactSheet` (name, code, "Sending as", Call now or Open WhatsApp), `useContactFlow` (opens the sheet again after the sign-in trip), link builders and the waiting-contact helper (with tests). The WhatsApp message is ready in the reader's language. Buyers on the Sell tab see a plain account card, not seller screens.
 - **Contact is logged when the buyer presses the final button**, not when the sheet opens, and the seller's number only arrives in that answer.
-- **Not done:** the HttpOnly-cookie device session (see the decision above, now on the roadmap), buyer sign-out from other devices, a logged request's follow-up status, "My list" by WhatsApp, native (non-web) contact, and a screen for sellers' and admins' request logs.
+- **Not done:** buyer sign-out from other devices, a logged request's follow-up status, "My list" by WhatsApp, native (non-web) contact, and a screen for sellers' and admins' request logs.
 
 ## Notes on step 6 (limits and SMS)
 

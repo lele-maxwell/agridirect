@@ -33,7 +33,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [ ] SMS to the seller on approval (needs the SMS provider)
 - [x] Listings with photos (presigned MinIO uploads) and the offline outbox
 - [x] Buyer one-time verification with offline token; WhatsApp and Call with request logging
-- [ ] Keep the buyer's device token behind an HttpOnly cookie (`device_sessions`) instead of on the device, before launch
+- [x] Keep the device sign-in token behind an HttpOnly cookie (`device_sessions`) instead of on the device (`docs/features/device-session-cookie.md`)
 - [x] Free listing limit (10 by default, per-seller override; buying more space comes with bundles)
 
 ## Phase 4 – Retention and money
