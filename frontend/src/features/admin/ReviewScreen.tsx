@@ -14,19 +14,27 @@ import { radii } from '../../theme/tokens';
 import { ComingSoon } from '../soon/ComingSoon';
 import { ActivityPanel } from './ActivityPanel';
 import { ListingQueue } from './ListingQueue';
+import { OverviewPanel, type OverviewTarget } from './OverviewPanel';
 import { ReportsPanel } from './ReportsPanel';
 import { SellerRow } from './SellerRow';
 import { UsersPanel } from './UsersPanel';
 
 type Tab = 'pending' | 'active' | 'rejected';
-type Section = 'sellers' | 'listings' | 'reports' | 'users' | 'activity';
+type Section = 'overview' | 'sellers' | 'listings' | 'reports' | 'users' | 'activity';
 
 // The admin's review queue: new sellers wait here before going public.
 export function ReviewScreen() {
   const { t } = useTranslation();
   const auth = useAuth();
   const [tab, setTab] = useState<Tab>('pending');
-  const [section, setSection] = useState<Section>('sellers');
+  const [section, setSection] = useState<Section>('overview');
+  // Set when a tile opens a list, so the list starts on the right filter.
+  const [preset, setPreset] = useState<OverviewTarget | null>(null);
+  const open = (target: OverviewTarget) => {
+    setPreset(target);
+    setSection(target.section);
+    if (target.section === 'sellers') setTab('pending');
+  };
   const isAdmin = auth.status === 'signedIn' && (auth.user?.roles.includes('admin') ?? false);
   const sellers = useAdminSellers(tab, isAdmin && section === 'sellers');
   const review = useReview();
@@ -57,6 +65,7 @@ export function ReviewScreen() {
   }));
 
   const sections: SelectOption<Section>[] = [
+    { value: 'overview', label: t('admin.overview.title') },
     { value: 'sellers', label: t('admin.sellers') },
     { value: 'listings', label: t('admin.listings') },
     { value: 'reports', label: t('admin.reports.title') },
@@ -74,11 +83,24 @@ export function ReviewScreen() {
           {t('admin.lead')}
         </Text>
         <View style={styles.tabs}>
-          <SelectPill label={t('admin.section')} value={section} options={sections} onChange={setSection} />
+          <SelectPill
+            label={t('admin.section')}
+            value={section}
+            options={sections}
+            onChange={(s) => {
+              setPreset(null);
+              setSection(s);
+            }}
+          />
         </View>
-        {section === 'listings' ? <ListingQueue /> : null}
+        {section === 'overview' ? <OverviewPanel onOpen={open} /> : null}
+        {section === 'listings' ? (
+          <ListingQueue initialTab={preset?.section === 'listings' ? preset.tab : undefined} />
+        ) : null}
         {section === 'reports' ? <ReportsPanel /> : null}
-        {section === 'users' ? <UsersPanel /> : null}
+        {section === 'users' ? (
+          <UsersPanel initialKind={preset?.section === 'users' ? preset.kind : undefined} />
+        ) : null}
         {section === 'activity' ? <ActivityPanel /> : null}
         {section === 'sellers' ? (
           <>

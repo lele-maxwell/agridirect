@@ -556,6 +556,26 @@
       "suspend": "Suspend seller",
       "suspendReason": "Why is the seller suspended?",
       "suspendSend": "Suspend with this reason"
+    },
+    "overview": {
+      "title": "Overview",
+      "tile_farmers": "Farmers",
+      "tile_cooperatives": "Cooperatives",
+      "tile_buyers": "Buyers",
+      "tile_live": "Live listings",
+      "tile_toReview": "To review",
+      "tile_reports": "Open reports",
+      "attention": "Needs your attention",
+      "caughtUp": "All caught up.",
+      "open": "Open",
+      "line_sellers_one": "{{count}} seller waiting for approval",
+      "line_sellers_other": "{{count}} sellers waiting for approval",
+      "line_listings_one": "{{count}} listing waiting for review",
+      "line_listings_other": "{{count}} listings waiting for review",
+      "line_reports_one": "{{count}} reported listing",
+      "line_reports_other": "{{count}} reported listings",
+      "line_stale_one": "{{count}} live listing not confirmed for 14 days",
+      "line_stale_other": "{{count}} live listings not confirmed for 14 days"
     }
   },
   "contact": {

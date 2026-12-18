@@ -14,9 +14,9 @@ import { UserCard } from './UserCard';
 const KINDS: UserKind[] = ['all', 'farmer', 'cooperative', 'buyer', 'pending', 'suspended'];
 
 // Everyone registered, with a chip filter and a search. Suspend or block from each card.
-export function UsersPanel() {
+export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) {
   const { t } = useTranslation();
-  const [kind, setKind] = useState<UserKind>('all');
+  const [kind, setKind] = useState<UserKind>(initialKind);
   const [search, setSearch] = useState('');
   const users = useAdminUsers(kind, search.trim(), true);
   const change = useSuspend();

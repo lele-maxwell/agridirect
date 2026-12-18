@@ -14,9 +14,9 @@ import { radii } from '../../theme/tokens';
 type Tab = 'pending_review' | 'active' | 'rejected';
 
 // New listings wait here before buyers can see them.
-export function ListingQueue() {
+export function ListingQueue({ initialTab = 'pending_review' }: { initialTab?: Tab }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>('pending_review');
+  const [tab, setTab] = useState<Tab>(initialTab);
   const listings = useAdminListings(tab, true);
   const review = useReviewListing();
   const tabs: SelectOption<Tab>[] = (['pending_review', 'active', 'rejected'] as const).map((v) => ({

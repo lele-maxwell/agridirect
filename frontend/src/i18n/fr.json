@@ -556,6 +556,26 @@
       "suspend": "Suspendre le vendeur",
       "suspendReason": "Pourquoi suspendre le vendeur ?",
       "suspendSend": "Suspendre avec ce motif"
+    },
+    "overview": {
+      "title": "Vue d'ensemble",
+      "tile_farmers": "Agriculteurs",
+      "tile_cooperatives": "Coopératives",
+      "tile_buyers": "Acheteurs",
+      "tile_live": "Annonces en ligne",
+      "tile_toReview": "À examiner",
+      "tile_reports": "Signalements ouverts",
+      "attention": "À traiter",
+      "caughtUp": "Tout est à jour.",
+      "open": "Ouvrir",
+      "line_sellers_one": "{{count}} vendeur attend l'approbation",
+      "line_sellers_other": "{{count}} vendeurs attendent l'approbation",
+      "line_listings_one": "{{count}} annonce à examiner",
+      "line_listings_other": "{{count}} annonces à examiner",
+      "line_reports_one": "{{count}} annonce signalée",
+      "line_reports_other": "{{count}} annonces signalées",
+      "line_stale_one": "{{count}} annonce en ligne non confirmée depuis 14 jours",
+      "line_stale_other": "{{count}} annonces en ligne non confirmées depuis 14 jours"
     }
   },
   "contact": {

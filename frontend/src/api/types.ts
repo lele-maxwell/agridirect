@@ -107,6 +107,17 @@ export interface ApiSellerReview {
   has_certificate?: boolean;
 }
 
+export interface ApiOverview {
+  farmers: number;
+  cooperatives: number;
+  buyers: number;
+  live_listings: number;
+  sellers_to_review: number;
+  listings_to_review: number;
+  open_reports: number;
+  stale_listings: number;
+}
+
 export interface ApiReport {
   listing_id: string;
   title: string;
