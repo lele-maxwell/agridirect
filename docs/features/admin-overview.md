@@ -1,6 +1,6 @@
 # Feature: Admin overview
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-18
 
 From `docs/product/product-and-design.md` A2. The roadmap line also names the stale listings list and the admin request log screen: those are separate steps.
@@ -27,6 +27,14 @@ The admin page opens on a new first section, **Overview**:
 
 ## Out of scope
 A greeting by name, charts or trends, the stale listings list with a Remind button, the request log screen, bundle revenue, and automatic refreshing while the page stays open.
+
+## Notes on what was built
+- API: `GET /api/v1/admin/overview` (`handlers/overview.rs`, `services/overview.rs`, `repositories/overview.rs`): one query of counts, demo sellers and listings left out. No migration.
+- App: `features/admin/OverviewPanel.tsx`, the first section of the admin page. A tile or a line sets the section and a starting filter (`UsersPanel` and `ListingQueue` take an initial value). The numbers are fetched again each time the Overview opens, because a decision elsewhere changes them (found in the browser test: they were stale after an approval).
+
+## Tested for real
+In headless Chromium as the admin, against numbers worked out separately in SQL (1 farmer, 1 cooperative, 1 buyer, 3 live listings, 2 to review, 1 open report, 1 not confirmed for 14 days): the tiles, the API and the attention lines all matched, with 4 demo sellers left out and no phone numbers on the page. Each tile opened the right list with the right filter (Farmers, Cooperatives, Buyers, Approved listings, Waiting sellers, Reports); the "listings waiting" line opened Waiting listings; the stale line is plain text. After approving the waiting seller, Farmers went from 1 to 2 and To review from 2 to 1. The French labels showed. A non-admin is 403 and no token 401 (route test).
+- **Not tried:** the warning colour of the numbers by eye, a very large number, and the page on a phone-sized screen.
 
 ## Open questions
 None.

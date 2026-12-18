@@ -51,4 +51,4 @@ None.
 - **Not tried:** French text on screen, a cooperative in the list, the activity entries for seller approve, ask for changes and reject (same helper as the listing approval that was tried).
 - **Gap to know:** decisions made before this step (everything older than migration 0008) have no activity entries.
 - **Testing note:** the sign-in code limit (10 per address per hour) blocks repeated browser tests from one machine; restarting the dev Keycloak resets it.
-- **Still open:** overview tiles, stale listings list, request log screens for sellers and admins, preset reason lists, SMS to a user.
+- **Still open:** stale listings list, request log screens for sellers and admins, preset reason lists, SMS to a user.
