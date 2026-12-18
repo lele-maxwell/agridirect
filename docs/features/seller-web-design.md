@@ -25,6 +25,7 @@ The owner wants the web to use the screen better than the prototype's single col
 5. **Views and Alerts (decide before building).** "Views" needs a new counter of listing page opens, and Alerts needs a list of events. Both are new features with their own notes; see the open questions.
 
 ## Admin screens (from the owner's screenshots of "Web · Admin")
+
 | Prototype | Today |
 |---|---|
 | Header navigation **Overview, Review (red count), Users, Reports (red count), More**; bell with a count, online, language; no buyer navigation | One "Review queue" page with a Section picker (Overview, Sellers, Listings, Reports, Stale listings, Buyer requests, Users, Activity) under the buyer navigation |
