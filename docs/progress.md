@@ -50,6 +50,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Admin Categories and regions: show or hide produce categories, add one, choose pilot regions; the app reads the public catalog (`docs/features/categories-and-regions.md`)
 - [x] Market prices set by hand by the team: admin list and form, public Prices page with market, unit, date and change (`docs/features/market-prices.md`); price source stays an open decision
 - [x] Post an update: the team writes a message for all sellers, shown in their Alerts for 30 days (`docs/features/post-an-update.md`); SMS and WhatsApp delivery wait for the SMS provider
+- [x] Platform rules: the admin changes the free-listing limit and the reminder days (`docs/features/platform-rules.md`)
 - [x] Seller screens like the prototype: seller navigation with avatar, wider pages, Manage listing, photos on new produce, edit a live listing (`docs/features/edit-live-listing.md`)
 - [x] Views counter, contact taps per listing and the seller Alerts list (`docs/features/views-and-alerts.md`)
 - [x] Seller greeting "Hello, [shop]" and the "Signed in as" note (`docs/features/seller-web-design.md`)
