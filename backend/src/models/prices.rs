@@ -16,6 +16,7 @@ pub struct PriceRow {
     pub market: Option<String>,
     pub previous_price: Option<i32>,
     pub updated_at: Option<String>,
+    pub source: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -28,6 +29,8 @@ pub struct Price {
     /// The price before the last change, for the "Change" column.
     pub previous_price: Option<i32>,
     pub updated_at: Option<String>,
+    /// Where the price came from.
+    pub source: Option<String>,
 }
 
 impl From<PriceRow> for Price {
@@ -43,16 +46,33 @@ impl From<PriceRow> for Price {
             market: r.market,
             previous_price: r.previous_price,
             updated_at: r.updated_at,
+            source: r.source.filter(|s| !s.is_empty()),
         }
     }
 }
 
-/// What the admin sends: a price (or null to clear it), its unit and the market.
+/// One row of a "Publish prices" batch.
 #[derive(Deserialize)]
-pub struct PriceInput {
-    pub price: Option<i64>,
-    #[serde(default)]
+pub struct BatchItem {
+    pub slug: String,
+    pub price: i64,
     pub unit: String,
-    #[serde(default)]
     pub market: String,
+}
+
+/// The prices the admin changed, with where they come from.
+#[derive(Deserialize)]
+pub struct PriceBatch {
+    pub source: String,
+    pub items: Vec<BatchItem>,
+}
+
+/// A new product (a new category) with its first price.
+#[derive(Deserialize)]
+pub struct NewProduct {
+    pub name: String,
+    pub price: i64,
+    pub unit: String,
+    pub market: String,
+    pub source: String,
 }

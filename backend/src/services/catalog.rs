@@ -74,21 +74,27 @@ pub async fn add_category(
     input: NewCategory,
 ) -> Result<(), ApiError> {
     require_admin(user)?;
-    let en = clean_name(&input.name_en).ok_or(ApiError::BadRequest("invalid_name"))?;
-    let fr = if input.name_fr.trim().is_empty() {
-        en.clone()
-    } else {
-        clean_name(&input.name_fr).ok_or(ApiError::BadRequest("invalid_name"))?
-    };
+    add_category_named(db, user, &input.name_en).await?;
+    Ok(())
+}
+
+/// Adds a category from an English name (French starts the same) and returns its slug.
+pub async fn add_category_named(
+    db: &PgPool,
+    user: &AuthUser,
+    name: &str,
+) -> Result<String, ApiError> {
+    require_admin(user)?;
+    let en = clean_name(name).ok_or(ApiError::BadRequest("invalid_name"))?;
     let slug = slug_of(&en);
     if slug.is_empty() {
         return Err(ApiError::BadRequest("invalid_name"));
     }
-    let Some(id) = repo::add_category(db, &slug, &en, &fr).await? else {
+    let Some(id) = repo::add_category(db, &slug, &en, &en).await? else {
         return Err(ApiError::Conflict("already_exists"));
     };
     audit::note(db, user, "category_add", "category", &id, None).await;
-    Ok(())
+    Ok(slug)
 }
 
 async fn toggle(

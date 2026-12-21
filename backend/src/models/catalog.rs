@@ -57,8 +57,6 @@ pub struct ActiveInput {
 #[derive(Deserialize)]
 pub struct NewCategory {
     pub name_en: String,
-    #[serde(default)]
-    pub name_fr: String,
 }
 
 impl From<CatalogRow> for AdminCatalogItem {

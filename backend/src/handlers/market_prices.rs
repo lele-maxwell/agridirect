@@ -2,14 +2,14 @@
 
 use axum::{
     Json,
-    extract::{Path, State, rejection::JsonRejection},
+    extract::{State, rejection::JsonRejection},
     http::StatusCode,
 };
 
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::prices::{Price, PriceInput},
+    models::prices::{NewProduct, Price, PriceBatch},
     services::market_prices as service,
     state::AppState,
 };
@@ -29,15 +29,26 @@ pub async fn admin(
     Ok(Json(service::for_admin(db, &user).await?))
 }
 
-/// `PUT /api/v1/admin/prices/{slug}`
-pub async fn save(
+/// `PUT /api/v1/admin/prices`: publish the prices that changed.
+pub async fn publish(
     State(state): State<AppState>,
     user: AuthUser,
-    Path(slug): Path<String>,
-    body: Result<Json<PriceInput>, JsonRejection>,
+    body: Result<Json<PriceBatch>, JsonRejection>,
 ) -> Result<StatusCode, ApiError> {
     let Json(input) = body.map_err(|_| ApiError::BadRequest("invalid_body"))?;
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
-    service::save(db, &user, &slug, input).await?;
+    service::publish(db, &user, input).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `POST /api/v1/admin/prices`: a new product with its first price.
+pub async fn add_product(
+    State(state): State<AppState>,
+    user: AuthUser,
+    body: Result<Json<NewProduct>, JsonRejection>,
+) -> Result<StatusCode, ApiError> {
+    let Json(input) = body.map_err(|_| ApiError::BadRequest("invalid_body"))?;
+    let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
+    service::add_product(db, &user, input).await?;
     Ok(StatusCode::NO_CONTENT)
 }

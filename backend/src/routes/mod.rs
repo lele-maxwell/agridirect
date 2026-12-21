@@ -150,10 +150,11 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
             delete(handlers::team_updates::remove),
         )
         .route("/api/v1/prices", get(handlers::market_prices::public))
-        .route("/api/v1/admin/prices", get(handlers::market_prices::admin))
         .route(
-            "/api/v1/admin/prices/{slug}",
-            put(handlers::market_prices::save),
+            "/api/v1/admin/prices",
+            get(handlers::market_prices::admin)
+                .put(handlers::market_prices::publish)
+                .post(handlers::market_prices::add_product),
         )
         .route("/api/v1/catalog", get(handlers::catalog::public))
         .route("/api/v1/admin/catalog", get(handlers::catalog::admin))
