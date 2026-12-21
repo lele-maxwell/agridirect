@@ -26,6 +26,16 @@ function Brand({ iconSize, textSize }: { iconSize: number; textSize: number }) {
   );
 }
 
+export function Badge({ n }: { n: number }) {
+  return (
+    <View style={styles.badge}>
+      <Text size={11} weight={800} color={colors.white}>
+        {String(n)}
+      </Text>
+    </View>
+  );
+}
+
 // Web (760 px and wider): logo, nav links as pills, then the icons.
 export function WebHeader() {
   const { t } = useTranslation();
@@ -48,6 +58,7 @@ export function WebHeader() {
               <Text size={14} weight={600} color={on ? colors.primaryLightText : colors.textSecondary}>
                 {t(`nav.${item.key}`)}
               </Text>
+              {item.badge ? <Badge n={item.badge} /> : null}
             </Pressable>
           );
         })}
@@ -91,7 +102,19 @@ const styles = StyleSheet.create({
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8, cursor: 'pointer' },
   links: { flexDirection: 'row', gap: 4, flex: 1 },
+  badge: {
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 6,
+    borderRadius: 10,
+    backgroundColor: colors.danger,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   link: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     height: 38,
     paddingHorizontal: 14,
     borderRadius: radii.pill,

@@ -1,9 +1,24 @@
 import type { AnyIconName } from '../Icon';
 
 export interface NavItem {
-  key: 'home' | 'produce' | 'prices' | 'sell' | 'dashboard' | 'add' | 'market' | 'alerts';
+  key:
+    | 'home'
+    | 'produce'
+    | 'prices'
+    | 'sell'
+    | 'dashboard'
+    | 'add'
+    | 'market'
+    | 'alerts'
+    | 'overview'
+    | 'review'
+    | 'users'
+    | 'reports'
+    | 'more';
   icon: AnyIconName;
   path: string;
+  /** A count shown in red next to the label (what is waiting). */
+  badge?: number;
 }
 
 // Buyer navigation, as in the prototype: Home, Produce, Prices, Sell.
@@ -22,8 +37,23 @@ export const sellerNav: NavItem[] = [
   { key: 'alerts', icon: 'bell', path: '/alerts' },
 ];
 
+// The admin's own navigation (Web · Admin in the prototype).
+export const adminNav: NavItem[] = [
+  { key: 'overview', icon: 'dash', path: '/admin' },
+  { key: 'review', icon: 'check', path: '/admin/review' },
+  { key: 'users', icon: 'users', path: '/admin/users' },
+  { key: 'reports', icon: 'flag', path: '/admin/reports' },
+  { key: 'more', icon: 'more', path: '/admin/more' },
+];
+
+/** Which admin item is on: the page after /admin; the extra lists belong to More. */
+export function activeAdmin(segments: string[]): string {
+  const page = segments[2] ?? 'overview';
+  return ['stale', 'requests', 'activity'].includes(page) ? 'more' : page;
+}
+
 // The top-level pages that show the bottom tabs on phones (the prototype hides them on inner pages).
-export const topLevelSegments = ['produce', 'prices', 'sell', 'alerts'] as const;
+export const topLevelSegments = ['produce', 'prices', 'sell', 'alerts', 'admin'] as const;
 
 export const isSellerRole = (role?: string | null) => role === 'farmer' || role === 'cooperative';
 

@@ -33,9 +33,11 @@ export function BarActions({ size }: { size: number }) {
       <IconButton label={t('bar.notifications')} size={size} onPress={() => go('/alerts')}>
         <Icon name="bell" size={17} />
       </IconButton>
-      <IconButton label={t('bar.myList')} size={size} onPress={() => go('/list')}>
-        <Icon name="cart" size={17} />
-      </IconButton>
+      {nav.admin ? null : (
+        <IconButton label={t('bar.myList')} size={size} onPress={() => go('/list')}>
+          <Icon name="cart" size={17} />
+        </IconButton>
+      )}
       <IconButton label={online ? t('bar.online') : t('bar.offline')} size={size}>
         <Icon
           name="wifi"

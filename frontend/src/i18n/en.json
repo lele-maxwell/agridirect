@@ -20,7 +20,12 @@
     "dashboard": "Dashboard",
     "add": "Add",
     "market": "Market",
-    "alerts": "Alerts"
+    "alerts": "Alerts",
+    "overview": "Overview",
+    "review": "Review",
+    "users": "Users",
+    "reports": "Reports",
+    "more": "More"
   },
   "bar": {
     "notifications": "Notifications",
@@ -548,7 +553,8 @@
       "suspendReason": "Why is this seller suspended?",
       "blockReason": "Why is this buyer blocked?",
       "reactivate": "Reactivate seller",
-      "unblock": "Unblock buyer"
+      "unblock": "Unblock buyer",
+      "lead": "Everyone registered on AgriDirect: farmers, cooperatives and buyers who confirmed their phone."
     },
     "activity": {
       "title": "Activity",
@@ -599,7 +605,8 @@
       "dismiss": "Dismiss",
       "suspend": "Suspend seller",
       "suspendReason": "Why is the seller suspended?",
-      "suspendSend": "Suspend with this reason"
+      "suspendSend": "Suspend with this reason",
+      "lead": "Flags sent with \"Report this listing\"."
     },
     "overview": {
       "title": "Overview",
@@ -619,7 +626,17 @@
       "line_reports_one": "{{count}} reported listing",
       "line_reports_other": "{{count}} reported listings",
       "line_stale_one": "{{count}} live listing not confirmed for 14 days",
-      "line_stale_other": "{{count}} live listings not confirmed for 14 days"
+      "line_stale_other": "{{count}} live listings not confirmed for 14 days",
+      "eyebrow": "AgriDirect operations",
+      "hello_morning": "Good morning",
+      "hello_afternoon": "Good afternoon",
+      "hello_evening": "Good evening",
+      "card_review": "Sellers and listings to review",
+      "cardHint_review": "Approve before they go live",
+      "card_reports": "Reports from buyers",
+      "cardHint_reports": "Check and act on flags",
+      "card_stale": "Stale listings",
+      "cardHint_stale": "Sellers who need a reminder"
     },
     "stale": {
       "title": "Stale listings",
@@ -642,6 +659,15 @@
       "whatsapp": "Messaged {{seller}} on WhatsApp",
       "shopPage": "Shop page",
       "empty": "No requests yet."
+    },
+    "review": {
+      "all": "All"
+    },
+    "more": {
+      "stale": "Stale listings",
+      "requests": "Buyer requests",
+      "activity": "Activity log",
+      "logOut": "Log out"
     }
   },
   "contact": {

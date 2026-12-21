@@ -25,7 +25,16 @@ export function BottomTabs() {
             onPress={() => go(item.path)}
             style={styles.tab}
           >
-            <Icon name={item.icon} size={22} color={ink} />
+            <View>
+              <Icon name={item.icon} size={22} color={ink} />
+              {item.badge ? (
+                <View style={styles.dot}>
+                  <Text size={10} weight={800} color={colors.white}>
+                    {String(item.badge)}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             <Text size={11} weight={700} color={ink}>
               {t(`nav.${item.key}`)}
             </Text>
@@ -45,6 +54,18 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     paddingHorizontal: 6,
     paddingBottom: 10,
+  },
+  dot: {
+    position: 'absolute',
+    top: -6,
+    right: -12,
+    minWidth: 17,
+    height: 17,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: colors.danger,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tab: { flex: 1, alignItems: 'center', gap: 3, paddingVertical: 6, minHeight: 48, cursor: 'pointer' },
 });

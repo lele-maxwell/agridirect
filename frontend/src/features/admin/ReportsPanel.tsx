@@ -8,6 +8,7 @@ import { Text } from '../../components/Text';
 import { useAdminReports, useHandleReport } from '../../hooks/useAdminReports';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
+import { AdminGrid } from './AdminPage';
 import { ReportCard } from './ReportCard';
 
 type Tab = 'open' | 'handled';
@@ -39,14 +40,16 @@ export function ReportsPanel() {
           {t('admin.reports.empty')}
         </Text>
       ) : null}
-      {reports.data?.map((r) => (
-        <ReportCard
-          key={`${r.listing_id}-${r.status}`}
-          report={r}
-          busy={act.isPending}
-          onAct={(action, reason) => act.mutate({ listingId: r.listing_id, action, reason })}
-        />
-      ))}
+      <AdminGrid>
+        {(reports.data ?? []).map((r) => (
+          <ReportCard
+            key={`${r.listing_id}-${r.status}`}
+            report={r}
+            busy={act.isPending}
+            onAct={(action, reason) => act.mutate({ listingId: r.listing_id, action, reason })}
+          />
+        ))}
+      </AdminGrid>
     </>
   );
 }

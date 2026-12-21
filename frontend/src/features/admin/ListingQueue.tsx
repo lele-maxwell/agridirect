@@ -9,6 +9,7 @@ import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useAdminListings, useReviewListing } from '../../hooks/useMyListings';
 import { colors } from '../../theme/colors';
+import { AdminGrid } from './AdminPage';
 import { radii } from '../../theme/tokens';
 
 type Tab = 'pending_review' | 'active' | 'rejected';
@@ -40,19 +41,21 @@ export function ListingQueue({ initialTab = 'pending_review' }: { initialTab?: T
           {t('admin.empty')}
         </Text>
       ) : null}
-      {listings.data?.map((l) => (
-        <ListingRow
-          key={l.id}
-          listing={l}
-          busy={review.isPending}
-          onDecide={(approve) => review.mutate({ id: l.id, approve })}
-        />
-      ))}
+      <AdminGrid>
+        {(listings.data ?? []).map((l) => (
+          <ListingRow
+            key={l.id}
+            listing={l}
+            busy={review.isPending}
+            onDecide={(approve) => review.mutate({ id: l.id, approve })}
+          />
+        ))}
+      </AdminGrid>
     </>
   );
 }
 
-function ListingRow({
+export function ListingRow({
   listing: l,
   busy,
   onDecide,

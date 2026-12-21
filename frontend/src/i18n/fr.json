@@ -20,7 +20,12 @@
     "dashboard": "Tableau de bord",
     "add": "Ajouter",
     "market": "Marché",
-    "alerts": "Alertes"
+    "alerts": "Alertes",
+    "overview": "Aperçu",
+    "review": "Vérifier",
+    "users": "Utilisateurs",
+    "reports": "Signalements",
+    "more": "Plus"
   },
   "bar": {
     "notifications": "Notifications",
@@ -548,7 +553,8 @@
       "suspendReason": "Pourquoi ce vendeur est-il suspendu ?",
       "blockReason": "Pourquoi cet acheteur est-il bloqué ?",
       "reactivate": "Réactiver le vendeur",
-      "unblock": "Débloquer l’acheteur"
+      "unblock": "Débloquer l’acheteur",
+      "lead": "Toutes les personnes inscrites : agriculteurs, coopératives et acheteurs ayant confirmé leur téléphone."
     },
     "activity": {
       "title": "Activité",
@@ -599,7 +605,8 @@
       "dismiss": "Classer",
       "suspend": "Suspendre le vendeur",
       "suspendReason": "Pourquoi suspendre le vendeur ?",
-      "suspendSend": "Suspendre avec ce motif"
+      "suspendSend": "Suspendre avec ce motif",
+      "lead": "Signalements envoyés avec « Signaler cette annonce »."
     },
     "overview": {
       "title": "Vue d'ensemble",
@@ -619,7 +626,17 @@
       "line_reports_one": "{{count}} annonce signalée",
       "line_reports_other": "{{count}} annonces signalées",
       "line_stale_one": "{{count}} annonce en ligne non confirmée depuis 14 jours",
-      "line_stale_other": "{{count}} annonces en ligne non confirmées depuis 14 jours"
+      "line_stale_other": "{{count}} annonces en ligne non confirmées depuis 14 jours",
+      "eyebrow": "Opérations AgriDirect",
+      "hello_morning": "Bonjour",
+      "hello_afternoon": "Bon après-midi",
+      "hello_evening": "Bonsoir",
+      "card_review": "Vendeurs et annonces à vérifier",
+      "cardHint_review": "À approuver avant la mise en ligne",
+      "card_reports": "Signalements d'acheteurs",
+      "cardHint_reports": "Vérifier et agir",
+      "card_stale": "Annonces non confirmées",
+      "cardHint_stale": "Vendeurs à relancer"
     },
     "stale": {
       "title": "Annonces à relancer",
@@ -642,6 +659,15 @@
       "whatsapp": "A écrit à {{seller}} sur WhatsApp",
       "shopPage": "Page de la boutique",
       "empty": "Aucune demande pour le moment."
+    },
+    "review": {
+      "all": "Tout"
+    },
+    "more": {
+      "stale": "Annonces non confirmées",
+      "requests": "Demandes d'acheteurs",
+      "activity": "Journal d'activité",
+      "logOut": "Se déconnecter"
     }
   },
   "contact": {
