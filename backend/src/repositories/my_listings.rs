@@ -4,10 +4,11 @@ use sqlx::PgPool;
 
 use crate::models::my_listing::{ListingInput, ListingReview, MyListing};
 
-/// A live listing asks its seller "still available?" after this many days without a confirmation,
-/// and hides by itself after `HIDE_DAYS`. Platform defaults until the admin rules page exists.
-pub const REMINDER_DAYS: i32 = 14;
-pub const HIDE_DAYS: i32 = 21;
+/// A live listing asks its seller "still available?" after the reminder days without a confirmation,
+/// and hides by itself 7 days later. Both come from the platform rules the admin can change, so they
+/// are SQL expressions that are pasted into the queries.
+pub const REMINDER_DAYS: &str = "(SELECT reminder_days FROM platform_rules)";
+pub const HIDE_DAYS: &str = "(SELECT reminder_days + 7 FROM platform_rules)";
 
 fn mine() -> String {
     format!(

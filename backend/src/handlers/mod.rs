@@ -12,6 +12,7 @@ pub mod me;
 pub mod my_listings;
 pub mod overview;
 pub mod reports;
+pub mod rules;
 pub mod seller_media;
 pub mod stale;
 pub mod team_updates;

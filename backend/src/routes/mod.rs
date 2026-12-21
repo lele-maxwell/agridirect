@@ -149,6 +149,10 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
             "/api/v1/admin/updates/{id}",
             delete(handlers::team_updates::remove),
         )
+        .route(
+            "/api/v1/admin/rules",
+            get(handlers::rules::get).put(handlers::rules::save),
+        )
         .route("/api/v1/prices", get(handlers::market_prices::public))
         .route(
             "/api/v1/admin/prices",

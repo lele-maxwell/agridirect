@@ -3,10 +3,7 @@
 use sqlx::PgPool;
 
 use crate::{
-    auth::AuthUser,
-    error::ApiError,
-    models::alert::Alerts,
-    repositories::{alerts as repo, my_listings::REMINDER_DAYS},
+    auth::AuthUser, error::ApiError, models::alert::Alerts, repositories::alerts as repo,
     services::listings::is_uuid,
 };
 
@@ -22,7 +19,7 @@ pub async fn list(db: &PgPool, user: &AuthUser) -> Result<Alerts, ApiError> {
     check_id(user)?;
     Ok(Alerts {
         seen_at: repo::seen_at(db, &user.id).await?,
-        items: repo::for_seller(db, &user.id, REMINDER_DAYS).await?,
+        items: repo::for_seller(db, &user.id).await?,
     })
 }
 
