@@ -626,7 +626,9 @@
       "action_category_on": "Category shown",
       "action_category_off": "Category hidden",
       "action_region_on": "Region turned on",
-      "action_region_off": "Region turned off"
+      "action_region_off": "Region turned off",
+      "action_price_set": "Price set",
+      "action_price_clear": "Price removed"
     },
     "coop": {
       "certSent": "Certificate photo sent",
@@ -741,6 +743,21 @@
       "problem_exists": "This name already exists.",
       "problem_keepOne": "Keep at least one on.",
       "problem_failed": "This did not work. Please try again."
+    },
+    "prices": {
+      "count": "{{set}} / {{total}} set",
+      "notSet": "Not set",
+      "price": "Price (XAF)",
+      "unit": "Per",
+      "market": "Market",
+      "marketHint": "Market, e.g. Mbouda market",
+      "save": "Save",
+      "clear": "Clear price",
+      "saved": "Price saved",
+      "cleared": "Price removed",
+      "problem_price": "Enter a whole price above 0.",
+      "problem_market": "Type the market name.",
+      "problem_failed": "This did not work. Please try again."
     }
   },
   "contact": {
@@ -829,5 +846,10 @@
     "rejected": "{{title}} needs changes before it can go live",
     "confirm": "Is {{title}} still available? Please confirm it.",
     "team_reminder": "The AgriDirect team asked you to check {{title}}"
+  },
+  "prices": {
+    "title": "Market prices",
+    "lead": "Indicative prices set by the AgriDirect team, with the market and the date. Always agree the price with the seller.",
+    "empty": "No prices have been set yet."
   }
 }

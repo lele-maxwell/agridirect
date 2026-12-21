@@ -7,6 +7,7 @@ import { Text } from '../../components/Text';
 import { useAuth } from '../../auth/AuthProvider';
 import { useAdminOverview } from '../../hooks/useAdminOverview';
 import { useGo } from '../../hooks/useGo';
+import { useAdminPrices } from '../../hooks/useMarketPrices';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { AdminPage } from './AdminPage';
@@ -17,9 +18,16 @@ export function MoreScreen() {
   const go = useGo();
   const auth = useAuth();
   const overview = useAdminOverview(true);
+  const prices = useAdminPrices(true);
   // Built tools open; the rest are on the roadmap and say so.
   const rows: { key: string; to?: string; value?: string }[] = [
-    { key: 'prices' },
+    {
+      key: 'prices',
+      to: '/admin/prices',
+      value: prices.data
+        ? `${prices.data.filter((p) => p.price !== null).length} / ${prices.data.length}`
+        : '',
+    },
     { key: 'update' },
     { key: 'bundles' },
     { key: 'stale', to: '/admin/stale', value: overview.data ? String(overview.data.stale_listings) : '' },

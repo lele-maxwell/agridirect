@@ -267,3 +267,14 @@ export interface ApiSellerRequest {
   listing_title: string | null;
   created_at: string;
 }
+
+export interface ApiPrice {
+  slug: string;
+  name: { en: string; fr: string };
+  price: number | null;
+  unit: string | null;
+  market: string | null;
+  /** The price before the last change. */
+  previous_price: number | null;
+  updated_at: string | null;
+}
