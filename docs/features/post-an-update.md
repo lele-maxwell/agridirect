@@ -26,7 +26,7 @@ the update appears in each seller's Alerts.
 
 ## What is stored
 
-New table `team_updates` (migration 0017): `id`, `title`, `body`, `created_by`, `created_at`. Posting and removing
+New table `team_updates` (migration 0017): `id`, `title`, `body`, `created_by` (a plain id: admins have no profile row), `created_at` (migrations 0017 and 0018). Posting and removing
 are written to the activity log. The API takes the admin from the token and checks the text on the server.
 
 ## Works offline? How?
