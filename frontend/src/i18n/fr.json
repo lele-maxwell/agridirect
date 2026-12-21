@@ -496,7 +496,9 @@
       "updated": "Dernière mise à jour",
       "today": "Aujourd'hui",
       "views": "Vues"
-    }
+    },
+    "hello": "Bonjour, {{name}}",
+    "signedInAs": "Connecté en tant que {{name}}"
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",

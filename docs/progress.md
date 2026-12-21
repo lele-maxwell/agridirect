@@ -49,6 +49,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Admin screens like the prototype: own header with counts, Overview band, two-column Review and Reports, Users table, More (`docs/features/seller-web-design.md`)
 - [x] Seller screens like the prototype: seller navigation with avatar, wider pages, Manage listing, photos on new produce, edit a live listing (`docs/features/edit-live-listing.md`)
 - [x] Views counter, contact taps per listing and the seller Alerts list (`docs/features/views-and-alerts.md`)
+- [x] Seller greeting "Hello, [shop]" and the "Signed in as" note (`docs/features/seller-web-design.md`)
 - [x] Seller registration wizard: Step X of Y, phone check last, photo step after (`docs/features/register-wizard.md`)
 - [x] Branded sign-in: AgriDirect-themed Keycloak pages, phone typed in the app, seller sign in like the prototype, first steps for sellers with no listing (`docs/features/branded-sign-in.md`)
 - [ ] Choose the Mobile Money provider; bundles

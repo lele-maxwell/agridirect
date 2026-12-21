@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,6 +7,8 @@ import { Sheet } from '../../components/Sheet';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useAuth } from '../../auth/AuthProvider';
+import { SIGNED_IN_NOTE_KEY, tripStore } from '../../auth/storage';
+import { useToast } from '../../components/Toast';
 import { useGo } from '../../hooks/useGo';
 import { useMe } from '../../hooks/useMe';
 import { useMyListings } from '../../hooks/useMyListings';
@@ -31,6 +33,15 @@ export function AccountPanel() {
   const [welcomed, setWelcomed] = useState(false);
   const [photosDone, setPhotosDone] = useState(false);
   const mine = me.data?.profile;
+  const toast = useToast();
+  const shop = mine?.display_name ?? mine?.full_name;
+  const sellerHere = mine !== undefined && mine !== null && mine.role !== 'buyer';
+  // Once per sign-in, tell the seller who they are signed in as.
+  useEffect(() => {
+    if (!sellerHere || !shop || tripStore.get(SIGNED_IN_NOTE_KEY) !== null) return;
+    tripStore.set(SIGNED_IN_NOTE_KEY, '1');
+    toast(t('sell.signedInAs', { name: shop }));
+  }, [sellerHere, shop, toast, t]);
   // Only an approved seller can have listings; a waiting one has none by definition.
   const listings = useMyListings(mine?.account_status === 'active' && mine.role !== 'buyer');
 
@@ -87,7 +98,11 @@ export function AccountPanel() {
   return (
     <>
       <Text accessibilityRole="header" size={26} weight={800} style={styles.title}>
-        {t(status === 'pending' && !isBuyer ? 'sell.pendingTitle' : 'sell.account')}
+        {status === 'pending' && !isBuyer
+          ? t('sell.pendingTitle')
+          : !isBuyer && shop
+            ? t('sell.hello', { name: shop })
+            : t('sell.account')}
       </Text>
       {status && status !== 'active' ? (
         <Text size={14} muted style={styles.lead}>

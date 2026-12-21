@@ -62,3 +62,10 @@ and cards on a phone; Reports is two columns; More lists Stale listings, Buyer r
 log, with Log out. The greeting has no name because the sign-in token carries only the phone and role.
 Not drawn because they are not built yet: Market prices, Post an update, Bundles and payments,
 Categories and regions, Platform rules.
+
+## Greeting built
+
+An approved or waiting seller's dashboard title is "Hello, [shop name]" (a buyer still sees "My account";
+a waiting seller keeps "Your account is being checked"). After each sign-in a short note says
+"Signed in as [shop name]", once, and it does not repeat when moving between pages. Tested in the browser
+(English and French). Not tried: phone-sized screen by eye.

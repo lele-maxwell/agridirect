@@ -496,7 +496,9 @@
       "updated": "Last update",
       "today": "Today",
       "views": "Views"
-    }
+    },
+    "hello": "Hello, {{name}}",
+    "signedInAs": "Signed in as {{name}}"
   },
   "admin": {
     "open": "Review new sellers",

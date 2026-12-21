@@ -50,3 +50,5 @@ export const SESSION_KEY = 'agridirect.session';
 export const TRIP_KEY = 'agridirect.signin';
 /** Set once the seller has seen or skipped the first steps in this sign-in. */
 export const WELCOMED_KEY = 'agridirect.welcomed';
+/** Set once the "Signed in as" note has shown in this sign-in. */
+export const SIGNED_IN_NOTE_KEY = 'agridirect.signedInNote';
