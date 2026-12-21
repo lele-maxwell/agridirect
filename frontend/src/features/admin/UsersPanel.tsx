@@ -7,23 +7,19 @@ import { Chips } from '../../components/Chips';
 import type { SelectOption } from '../../components/SelectPill';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
-import { useAdminUsers, useSuspend, type UserKind } from '../../hooks/useAdminUsers';
+import { useAdminUsers, type UserKind } from '../../hooks/useAdminUsers';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
-import { useBreakpoint } from '../../theme/useBreakpoint';
-import { UserCard } from './UserCard';
 import { UsersTable } from './UsersTable';
 
 const KINDS: UserKind[] = ['all', 'farmer', 'cooperative', 'buyer', 'pending', 'suspended'];
 
-// Everyone registered, with a chip filter and a search. Suspend or block from each card.
+// Everyone registered, as a table, with a chip filter and a search. A row opens the person's page.
 export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) {
   const { t } = useTranslation();
   const [kind, setKind] = useState<UserKind>(initialKind);
   const [search, setSearch] = useState('');
   const users = useAdminUsers(kind, search.trim(), true);
-  const change = useSuspend();
-  const { isWeb } = useBreakpoint();
   const options: SelectOption<UserKind>[] = KINDS.map((k) => ({
     value: k,
     label: t(`admin.users.kind_${k}`),
@@ -52,27 +48,12 @@ export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) 
       ) : null}
       {users.isPending ? <StateNotice kind="loading" /> : null}
       {users.isError ? <StateNotice kind="error" onRetry={() => void users.refetch()} /> : null}
-      {change.isError ? (
-        <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">
-          {t('admin.failed')}
-        </Text>
-      ) : null}
       {users.data?.length === 0 ? (
         <Text size={13} muted style={styles.empty}>
           {t('admin.users.empty')}
         </Text>
       ) : null}
-      {users.data && isWeb ? <UsersTable users={users.data} /> : null}
-      {isWeb
-        ? null
-        : users.data?.map((u) => (
-            <UserCard
-              key={u.id}
-              user={u}
-              busy={change.isPending}
-              onChange={(suspend, reason) => change.mutate({ id: u.id, suspend, reason })}
-            />
-          ))}
+      {users.data && users.data.length > 0 ? <UsersTable users={users.data} /> : null}
     </>
   );
 }
