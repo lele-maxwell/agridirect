@@ -7,6 +7,7 @@ pub mod device_auth;
 pub mod health;
 pub mod listing_actions;
 pub mod listings;
+pub mod market_prices;
 pub mod me;
 pub mod my_listings;
 pub mod overview;

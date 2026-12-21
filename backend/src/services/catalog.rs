@@ -84,10 +84,10 @@ pub async fn add_category(
     if slug.is_empty() {
         return Err(ApiError::BadRequest("invalid_name"));
     }
-    if !repo::add_category(db, &slug, &en, &fr).await? {
+    let Some(id) = repo::add_category(db, &slug, &en, &fr).await? else {
         return Err(ApiError::Conflict("already_exists"));
-    }
-    audit::note(db, user, "category_add", "category", &slug, Some(&en)).await;
+    };
+    audit::note(db, user, "category_add", "category", &id, None).await;
     Ok(())
 }
 
@@ -101,9 +101,9 @@ async fn toggle(
 ) -> Result<(), ApiError> {
     require_admin(user)?;
     match repo::set_active(db, table, slug, active).await? {
-        Toggled::Yes => {
+        Toggled::Yes(id) => {
             let action = format!("{kind}_{}", if active { "on" } else { "off" });
-            audit::note(db, user, &action, kind, slug, None).await;
+            audit::note(db, user, &action, kind, &id, None).await;
             Ok(())
         }
         Toggled::NotFound => Err(ApiError::NotFound),

@@ -1,0 +1,43 @@
+# Feature: Market prices
+
+**Status:** approved
+**Date:** 2026-12-21
+
+## Who needs it and why
+
+Buyers and farmers want a rough idea of what produce costs. The price source is still an open decision
+(`docs/architecture/architecture.md`), so for the pilot the team types the prices in by hand. Each price
+shows its market, unit and date, so nobody takes it for a live feed.
+
+## What the user does (step by step)
+
+1. **Admin:** More > Market prices lists every category with its current price or "Not set" and a "n / 8 set"
+   count. Tap a category, type the price (XAF), choose the unit and type the market (for example
+   "Mbouda market"), then Save. Clear price removes it.
+2. **Everyone:** the Prices page (nav "Prices") shows a table: Produce, Price, Market, Updated, Change.
+   Change compares with the price before the last edit (up in dark red text, down in green, none if equal).
+
+## What is shown (screens, in English and French)
+
+- Admin list and inline form; messages "Price saved", "Enter a price above 0", "Could not save".
+- Public page: intro line "Indicative prices set by the AgriDirect team. Always agree the price with the seller."
+  and the table; produce without a price are left out; an empty state when none are set.
+
+## What is stored
+
+New table `market_prices` (migration 0016): one row per category (`category_id`, `price`, `unit`, `market`,
+`previous_price`, `updated_at`). Saving moves the old price to `previous_price` when the price changed.
+Every save or clear is written to the activity log. The API takes the admin from the token.
+
+## Works offline? How?
+
+The last table is cached by the app like other lists. Admin screens need the network.
+
+## Out of scope
+
+- Lowest price, 30-day trend and automatic price sources (need history or a chosen source).
+- Several markets per produce.
+
+## Open questions
+
+- The real price source and collection schedule (kept as a later decision).

@@ -27,7 +27,8 @@ pub async fn regions(db: &PgPool) -> Result<Vec<CatalogRow>, sqlx::Error> {
 /// Turns a category or region on or off. `table` is one of two fixed names, never from the request.
 /// Refuses to turn off the last one that is on. False if there is no such slug.
 pub enum Toggled {
-    Yes,
+    /// Done; carries the row's id for the activity log.
+    Yes(String),
     NotFound,
     LastOne,
 }
@@ -40,14 +41,15 @@ pub async fn set_active(
 ) -> Result<Toggled, sqlx::Error> {
     let mut tx = db.begin().await?;
     // Lock the rows so two switches at once cannot both turn off the last two.
-    let rows: Vec<(String, bool)> =
-        sqlx::query_as(&format!("SELECT slug, active FROM {table} FOR UPDATE"))
-            .fetch_all(&mut *tx)
-            .await?;
-    let Some((_, was)) = rows.iter().find(|(s, _)| s == slug) else {
+    let rows: Vec<(String, String, bool)> = sqlx::query_as(&format!(
+        "SELECT slug, id::text, active FROM {table} FOR UPDATE"
+    ))
+    .fetch_all(&mut *tx)
+    .await?;
+    let Some((_, id, was)) = rows.iter().find(|(s, _, _)| s == slug) else {
         return Ok(Toggled::NotFound);
     };
-    let others_on = rows.iter().filter(|(s, a)| s != slug && *a).count();
+    let others_on = rows.iter().filter(|(s, _, a)| s != slug && *a).count();
     if !active && *was && others_on == 0 {
         return Ok(Toggled::LastOne);
     }
@@ -59,26 +61,25 @@ pub async fn set_active(
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
-    Ok(Toggled::Yes)
+    Ok(Toggled::Yes(id.clone()))
 }
 
-/// Adds a category at the end of the list. False if the slug is already taken.
+/// Adds a category at the end of the list and returns its id; None if the slug is already taken.
 pub async fn add_category(
     db: &PgPool,
     slug: &str,
     name_en: &str,
     name_fr: &str,
-) -> Result<bool, sqlx::Error> {
-    let rows = sqlx::query(
+) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar(
         "INSERT INTO produce_categories (slug, name_en, name_fr, sort_order)
          SELECT $1, $2, $3, COALESCE(max(sort_order), 0) + 1 FROM produce_categories
-         ON CONFLICT (slug) DO NOTHING",
+         ON CONFLICT (slug) DO NOTHING
+         RETURNING id::text",
     )
     .bind(slug)
     .bind(name_en)
     .bind(name_fr)
-    .execute(db)
-    .await?
-    .rows_affected();
-    Ok(rows > 0)
+    .fetch_optional(db)
+    .await
 }

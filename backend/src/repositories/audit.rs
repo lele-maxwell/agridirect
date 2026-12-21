@@ -20,6 +20,9 @@ pub async fn record<'e>(
          VALUES ($1::uuid, $2, $3, $4, $5::uuid,
                  CASE $4 WHEN 'listing'
                       THEN (SELECT title_en FROM listings WHERE id = $5::uuid)
+                      WHEN 'category' THEN (SELECT name_en FROM produce_categories WHERE id = $5::uuid)
+                      WHEN 'price' THEN (SELECT name_en FROM produce_categories WHERE id = $5::uuid)
+                      WHEN 'region' THEN (SELECT name_en FROM regions WHERE id = $5::uuid)
                       ELSE (SELECT COALESCE(s.display_name, p.full_name) FROM profiles p
                             LEFT JOIN seller_profiles s ON s.profile_id = p.id
                             WHERE p.id = $5::uuid) END,
