@@ -595,7 +595,13 @@
       "col_town": "Town",
       "col_joined": "Joined",
       "col_activity": "Activity",
-      "col_status": "Status"
+      "col_status": "Status",
+      "detail_contact": "Contact person",
+      "detail_phone": "Phone",
+      "detail_since": "Member since",
+      "detail_listings": "Listings",
+      "detail_requests": "Requests",
+      "shown": "{{count}} shown"
     },
     "activity": {
       "title": "Activity",
@@ -708,7 +714,13 @@
       "stale": "Stale listings",
       "requests": "Buyer requests",
       "activity": "Activity log",
-      "logOut": "Log out"
+      "logOut": "Log out",
+      "prices": "Market prices",
+      "update": "Post an update",
+      "bundles": "Bundles & payments",
+      "catalog": "Categories & regions",
+      "rules": "Platform rules",
+      "soon": "Soon"
     }
   },
   "contact": {

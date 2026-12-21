@@ -595,7 +595,13 @@
       "col_town": "Ville",
       "col_joined": "Inscrit",
       "col_activity": "Activité",
-      "col_status": "Statut"
+      "col_status": "Statut",
+      "detail_contact": "Personne de contact",
+      "detail_phone": "Téléphone",
+      "detail_since": "Membre depuis",
+      "detail_listings": "Annonces",
+      "detail_requests": "Demandes",
+      "shown": "{{count}} affichés"
     },
     "activity": {
       "title": "Activité",
@@ -708,7 +714,13 @@
       "stale": "Annonces non confirmées",
       "requests": "Demandes d'acheteurs",
       "activity": "Journal d'activité",
-      "logOut": "Se déconnecter"
+      "logOut": "Se déconnecter",
+      "prices": "Prix du marché",
+      "update": "Publier une actualité",
+      "bundles": "Forfaits et paiements",
+      "catalog": "Catégories et régions",
+      "rules": "Règles de la plateforme",
+      "soon": "Bientôt"
     }
   },
   "contact": {

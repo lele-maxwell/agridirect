@@ -17,10 +17,16 @@ export function MoreScreen() {
   const go = useGo();
   const auth = useAuth();
   const overview = useAdminOverview(true);
-  const rows = [
+  // Built tools open; the rest are on the roadmap and say so.
+  const rows: { key: string; to?: string; value?: string }[] = [
+    { key: 'prices' },
+    { key: 'update' },
+    { key: 'bundles' },
     { key: 'stale', to: '/admin/stale', value: overview.data ? String(overview.data.stale_listings) : '' },
-    { key: 'requests', to: '/admin/requests', value: '' },
-    { key: 'activity', to: '/admin/activity', value: '' },
+    { key: 'requests', to: '/admin/requests' },
+    { key: 'activity', to: '/admin/activity' },
+    { key: 'catalog' },
+    { key: 'rules' },
   ];
   return (
     <AdminPage title={t('nav.more')}>
@@ -30,16 +36,18 @@ export function MoreScreen() {
             <Pressable
               key={r.key}
               accessibilityRole="button"
-              onPress={() => go(r.to)}
+              accessibilityState={{ disabled: !r.to }}
+              disabled={!r.to}
+              onPress={() => r.to && go(r.to)}
               style={[styles.row, i > 0 && styles.divider]}
             >
               <Text size={15} weight={700} style={styles.label}>
                 {t(`admin.more.${r.key}`)}
               </Text>
               <Text size={14} muted>
-                {r.value}
+                {r.to ? r.value : t('admin.more.soon')}
               </Text>
-              <Icon name="chevronRight" size={16} color={colors.muted} />
+              {r.to ? <Icon name="chevronRight" size={16} color={colors.muted} /> : null}
             </Pressable>
           ))}
         </View>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
-import { Field } from '../../components/Field';
+import { Icon } from '../../components/Icon';
 import { Chips } from '../../components/Chips';
 import type { SelectOption } from '../../components/SelectPill';
 import { StateNotice } from '../../components/StateNotice';
@@ -30,16 +30,26 @@ export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) 
   }));
   return (
     <>
-      <View style={styles.chips}>
+      <View style={styles.toolbar}>
+        <View style={styles.search}>
+          <Icon name="search" size={16} color={colors.muted} />
+          <TextInput
+            accessibilityLabel={t('admin.users.search')}
+            placeholder={t('admin.users.searchHint')}
+            placeholderTextColor={colors.muted}
+            value={search}
+            onChangeText={setSearch}
+            maxLength={60}
+            style={styles.input}
+          />
+        </View>
         <Chips label={t('admin.users.show')} value={kind} options={options} onChange={setKind} />
       </View>
-      <Field
-        label={t('admin.users.search')}
-        value={search}
-        onChangeText={setSearch}
-        maxLength={60}
-        placeholder={t('admin.users.searchHint')}
-      />
+      {users.data ? (
+        <Text size={13} muted style={styles.count}>
+          {t('admin.users.shown', { count: users.data.length })}
+        </Text>
+      ) : null}
       {users.isPending ? <StateNotice kind="loading" /> : null}
       {users.isError ? <StateNotice kind="error" onRetry={() => void users.refetch()} /> : null}
       {change.isError ? (
@@ -52,13 +62,7 @@ export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) 
           {t('admin.users.empty')}
         </Text>
       ) : null}
-      {users.data && isWeb ? (
-        <UsersTable
-          users={users.data}
-          busy={change.isPending}
-          onChange={(id, suspend, reason) => change.mutate({ id, suspend, reason })}
-        />
-      ) : null}
+      {users.data && isWeb ? <UsersTable users={users.data} /> : null}
       {isWeb
         ? null
         : users.data?.map((u) => (
@@ -74,7 +78,22 @@ export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) 
 }
 
 const styles = StyleSheet.create({
-  chips: { marginBottom: 14 },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 10 },
+  search: {
+    flexGrow: 1,
+    flexBasis: 280,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: 46,
+    paddingHorizontal: 16,
+    backgroundColor: colors.white,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.inputBorder,
+  },
+  input: { flex: 1, fontSize: 15, color: colors.text, outlineStyle: 'none' } as never,
+  count: { marginBottom: 10 },
   error: { color: colors.danger, marginBottom: 12 },
   empty: {
     textAlign: 'center',

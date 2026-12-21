@@ -112,13 +112,13 @@ export function OverviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  band: { backgroundColor: colors.primary },
+  band: { backgroundColor: colors.text },
   bandInner: { paddingTop: 30, paddingBottom: 28, gap: 6 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 },
   tile: {
     flexGrow: 1,
     flexBasis: 150,
-    backgroundColor: 'rgba(255,255,255,.1)',
+    backgroundColor: 'rgba(255,255,255,.08)',
     borderRadius: radii.stat,
     padding: 14,
   },
