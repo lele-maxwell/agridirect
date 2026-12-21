@@ -11,11 +11,15 @@ shows its market, unit and date, so nobody takes it for a live feed.
 
 ## What the user does (step by step)
 
-1. **Admin:** More > Market prices lists every category with its current price or "Not set" and a "n / 8 set"
-   count. Tap a category, type the price (XAF), choose the unit and type the market (for example
-   "Mbouda market"), then Save. Clear price removes it.
-2. **Everyone:** the Prices page (nav "Prices") shows a table: Produce, Price, Market, Updated, Change.
-   Change compares with the price before the last edit (up in dark red text, down in green, none if equal).
+1. **Admin:** More > Market prices is one table: Produce (with its unit), Market, Current price, Updated and
+   New price. Every row is editable: unit, market and the new price. The admin fills **Price source** (for
+   example "Ministry of Trade market survey"), types the new price only where it changed, and presses
+   **Publish prices**. Only changed rows are sent. The date and time and the change since the last price
+   fill in by themselves after the save. The "n / 8 set" count stays on the More row.
+2. **Admin, a new product:** the card "Add another product" (name, unit, market, price) creates the
+   category and its first price together, using the same source.
+3. **Everyone:** the Prices page (nav "Prices") shows each priced produce with price, market, date, source
+   and the change against the price before the last edit (up in dark red text, down in green, none if equal).
 
 ## What is shown (screens, in English and French)
 
@@ -26,7 +30,7 @@ shows its market, unit and date, so nobody takes it for a live feed.
 ## What is stored
 
 New table `market_prices` (migration 0016): one row per category (`category_id`, `price`, `unit`, `market`,
-`previous_price`, `updated_at`). Saving moves the old price to `previous_price` when the price changed.
+`previous_price`, `source`, `updated_at`; migrations 0016 and 0019). Saving moves the old price to `previous_price` when the price changed.
 Every save or clear is written to the activity log. The API takes the admin from the token.
 
 ## Works offline? How?
@@ -36,7 +40,7 @@ The last table is cached by the app like other lists. Admin screens need the net
 ## Out of scope
 
 - Lowest price, 30-day trend and automatic price sources (need history or a chosen source).
-- Several markets per produce.
+- Several markets per produce, and removing a price (type a new one to correct it).
 
 ## Open questions
 
