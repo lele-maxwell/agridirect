@@ -15,3 +15,4 @@ pub mod profiles;
 pub mod reports;
 pub mod seller_media;
 pub mod stale;
+pub mod team_updates;

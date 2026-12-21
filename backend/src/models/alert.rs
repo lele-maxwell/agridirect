@@ -6,9 +6,9 @@ use sqlx::FromRow;
 /// One line of the Alerts list. No buyer phone number.
 #[derive(FromRow, Serialize)]
 pub struct Alert {
-    /// `request`, `rejected`, `confirm` or `team_reminder`.
+    /// `request`, `rejected`, `confirm`, `team_reminder` or `update`.
     pub kind: String,
-    /// For a request: `call` or `whatsapp`.
+    /// For a request: `call` or `whatsapp`. For an update: the message.
     pub detail: String,
     /// For a request: the buyer's name.
     pub who: String,

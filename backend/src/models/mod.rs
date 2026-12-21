@@ -7,3 +7,4 @@ pub mod my_listing;
 pub mod prices;
 pub mod profile;
 pub mod report;
+pub mod update;

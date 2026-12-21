@@ -20,6 +20,9 @@ pub async fn for_seller(
               LEFT JOIN listings l ON l.id = c.listing_id
              WHERE c.seller_id = $1::uuid AND c.created_at > now() - interval '30 days'
             UNION ALL
+            SELECT 'update', u.body, '', u.title, u.created_at
+              FROM team_updates u WHERE u.created_at > now() - interval '30 days'
+            UNION ALL
             SELECT 'rejected', '', '', l.title_en, l.updated_at
               FROM listings l
              WHERE l.owner_id = $1::uuid AND l.status = 'rejected'
