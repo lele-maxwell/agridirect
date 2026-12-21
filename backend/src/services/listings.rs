@@ -101,6 +101,15 @@ pub async fn list(
     Ok(views)
 }
 
+/// Counts one view of a live listing. Nothing about who looked is kept.
+pub async fn record_view(db: &PgPool, id: &str) -> Result<(), ApiError> {
+    if !is_uuid(id) {
+        return Err(ApiError::NotFound);
+    }
+    repo::add_view(db, id).await?;
+    Ok(())
+}
+
 pub async fn listing(
     db: &PgPool,
     store: Option<&Storage>,

@@ -56,6 +56,15 @@ pub async fn listing(
     ))
 }
 
+/// `POST /api/v1/listings/{id}/view`: a buyer opened the listing page (counts one view).
+pub async fn view(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+) -> Result<axum::http::StatusCode, ApiError> {
+    service::record_view(pool(&state)?, &id).await?;
+    Ok(axum::http::StatusCode::NO_CONTENT)
+}
+
 /// `GET /api/v1/sellers/{id}`
 pub async fn seller(
     State(state): State<AppState>,

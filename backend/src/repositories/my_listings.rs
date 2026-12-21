@@ -18,7 +18,8 @@ fn mine() -> String {
         (l.status = 'active' AND l.last_confirmed_at < now() - make_interval(days => {REMINDER_DAYS})) AS needs_confirmation,
         COALESCE(l.status = 'active' AND l.last_confirmed_at < now() - make_interval(days => {REMINDER_DAYS})
            AND l.reminded_at > l.last_confirmed_at, false) AS team_reminded,
-        l.updated_at::text AS updated_at
+        l.updated_at::text AS updated_at, l.view_count AS views,
+        (SELECT count(*) FROM contact_requests c WHERE c.listing_id = l.id)::int8 AS contact_taps
      FROM listings l JOIN produce_categories c ON c.id = l.category_id"
     )
 }

@@ -47,6 +47,10 @@ pub struct MyListing {
     /// The team asked the seller to confirm this listing (shown in the app).
     pub team_reminded: bool,
     pub updated_at: String,
+    /// How many times buyers opened this listing.
+    pub views: i32,
+    /// How many Call or WhatsApp taps this listing has had.
+    pub contact_taps: i64,
     #[sqlx(skip)]
     pub photos: Vec<Photo>,
 }

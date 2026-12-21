@@ -80,6 +80,8 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         // Buyers: log a Call or WhatsApp tap and get the seller's number. Sellers: who contacted them.
         .route("/api/v1/contact-requests", post(handlers::contacts::create))
         .route("/api/v1/me/requests", get(handlers::contacts::mine))
+        .route("/api/v1/me/alerts", get(handlers::alerts::list))
+        .route("/api/v1/me/alerts/seen", post(handlers::alerts::seen))
         // Admins only: the review queue of new sellers.
         .route("/api/v1/admin/sellers", get(handlers::admin::sellers))
         .route(
@@ -140,6 +142,7 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         // Public, read-only: what buyers see.
         .route("/api/v1/listings", get(handlers::listings::list))
         .route("/api/v1/listings/{id}", get(handlers::listings::listing))
+        .route("/api/v1/listings/{id}/view", post(handlers::listings::view))
         .route("/api/v1/sellers/{id}", get(handlers::listings::seller))
         .route(
             "/api/v1/sellers/{id}/listings",

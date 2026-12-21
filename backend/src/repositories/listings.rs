@@ -51,6 +51,16 @@ LIMIT $5"
         .await
 }
 
+pub async fn add_view(db: &PgPool, id: &str) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE listings SET view_count = view_count + 1 WHERE id = $1::uuid AND status = 'active'",
+    )
+    .bind(id)
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
 pub async fn find_listing(db: &PgPool, id: &str) -> Result<Option<ListingRow>, sqlx::Error> {
     let sql = format!("{LISTING_SELECT} AND l.id = $1::uuid");
     sqlx::query_as::<_, ListingRow>(&sql)

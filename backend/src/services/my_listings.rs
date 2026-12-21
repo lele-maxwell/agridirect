@@ -330,6 +330,8 @@ mod tests {
             needs_confirmation: false,
             team_reminded: false,
             updated_at: String::new(),
+            views: 0,
+            contact_taps: 0,
             photos: vec![],
         }
     }
