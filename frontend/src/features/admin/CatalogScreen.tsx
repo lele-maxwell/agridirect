@@ -75,7 +75,7 @@ export function CatalogScreen() {
                     disabled={setCategory.isPending}
                     trackColor={{ true: colors.primary, false: colors.inputBorder }}
                     thumbColor={colors.white}
-                    activeThumbColor={colors.white}
+                    {...({ activeThumbColor: colors.white } as object)}
                     onValueChange={(active) => {
                       setProblem(null);
                       setCategory.mutate({ slug: c.slug, active }, { onError: failed });
