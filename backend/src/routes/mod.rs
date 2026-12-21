@@ -44,6 +44,7 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
             post(handlers::reports::suspend),
         )
         .route("/api/v1/me", get(handlers::me::me))
+        .route("/api/v1/me/shop", put(handlers::me::edit_shop))
         .route(
             "/api/v1/me/registration",
             post(handlers::me::register).put(handlers::me::edit_registration),

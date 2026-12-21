@@ -36,12 +36,28 @@ As before: the last loaded lists stay on screen; changes need the network.
 
 ## Out of scope
 
-- Changing the shop name or town of an approved seller (it would need a review rule). Photo or logo can be changed any time.
 - Sorting options beyond the filter chips.
+
+## Changing the shop name or town (decided 2026-12-21)
+
+An approved seller can change the **shop name** and the **place** (region and town) from My account.
+Because buyers rely on these, **a change sends the account back to the AgriDirect team to check**:
+
+- The page says so before the seller types: "If you change the shop name or the town, the AgriDirect
+  team must check your account again."
+- Before sending, a confirmation says what happens: "Your produce is hidden from buyers until the team approves." with
+  "Send to the team" and "Keep as it is".
+- After sending, the account shows "Your account is being checked" and the live produce is hidden from
+  buyers until approval. Nothing is deleted.
+- Saving with nothing changed does nothing and does not ask for a review.
+- The photo or logo can still be changed any time without a review.
+
+Stored: nothing new. The profile status goes from approved to waiting, as for a new seller, and the
+team's earlier note is cleared. API: `PUT /api/v1/me/shop` with shop name, region and town.
 
 ## Open questions
 
-Should an approved seller be able to change the shop name or town? It would send the account back to review.
+None.
 
 ## Tested for real
 

@@ -8,7 +8,7 @@ use axum::{
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::profile::{Me, Registration},
+    models::profile::{Me, Registration, ShopInput},
     services::profiles as service,
     state::AppState,
 };
@@ -44,6 +44,21 @@ pub async fn edit_registration(
     let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
     Ok(Json(
         service::edit(db, state.storage.as_deref(), user, reg).await?,
+    ))
+}
+
+/// `PUT /api/v1/me/shop`: an approved seller changes the shop name or the place; a change goes
+/// back to the team for a check.
+pub async fn edit_shop(
+    State(state): State<AppState>,
+    user: AuthUser,
+    body: Result<Json<ShopInput>, JsonRejection>,
+) -> Result<Json<Me>, ApiError> {
+    let Json(shop) = body.map_err(|_| ApiError::BadRequest("invalid_body"))?;
+    let shop = service::clean_shop(shop)?;
+    let db = state.db.as_ref().ok_or(ApiError::Unavailable)?;
+    Ok(Json(
+        service::edit_shop(db, state.storage.as_deref(), user, shop).await?,
     ))
 }
 

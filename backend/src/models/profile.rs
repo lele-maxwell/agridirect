@@ -83,6 +83,16 @@ pub struct Registration {
     pub cooperative: Option<CooperativeInput>,
 }
 
+/// What an approved seller sends to change the shop name or the place. A real change sends the
+/// account back to the team for a check.
+#[derive(Deserialize)]
+pub struct ShopInput {
+    pub display_name: String,
+    /// A region slug, for example `west`.
+    pub region: String,
+    pub town: String,
+}
+
 /// One seller in the admin review list. The phone is for the AgriDirect team only.
 #[derive(FromRow, Serialize)]
 pub struct SellerReview {

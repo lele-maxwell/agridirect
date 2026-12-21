@@ -5,8 +5,8 @@ use sqlx::PgPool;
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::profile::{CooperativeInput, Me, Reason, Registration, SellerReview},
-    repositories::profiles::{self as repo, Created, Edited},
+    models::profile::{CooperativeInput, Me, Reason, Registration, SellerReview, ShopInput},
+    repositories::profiles::{self as repo, Created, Edited, ShopEdit},
     services::{audit, listings::is_uuid},
     storage::{MEDIA_BUCKET, Storage},
 };
@@ -216,6 +216,38 @@ async fn found(
     }
 }
 
+/// Trims and checks the shop name and the town.
+pub fn clean_shop(mut shop: ShopInput) -> Result<ShopInput, ApiError> {
+    for text in [&mut shop.display_name, &mut shop.town, &mut shop.region] {
+        *text = text.trim().to_string();
+    }
+    let ok_text =
+        |t: &str| (2..=80).contains(&t.chars().count()) && !t.chars().any(char::is_control);
+    if !ok_text(&shop.display_name) || !ok_text(&shop.town) {
+        return Err(ApiError::BadRequest("invalid_text"));
+    }
+    Ok(shop)
+}
+
+/// An approved seller changes the shop name or the place. A change goes back to the team.
+pub async fn edit_shop(
+    db: &PgPool,
+    store: Option<&Storage>,
+    user: AuthUser,
+    shop: ShopInput,
+) -> Result<Me, ApiError> {
+    check_id(&user)?;
+    let shop = clean_shop(shop)?;
+    let region = repo::region_id(db, &shop.region)
+        .await?
+        .ok_or(ApiError::BadRequest("invalid_region"))?;
+    match repo::edit_shop(db, &user.id, &shop, &region).await? {
+        ShopEdit::ToReview | ShopEdit::Unchanged => me(db, store, user).await,
+        ShopEdit::NoProfile => Err(ApiError::NotFound),
+        ShopEdit::NotApproved => Err(ApiError::Conflict("not_approved")),
+    }
+}
+
 /// A waiting or rejected seller fixes their own details.
 pub async fn edit(
     db: &PgPool,
@@ -308,6 +340,35 @@ mod tests {
         assert!(ok("no").is_err());
         assert!(ok(&"x".repeat(301)).is_err());
         assert!(ok("bad\u{7}text").is_err());
+    }
+
+    #[test]
+    fn a_shop_change_is_trimmed_and_checked() {
+        let ok = clean_shop(ShopInput {
+            display_name: "  Green Farm ".into(),
+            region: " west ".into(),
+            town: " Foumbot ".into(),
+        })
+        .unwrap();
+        assert_eq!(
+            (
+                ok.display_name.as_str(),
+                ok.region.as_str(),
+                ok.town.as_str()
+            ),
+            ("Green Farm", "west", "Foumbot")
+        );
+        let bad = |name: &str, town: &str| {
+            clean_shop(ShopInput {
+                display_name: name.into(),
+                region: "west".into(),
+                town: town.into(),
+            })
+            .is_err()
+        };
+        assert!(bad("A", "Foumbot"));
+        assert!(bad("Green Farm", " "));
+        assert!(bad("Green\nFarm", "Foumbot"));
     }
 
     #[test]

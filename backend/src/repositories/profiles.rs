@@ -5,7 +5,7 @@ use sqlx::PgPool;
 use std::collections::HashMap;
 
 use crate::models::profile::{
-    CooperativeInput, CooperativeRow, Profile, Registration, SellerReview,
+    CooperativeInput, CooperativeRow, Profile, Registration, SellerReview, ShopInput,
 };
 
 pub async fn find_profile(db: &PgPool, id: &str) -> Result<Option<Profile>, sqlx::Error> {
@@ -142,6 +142,65 @@ pub async fn ask_changes(db: &PgPool, id: &str, reason: &str) -> Result<bool, sq
     .await?
     .rows_affected();
     Ok(rows > 0)
+}
+
+pub enum ShopEdit {
+    NoProfile,
+    /// Not an approved seller: waiting or rejected sellers use the registration form.
+    NotApproved,
+    Unchanged,
+    /// Changed: the account is waiting for the team again.
+    ToReview,
+}
+
+/// An approved seller changes the shop name or the place. A real change puts the account back in
+/// the queue and clears the team's earlier note.
+pub async fn edit_shop(
+    db: &PgPool,
+    id: &str,
+    shop: &ShopInput,
+    region_id: &str,
+) -> Result<ShopEdit, sqlx::Error> {
+    let mut tx = db.begin().await?;
+    let current: Option<(String, Option<String>, Option<String>, String)> = sqlx::query_as(
+        "SELECT p.account_status, p.region_id::text, p.town, COALESCE(s.display_name, '')
+         FROM profiles p JOIN seller_profiles s ON s.profile_id = p.id
+         WHERE p.id = $1::uuid AND p.role IN ('farmer', 'cooperative') FOR UPDATE OF p",
+    )
+    .bind(id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let Some((status, region, town, name)) = current else {
+        return Ok(ShopEdit::NoProfile);
+    };
+    if status != "active" {
+        return Ok(ShopEdit::NotApproved);
+    }
+    if region.as_deref() == Some(region_id)
+        && town.as_deref() == Some(shop.town.as_str())
+        && name == shop.display_name
+    {
+        return Ok(ShopEdit::Unchanged);
+    }
+    sqlx::query(
+        "UPDATE profiles SET region_id = $2::uuid, town = $3, account_status = 'pending',
+             updated_at = now() WHERE id = $1::uuid",
+    )
+    .bind(id)
+    .bind(region_id)
+    .bind(&shop.town)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query(
+        "UPDATE seller_profiles SET display_name = $2, review_note = NULL, updated_at = now()
+         WHERE profile_id = $1::uuid",
+    )
+    .bind(id)
+    .bind(&shop.display_name)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(ShopEdit::ToReview)
 }
 
 pub enum Edited {
