@@ -554,7 +554,14 @@
       "blockReason": "Pourquoi cet acheteur est-il bloqué ?",
       "reactivate": "Réactiver le vendeur",
       "unblock": "Débloquer l’acheteur",
-      "lead": "Toutes les personnes inscrites : agriculteurs, coopératives et acheteurs ayant confirmé leur téléphone."
+      "lead": "Toutes les personnes inscrites : agriculteurs, coopératives et acheteurs ayant confirmé leur téléphone.",
+      "col_name": "Nom",
+      "col_type": "Type",
+      "col_phone": "Téléphone",
+      "col_town": "Ville",
+      "col_joined": "Inscrit",
+      "col_activity": "Activité",
+      "col_status": "Statut"
     },
     "activity": {
       "title": "Activité",

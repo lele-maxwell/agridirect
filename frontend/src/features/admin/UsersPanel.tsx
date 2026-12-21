@@ -9,7 +9,9 @@ import { Text } from '../../components/Text';
 import { useAdminUsers, useSuspend, type UserKind } from '../../hooks/useAdminUsers';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
+import { useBreakpoint } from '../../theme/useBreakpoint';
 import { UserCard } from './UserCard';
+import { UsersTable } from './UsersTable';
 
 const KINDS: UserKind[] = ['all', 'farmer', 'cooperative', 'buyer', 'pending', 'suspended'];
 
@@ -20,6 +22,7 @@ export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) 
   const [search, setSearch] = useState('');
   const users = useAdminUsers(kind, search.trim(), true);
   const change = useSuspend();
+  const { isWeb } = useBreakpoint();
   const options: SelectOption<UserKind>[] = KINDS.map((k) => ({
     value: k,
     label: t(`admin.users.kind_${k}`),
@@ -48,14 +51,23 @@ export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) 
           {t('admin.users.empty')}
         </Text>
       ) : null}
-      {users.data?.map((u) => (
-        <UserCard
-          key={u.id}
-          user={u}
+      {users.data && isWeb ? (
+        <UsersTable
+          users={users.data}
           busy={change.isPending}
-          onChange={(suspend, reason) => change.mutate({ id: u.id, suspend, reason })}
+          onChange={(id, suspend, reason) => change.mutate({ id, suspend, reason })}
         />
-      ))}
+      ) : null}
+      {isWeb
+        ? null
+        : users.data?.map((u) => (
+            <UserCard
+              key={u.id}
+              user={u}
+              busy={change.isPending}
+              onChange={(suspend, reason) => change.mutate({ id: u.id, suspend, reason })}
+            />
+          ))}
     </>
   );
 }
