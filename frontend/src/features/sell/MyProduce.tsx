@@ -1,30 +1,36 @@
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '../../components/Button';
 import { StateNotice } from '../../components/StateNotice';
-import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
+import { unseenCount, useAlerts } from '../../hooks/useAlerts';
 import { useGo } from '../../hooks/useGo';
 import { useMyListings, useMyRequests, useOutboxSync, useQuota } from '../../hooks/useMyListings';
 import { useOnline } from '../../hooks/useOnline';
-import { useQueued } from './outbox/queue';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
-import { ListingActions } from './ListingActions';
+import { ListingCard } from './ListingCard';
+import { useQueued } from './outbox/queue';
 import { thisWeek } from './requestTime';
-import { ListingStatus } from './ListingStatus';
 
-// An approved seller's produce: a big Add button and their listings.
+// An approved seller's dashboard: Add produce, spaces left, buyer requests, alerts, top products.
 export function MyProduce() {
   const { t } = useTranslation();
   const go = useGo();
   const mine = useMyListings(true);
   const quota = useQuota(true);
   const requests = useMyRequests(true);
+  const alerts = useAlerts(true);
   const online = useOnline();
   const waiting = useQueued();
   useOutboxSync(true, online);
+  const fresh = unseenCount(alerts.data);
+  // The products buyers care about most: contact taps first, then views.
+  const top = [...(mine.data ?? [])]
+    .filter((l) => l.status === 'active')
+    .sort((a, b) => b.contact_taps - a.contact_taps || b.views - a.views)
+    .slice(0, 3);
   return (
     <View style={styles.box}>
       <Button label={t('sell.listing.add')} height={64} size={18} onPress={() => go('/sell/new')} />
@@ -36,21 +42,28 @@ export function MyProduce() {
           })}
         </Text>
       ) : null}
-      {requests.data ? (
-        <Pressable accessibilityRole="button" onPress={() => go('/sell/requests')} style={styles.requests}>
+      <View style={styles.links}>
+        {requests.data ? (
+          <Pressable accessibilityRole="button" onPress={() => go('/sell/requests')} style={styles.link}>
+            <Text size={15} weight={800}>
+              {t('sell.requests.title')}
+            </Text>
+            <Text size={13} muted>
+              {requests.data.length === 0
+                ? t('sell.requests.none')
+                : t('sell.requests.week', { count: thisWeek(requests.data.map((r) => r.created_at)) })}
+            </Text>
+          </Pressable>
+        ) : null}
+        <Pressable accessibilityRole="button" onPress={() => go('/alerts')} style={styles.link}>
           <Text size={15} weight={800}>
-            {t('sell.requests.title')}
+            {t('nav.alerts')}
           </Text>
           <Text size={13} muted>
-            {requests.data.length === 0
-              ? t('sell.requests.none')
-              : t('sell.requests.week', { count: thisWeek(requests.data.map((r) => r.created_at)) })}
+            {fresh > 0 ? t('sell.alertsNew', { count: fresh }) : t('sell.alertsNone')}
           </Text>
         </Pressable>
-      ) : null}
-      <Text size={19} weight={800} style={styles.heading}>
-        {t('sell.listing.mine')}
-      </Text>
+      </View>
       {waiting.length > 0 ? (
         <View style={styles.waiting}>
           <Text size={13} weight={800}>
@@ -66,44 +79,31 @@ export function MyProduce() {
           </Text>
         </View>
       ) : null}
+      <View style={styles.head}>
+        <Text size={19} weight={800}>
+          {t('sell.top')}
+        </Text>
+        <Pressable accessibilityRole="link" onPress={() => go('/sell/produce')}>
+          <Text size={14} weight={700} color={colors.primary}>
+            {t('sell.seeAll')}
+          </Text>
+        </Pressable>
+      </View>
       {mine.isPending ? <StateNotice kind="loading" /> : null}
       {mine.isError && !mine.data ? <StateNotice kind="error" onRetry={() => void mine.refetch()} /> : null}
-      {mine.data?.length === 0 ? (
+      {mine.data && mine.data.length === 0 ? (
         <Text size={14} muted>
           {t('sell.listing.none')}
         </Text>
       ) : null}
-      <View style={styles.grid}>
-        {mine.data?.map((l) => (
-          <View key={l.id} style={styles.card}>
-            <Pressable accessibilityRole="button" onPress={() => go(`/sell/${l.id}`)} style={styles.top}>
-              {l.photos[0] ? (
-                <Image
-                  source={{ uri: l.photos[0].url }}
-                  style={styles.thumb}
-                  accessibilityIgnoresInvertColors
-                />
-              ) : (
-                <View style={styles.thumb} />
-              )}
-              <View style={styles.info}>
-                <Text size={17} weight={700}>
-                  {l.title}
-                </Text>
-                <Text size={14} muted style={styles.qty}>
-                  {t(`unit.${l.unit}`, { count: l.quantity, n: l.quantity })}
-                </Text>
-                <ListingStatus status={l.status} needsConfirmation={l.needs_confirmation} />
-                {l.status === 'active' && l.needs_confirmation && l.team_reminded ? (
-                  <Text size={13} style={styles.reminded}>
-                    {t('sell.teamReminded')}
-                  </Text>
-                ) : null}
-              </View>
-              <Icon name="chevronRight" size={18} color={colors.muted} />
-            </Pressable>
-            <ListingActions listing={l} />
-          </View>
+      {mine.data && mine.data.length > 0 && top.length === 0 ? (
+        <Text size={14} muted>
+          {t('sell.noneLive')}
+        </Text>
+      ) : null}
+      <View style={styles.list}>
+        {top.map((l) => (
+          <ListingCard key={l.id} listing={l} actions={false} />
         ))}
       </View>
     </View>
@@ -112,37 +112,27 @@ export function MyProduce() {
 
 const styles = StyleSheet.create({
   box: { marginTop: 6, marginBottom: 20 },
-  heading: { marginTop: 22, marginBottom: 10 },
-  requests: {
-    backgroundColor: colors.white,
-    borderRadius: radii.hero,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 14,
-    marginTop: 14,
-  },
-  reminded: { marginTop: 4, color: colors.warning },
   spaces: { marginTop: 12, color: colors.textSecondary },
   full: { marginTop: 12, color: colors.warning },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  thumb: { width: 64, height: 64, borderRadius: radii.input, backgroundColor: colors.softFill },
-  info: { flex: 1 },
-  card: {
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 },
+  link: {
     flexGrow: 1,
-    flexBasis: 360,
+    flexBasis: 240,
     backgroundColor: colors.white,
     borderRadius: radii.hero,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 14,
+    cursor: 'pointer',
   },
-  qty: { marginTop: 3, marginBottom: 4 },
-  waiting: {
-    backgroundColor: colors.softFill,
-    borderRadius: radii.hero,
-    padding: 14,
-    marginTop: 14,
+  head: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginTop: 24,
+    marginBottom: 10,
   },
+  list: { gap: 10 },
+  waiting: { backgroundColor: colors.softFill, borderRadius: radii.hero, padding: 14, marginTop: 14 },
   waitingRow: { marginTop: 4 },
 });

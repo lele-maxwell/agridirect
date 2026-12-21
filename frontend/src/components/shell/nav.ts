@@ -7,7 +7,7 @@ export interface NavItem {
     | 'prices'
     | 'sell'
     | 'dashboard'
-    | 'add'
+    | 'myProduce'
     | 'market'
     | 'alerts'
     | 'overview'
@@ -32,7 +32,7 @@ export const buyerNav: NavItem[] = [
 // A signed-in farmer or cooperative sees this instead, as in the prototype's Farmer frames.
 export const sellerNav: NavItem[] = [
   { key: 'dashboard', icon: 'dash', path: '/sell' },
-  { key: 'add', icon: 'add', path: '/sell/new' },
+  { key: 'myProduce', icon: 'list', path: '/sell/produce' },
   { key: 'market', icon: 'grid', path: '/produce' },
   { key: 'alerts', icon: 'bell', path: '/alerts' },
 ];
@@ -61,7 +61,11 @@ export const isSellerRole = (role?: string | null) => role === 'farmer' || role 
 export function activeNav(seller: boolean, segments: string[]): string {
   const page = segments[1] ?? 'home';
   if (!seller) return page;
-  if (page === 'sell') return segments[2] === 'new' ? 'add' : 'dashboard';
+  if (page === 'sell') {
+    const sub = segments[2];
+    if (sub === undefined || sub === 'requests') return 'dashboard';
+    return sub === 'account' ? '' : 'myProduce';
+  }
   if (page === 'produce' || page === 'listing' || page === 'seller') return 'market';
   return page === 'alerts' ? 'alerts' : '';
 }

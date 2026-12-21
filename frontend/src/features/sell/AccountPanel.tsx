@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../components/Button';
-import { Sheet } from '../../components/Sheet';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useAuth } from '../../auth/AuthProvider';
@@ -15,11 +14,10 @@ import { useMyListings } from '../../hooks/useMyListings';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { MyProduce } from './MyProduce';
-import { RegisterForm } from './RegisterForm';
 import { clearPhotosPending, photosPending } from './register/draft';
 import { RegisterPhotos } from './register/RegisterPhotos';
 import { RegisterWizard } from './register/RegisterWizard';
-import { SellerMedia } from './SellerMedia';
+import { SignOut } from './SignOut';
 import { needsWelcome, Welcome } from './Welcome';
 
 // Signed in: register (first time), wait for approval, or see the account.
@@ -28,8 +26,6 @@ export function AccountPanel() {
   const auth = useAuth();
   const go = useGo();
   const me = useMe();
-  const [confirming, setConfirming] = useState(false);
-  const [editing, setEditing] = useState(false);
   const [welcomed, setWelcomed] = useState(false);
   const [photosDone, setPhotosDone] = useState(false);
   const mine = me.data?.profile;
@@ -70,22 +66,6 @@ export function AccountPanel() {
 
   const status = profile?.account_status;
   const fixable = !isBuyer && (status === 'pending' || status === 'rejected');
-  if (editing && profile && fixable) {
-    return (
-      <RegisterForm
-        initial={{
-          kind: profile.role === 'cooperative' ? 'cooperative' : 'farmer',
-          full_name: profile.full_name,
-          display_name: profile.display_name ?? '',
-          region: profile.region ?? 'west',
-          town: profile.town ?? '',
-          cooperative: profile.cooperative ?? undefined,
-        }}
-        onCancel={() => setEditing(false)}
-        onSaved={() => setEditing(false)}
-      />
-    );
-  }
   // A seller with no listing yet sees the first steps once per sign-in: right after registering
   // (waiting for approval) and when signing in later.
   const live = status === 'active' || status === 'pending';
@@ -130,7 +110,7 @@ export function AccountPanel() {
           label={t(status === 'rejected' ? 'sell.edit.again' : 'sell.edit.open')}
           variant="secondary"
           style={styles.gapBottom}
-          onPress={() => setEditing(true)}
+          onPress={() => go('/sell/account')}
         />
       ) : null}
       {isBuyer ? (
@@ -138,48 +118,11 @@ export function AccountPanel() {
           {t('sell.buyerNote')}
         </Text>
       ) : null}
-      {profile && !isBuyer && status !== 'suspended' ? <SellerMedia profile={profile} /> : null}
       {status === 'active' && !isBuyer ? <MyProduce /> : null}
-      <View style={styles.card}>
-        {profile ? (
-          <>
-            <Text size={13} muted>
-              {t(isBuyer ? 'sell.buyerName' : 'sell.shop')}
-            </Text>
-            <Text size={17} weight={700}>
-              {profile.full_name}
-            </Text>
-          </>
-        ) : null}
-        <Text size={13} muted style={profile ? styles.gap : undefined}>
-          {t('sell.phone')}
-        </Text>
-        <Text size={17} weight={700}>
-          {auth.user?.phone}
-        </Text>
-        <Text size={13} muted style={styles.gap}>
-          {t('sell.status')}
-        </Text>
-        <Text size={15} weight={700} style={styles.statusText}>
-          {status ? t(`sell.account_${status}`) : t('sell.team')}
-        </Text>
-      </View>
       {isAdmin ? (
         <Button label={t('admin.open')} style={styles.gapBottom} onPress={() => go('/admin')} />
       ) : null}
-      <Button label={t('sell.signOut')} variant="secondary" onPress={() => setConfirming(true)} />
-      <Sheet visible={confirming} onClose={() => setConfirming(false)} title={t('sell.signOutTitle')}>
-        <Text size={14} muted style={styles.lead}>
-          {t('sell.signOutText')}
-        </Text>
-        <Button label={t('sell.signOut')} variant="danger" onPress={auth.signOut} />
-        <Button
-          label={t('sell.stay')}
-          variant="secondary"
-          style={styles.gapTop}
-          onPress={() => setConfirming(false)}
-        />
-      </Sheet>
+      {isBuyer || !profile ? <SignOut /> : null}
     </>
   );
 }

@@ -62,7 +62,7 @@ export function BarActions({ size }: { size: number }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('bar.account', { name: nav.shop })}
-          onPress={() => go('/sell')}
+          onPress={() => go('/sell/account')}
           style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}
         >
           <Text size={size > 36 ? 14 : 12} weight={800} color={colors.white}>

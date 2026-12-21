@@ -98,6 +98,7 @@ export function ListingActions({ listing, stacked = false }: { listing: ApiMyLis
             }
             height={stacked ? 52 : 40}
             size={stacked ? 15 : 13}
+            style={stacked ? undefined : styles.cell}
             disabled={busy || !online}
             onPress={() => run(a)}
           />
@@ -107,6 +108,7 @@ export function ListingActions({ listing, stacked = false }: { listing: ApiMyLis
           variant="danger"
           height={stacked ? 52 : 40}
           size={stacked ? 15 : 13}
+          style={stacked ? undefined : styles.cell}
           disabled={busy || !online}
           onPress={() => setAsking(true)}
         />
@@ -134,7 +136,8 @@ function Problem({ error }: { error: Error }) {
 
 const styles = StyleSheet.create({
   box: { marginTop: 12 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  cell: { flexGrow: 1, flexBasis: '45%' },
   stack: { gap: 10, marginTop: 4 },
   note: { marginTop: 8 },
   ask: { marginBottom: 4 },

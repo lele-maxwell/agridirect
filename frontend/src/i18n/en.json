@@ -25,7 +25,8 @@
     "review": "Review",
     "users": "Users",
     "reports": "Reports",
-    "more": "More"
+    "more": "More",
+    "myProduce": "My produce"
   },
   "bar": {
     "notifications": "Notifications",
@@ -498,7 +499,25 @@
       "views": "Views"
     },
     "hello": "Hello, {{name}}",
-    "signedInAs": "Signed in as {{name}}"
+    "signedInAs": "Signed in as {{name}}",
+    "top": "Top products",
+    "seeAll": "See all",
+    "noneLive": "No live produce yet.",
+    "alertsNew_one": "{{count}} new",
+    "alertsNew_other": "{{count}} new",
+    "alertsNone": "Nothing new",
+    "produce": {
+      "search": "Search",
+      "searchHint": "Search my produce",
+      "filter": "Show",
+      "noMatch": "No produce matches.",
+      "filter_all": "All",
+      "filter_active": "Live",
+      "filter_pending_review": "Waiting",
+      "filter_draft": "Draft",
+      "filter_paused": "Paused",
+      "filter_ended": "Ended"
+    }
   },
   "admin": {
     "open": "Review new sellers",

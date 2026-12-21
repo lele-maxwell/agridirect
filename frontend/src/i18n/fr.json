@@ -25,7 +25,8 @@
     "review": "Vérifier",
     "users": "Utilisateurs",
     "reports": "Signalements",
-    "more": "Plus"
+    "more": "Plus",
+    "myProduce": "Mes produits"
   },
   "bar": {
     "notifications": "Notifications",
@@ -498,7 +499,25 @@
       "views": "Vues"
     },
     "hello": "Bonjour, {{name}}",
-    "signedInAs": "Connecté en tant que {{name}}"
+    "signedInAs": "Connecté en tant que {{name}}",
+    "top": "Produits phares",
+    "seeAll": "Tout voir",
+    "noneLive": "Aucun produit en ligne pour l'instant.",
+    "alertsNew_one": "{{count}} nouvelle",
+    "alertsNew_other": "{{count}} nouvelles",
+    "alertsNone": "Rien de nouveau",
+    "produce": {
+      "search": "Rechercher",
+      "searchHint": "Rechercher dans mes produits",
+      "filter": "Afficher",
+      "noMatch": "Aucun produit ne correspond.",
+      "filter_all": "Tous",
+      "filter_active": "En ligne",
+      "filter_pending_review": "En attente",
+      "filter_draft": "Brouillon",
+      "filter_paused": "En pause",
+      "filter_ended": "Terminés"
+    }
   },
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",

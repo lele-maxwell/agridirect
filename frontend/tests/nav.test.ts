@@ -15,8 +15,11 @@ describe('seller navigation', () => {
   });
   it('marks the right item on for a seller', () => {
     expect(activeNav(true, ['[lang]', 'sell'])).toBe('dashboard');
-    expect(activeNav(true, ['[lang]', 'sell', '[id]'])).toBe('dashboard');
-    expect(activeNav(true, ['[lang]', 'sell', 'new'])).toBe('add');
+    expect(activeNav(true, ['[lang]', 'sell', '[id]'])).toBe('myProduce');
+    expect(activeNav(true, ['[lang]', 'sell', 'new'])).toBe('myProduce');
+    expect(activeNav(true, ['[lang]', 'sell', 'produce'])).toBe('myProduce');
+    expect(activeNav(true, ['[lang]', 'sell', 'account'])).toBe('');
+    expect(activeNav(true, ['[lang]', 'sell', 'requests'])).toBe('dashboard');
     expect(activeNav(true, ['[lang]', 'produce'])).toBe('market');
     expect(activeNav(true, ['[lang]', 'listing', '[id]'])).toBe('market');
     expect(activeNav(true, ['[lang]', 'alerts'])).toBe('alerts');
