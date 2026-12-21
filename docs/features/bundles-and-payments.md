@@ -1,0 +1,255 @@
+# Feature: Bundles and Mobile Money payments
+
+**Status:** approved (design only, nothing is built yet)
+**Date:** 2026-12-21
+
+## Who needs it and why
+
+Every seller gets **10 free listings with no time limit** (the number is set in Platform rules). A seller who
+needs more can buy a **bundle: 5 extra listings for 30 days, 1,000 XAF**, paid with MTN MoMo or Orange Money.
+The bundle is the only thing sold in the app. Buyers never pay through AgriDirect, and the app never touches
+the payment for produce.
+
+The three numbers (5 listings, 1,000 XAF, 30 days) are settings in Platform rules, not fixed in the code.
+
+## The rules in plain words
+
+- A seller's limit is **10 free + 5 for each bundle that is still valid**.
+- A seller can buy more than one bundle. Each one runs for its own 30 days from the moment the payment is
+  confirmed, and each adds 5 listings while it runs.
+- Buying again before a bundle ends starts a **new** 30-day bundle; it does not extend the old one.
+- A bundle is added only after the payment is confirmed. A payment that is pending, failed, cancelled or
+  expired adds nothing.
+- The seller's own limit set by the team (the per-seller override) still wins over all of this.
+
+## What the user does (step by step)
+
+**Seller buys a bundle**
+
+1. The seller reaches the limit (or taps "Get more" on the dashboard, or the free-listings-left line). A
+   sheet shows "5 more listings for 30 days, 1,000 XAF".
+2. The seller chooses **MTN MoMo** or **Orange Money** and types the number that will pay (a Cameroon number;
+   the app checks it looks right before sending).
+3. The seller taps **Pay 1,000 XAF**. The screen says "Check your phone and enter your PIN". It shows a
+   waiting state for up to two minutes.
+4. On the phone the seller approves the payment with their Mobile Money PIN. This step happens in the
+   operator's own prompt, outside the app.
+5. The screen changes to "Done: 5 more listings until 20 Jan". The dashboard count updates. An Alerts line
+   confirms the same ("Your bundle is active until …").
+6. If the seller closes the app after step 3, nothing is lost: the result still arrives by webhook, the bundle
+   is added, and the Alerts line is there next time.
+
+**Seller when a bundle is ending**
+
+1. Three days before the end an Alerts line says "Your bundle ends on …". On the day it ends, the limit drops
+   back by 5. If the seller now has more live listings than the limit, the **newest listings above the limit
+   are paused** (hidden from buyers, never deleted). The seller can pause others themselves, or buy another
+   bundle, and the paused ones can be turned back on.
+
+**Admin**
+
+1. More > Bundles & payments lists every purchase: seller, date, amount, operator, status (confirmed, pending,
+   failed, expired), and the end date. A line at the top shows the total confirmed and the number of active
+   bundles. A short "Paid but not added" list (should always be empty) shows anything that needs attention.
+2. The three numbers (extra listings, price, days) are changed in Platform rules.
+
+## What is shown (screens, in English and French)
+
+- Seller: the bundle sheet (offer, operator choice, phone, Pay button), the waiting screen, the success and
+  failure screens, the dashboard line "You have N of M listings left (bundle until …)", Alerts lines for
+  "Bundle active" and "Bundle ends soon", and the "paused because the bundle ended" note on a listing.
+- Admin: the Bundles & payments list and totals.
+- Failure messages in plain words for each case in the table below.
+
+## How the payment works, step by step (the flow)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant S as Seller (app)
+  participant A as AgriDirect API
+  participant N as Notch Pay
+  participant P as Seller's phone (MTN or Orange)
+  S->>A: Buy a bundle (operator, phone), with the seller's sign-in token
+  A->>A: Check the seller, the amount from Platform rules, and the phone format
+  A->>A: Save a purchase with status "pending" and our own unique reference
+  A->>N: POST /payments (amount, XAF, reference, customer)
+  N-->>A: Payment created (status pending)
+  A->>N: POST /payments/{reference} (channel cm.mtn or cm.orange, phone)
+  N-->>A: Accepted (status processing)
+  A-->>S: "Check your phone" (purchase id)
+  N->>P: Prompt to confirm with PIN
+  P-->>N: Seller approves (or refuses, or does nothing)
+  N->>A: Webhook payment.complete (signed)
+  A->>A: Verify the signature, then check the payment with GET /payments/{reference}
+  A->>A: Check amount and reference match, mark paid, create the bundle (30 days)
+  A-->>N: 200 OK
+  S->>A: Asks "how did it go?" every few seconds
+  A-->>S: Confirmed: 5 more listings until 20 Jan
+```
+
+### The same steps, explained
+
+1. **Start.** The seller's request carries the sign-in token, so the API knows who is buying. The price, the
+   number of listings and the days come from **Platform rules on the server**, never from the app, so the
+   amount cannot be changed by the person paying.
+2. **Our own record first.** Before asking Notch Pay for anything, the API saves a purchase row with status
+   `pending` and a unique reference of our own (for example `bndl_<uuid>`). This is what makes a repeated
+   webhook harmless and what lets us find the payment later.
+3. **Create, then process.** Notch Pay's flow has two calls. The first creates the payment (it is `pending`).
+   The second names the channel (`cm.mtn` or `cm.orange`) and the phone, which sends the prompt to the
+   customer's phone (the payment becomes `processing`).
+4. **The seller approves on the phone.** This is the operator's own screen or USSD prompt. It takes about
+   5 to 20 seconds for MTN and 10 to 30 for Orange according to the documentation. The app only shows a
+   waiting screen; it never sees the PIN.
+5. **The webhook is the answer.** Notch Pay calls our public endpoint with `payment.complete`,
+   `payment.failed`, `payment.canceled` or `payment.expired`. The API **verifies the signature** (below)
+   before it believes anything in the message.
+6. **Double check, then add the bundle.** After the signature is valid, the API still asks Notch Pay for the
+   payment (`GET /payments/{reference}`) and only continues if the status there is `complete`, the amount is
+   exactly what we asked for and the reference is one of ours. Then, in one database transaction, it marks
+   the purchase paid and creates the bundle with its start and end date.
+7. **The app learns the result.** While the waiting screen is open the app asks the API for the purchase's
+   status every few seconds. The API only reads our own database, so this is cheap. When the status changes
+   the screen changes.
+8. **Safety net.** A background job (the API already runs scheduled jobs with a lock) looks at purchases that
+   are still `pending` after 2 minutes and asks Notch Pay for their status. So a missed or late webhook, or a
+   slow network, never loses a paid bundle. Purchases still unpaid after 10 minutes become `expired`.
+
+### Payment status of a purchase
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: seller taps Pay
+  pending --> processing: phone prompt sent
+  processing --> paid: webhook or status check says complete
+  processing --> failed: refused, no money, wrong number
+  processing --> expired: nothing after 10 minutes
+  pending --> expired: nothing after 10 minutes
+  paid --> [*]: bundle created, valid 30 days
+  failed --> [*]
+  expired --> [*]
+```
+
+A purchase never goes backwards. A `paid` purchase is created exactly once, even if the webhook arrives
+several times.
+
+### How the webhook is made safe
+
+- **Signature.** Notch Pay signs the message with HMAC-SHA256 and sends the result in the `X-Notch-Signature`
+  header. The API computes the same value over the **raw request body, unchanged**, with the webhook hash key,
+  and compares the two in constant time. A message that does not match is refused and logged, and nothing
+  changes. (Parsing the JSON first and signing the result would break the check, so the raw bytes are kept.)
+- **Repeats.** Notch Pay retries a webhook several times if we do not answer 200, so each event id is stored
+  once; a repeated event is answered 200 and ignored.
+- **Fast answer.** The endpoint answers 200 quickly and does the work in the same transaction; it never waits
+  for the seller or for another call.
+- **Never trust the message alone.** The status check in step 6 means a forged or out-of-date message cannot
+  add a bundle.
+
+### What can go wrong, and what the seller sees
+
+| Case | What happens | What the seller sees |
+| --- | --- | --- |
+| Wrong or unregistered number | Notch Pay refuses at once | "This number is not registered for Mobile Money. Check it and try again." |
+| Not enough money | Payment fails | "Not enough balance. Nothing was charged." |
+| Seller refuses or ignores the prompt | Cancelled or expires | "The payment was not approved. Nothing was charged." with a Try again button |
+| Phone off, no network | Times out | "We did not get an answer. If money left your account, it appears in Alerts within a few minutes; if not, try again." |
+| App closed during payment | Webhook still arrives | Next time: Alerts line "Your bundle is active" |
+| Webhook lost | The safety-net job asks Notch Pay | Same as above, a few minutes later |
+| Webhook sent twice | Second one ignored | Nothing, one bundle only |
+| Seller taps Pay twice | Second tap is refused while a purchase is pending | "A payment is already waiting for your approval." |
+| Operator or Notch Pay down | The API cannot reach it | "Payments are not available now. Try again later." Nothing is charged. |
+| Amount in the message is wrong | Refused and logged for the team | The purchase stays unconfirmed; the team sees it |
+
+If money was taken but no bundle was added (the one case that should never happen), the admin's "Paid but not
+added" list shows it, and the team adds the bundle by hand or refunds through Notch Pay. Refunds are never
+automatic and take 5 to 7 business days according to Notch Pay.
+
+## What is stored
+
+New tables (one migration when built; money is whole XAF):
+
+- `bundle_purchases`: `id`, `seller_id`, `reference` (unique, ours), `provider` (`notchpay`), `channel`
+  (`cm.mtn` or `cm.orange`), `amount`, `slots`, `days`, `status` (`pending`, `processing`, `paid`, `failed`,
+  `expired`), `provider_ref`, `phone_last3` (only the last three digits, for support), `created_at`,
+  `paid_at`, `starts_at`, `ends_at`.
+- `payment_events`: `event_id` (unique), `type`, `received_at`, `purchase_id`. Used to ignore repeats and to
+  show the team what arrived. The raw body is not kept.
+- Platform rules gains three numbers: `bundle_slots` (default 5), `bundle_price` (default 1000),
+  `bundle_days` (default 30). The activity log records a bundle purchase and any manual fix by the team.
+
+The seller's **limit** is worked out when needed: the free limit (or the per-seller override), plus the sum of
+`slots` of purchases that are `paid` and not yet past `ends_at`. Nothing is stored for the limit itself, so it
+can never be out of step with the purchases.
+
+The full phone number is **never stored** and never written to the log. Notch Pay receives it to send the
+prompt; our database keeps only the last three digits. The API keys and the webhook hash key are secrets:
+they live in `.env` and the server environment, never in the repository, and they are never sent to the app.
+
+## API (when built)
+
+| Call | Who | What it does |
+| --- | --- | --- |
+| `GET /api/v1/bundles/offer` | Seller | The current offer (slots, price, days) from Platform rules |
+| `POST /api/v1/bundles/purchases` | Seller | Starts a purchase (operator, phone). Refused if one is already waiting |
+| `GET /api/v1/bundles/purchases/{id}` | Seller | The status of one of the seller's own purchases |
+| `POST /api/v1/webhooks/notchpay` | Notch Pay | Signed webhook; no sign-in, the signature is the proof |
+| `GET /api/v1/admin/bundles` | Admin | All purchases and the totals |
+
+The layers stay as in the rest of the API: route, handler, service, repository. The provider sits behind a
+small interface (`create`, `charge`, `verify`, `check_signature`) in its own file, with a fake used in tests.
+
+## Testing without real money
+
+- The Notch Pay **sandbox** is used for everything until go-live: test keys (they start with `pk_test_`) and
+  test phone numbers, which are published fake numbers. Never a real number.
+  - MTN success `+237670000000`, insufficient funds `…001`, failure `…002`, timeout `…003`, cancelled `…004`.
+  - Orange success `+237690000000` (the same pattern, only the success number is documented).
+- Notch Pay warns that its fraud detection is also on in the sandbox: use a different test number for
+  different tests rather than one number for everything.
+- Unit tests cover the rules with no network: the limit calculation, the 30-day end date, the signature check
+  (good, wrong, changed body), the repeated event, the amount mismatch, the status steps.
+- A browser test with a fake provider covers the screens: waiting, success, failure and app closed.
+- One real small payment on the live account is the last step before launch.
+
+## Things to confirm against the sandbox
+
+The public pages disagree on a few details. They are checked with one real sandbox call at the start of the build
+and the answer is written into the code comments:
+
+1. Which field holds the reference in the "create" response (`transaction.reference` or `transaction.trxref`).
+2. Whether the phone goes in `data.phone` or `data.account_number` when charging.
+3. The exact name of the key used for the signature (hash key or webhook secret) and the status code for a
+   bad signature.
+4. How the live key is named, and whether the sandbox uses another address.
+
+## To confirm with Notch Pay before launch (not in the public pages)
+
+- The fee per payment (and whether a 1,000 XAF payment has a minimum or fixed fee).
+- How many days until the money reaches AgriDirect's account, and which account (bank or Mobile Money).
+- The business documents needed to switch to a live account (the pages only say there is a verification of
+  one to two business days).
+
+## Works offline? How?
+
+Paying needs a connection: the app says so plainly if it is offline and keeps the Pay button off. The result
+of a started payment does not need the app to stay open (the webhook does the work). Everything else about
+bundles (the offer, the limit) is cached like other seller data.
+
+## Out of scope
+
+- Automatic refunds and invoices or receipts (the confirmation line in Alerts is the record for now).
+- Card payments, other operators, other countries, other currencies.
+- Subscriptions that renew by themselves: every bundle is bought on purpose.
+- Discounts and coupons, different bundle sizes (one offer, with its three numbers changeable).
+- Paying for produce between buyer and seller.
+- SMS receipts (waits for the SMS provider).
+
+## Open questions
+
+1. When a bundle ends and the seller has too many live listings, the design pauses the **newest** ones above
+   the limit. Is that the right rule, or should the seller choose which stay live (more work, more screens)?
+2. Should the three-days-before warning also go by SMS once the SMS provider exists?
+3. The free limit (10, or 5?) is a Platform rules number and can be changed at any time; the starting value is
+   still to be confirmed.

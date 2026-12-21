@@ -57,7 +57,8 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Lighter seller dashboard, My account page behind the avatar, My produce page with search and filters (`docs/features/seller-account-and-produce.md`)
 - [x] Seller registration wizard: Step X of Y, phone check last, photo step after (`docs/features/register-wizard.md`)
 - [x] Branded sign-in: AgriDirect-themed Keycloak pages, phone typed in the app, seller sign in like the prototype, first steps for sellers with no listing (`docs/features/branded-sign-in.md`)
-- [ ] Choose the Mobile Money provider; bundles
+- [x] Mobile Money provider chosen: Notch Pay (`docs/architecture/decisions/0005-notch-pay-for-mobile-money.md`)
+- [ ] Bundles with Mobile Money: 5 extra listings for 30 days, 1,000 XAF (design: `docs/features/bundles-and-payments.md`; not built)
 
 ## Phase 5 – Hardening and pilot
 
