@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { SelectPill, type SelectOption } from '../../components/SelectPill';
+import { Chips } from '../../components/Chips';
+import type { SelectOption } from '../../components/SelectPill';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useAdminReports, useHandleReport } from '../../hooks/useAdminReports';
@@ -26,7 +27,7 @@ export function ReportsPanel() {
   return (
     <>
       <View style={styles.tabs}>
-        <SelectPill label={t('admin.tabs')} value={tab} options={tabs} onChange={setTab} />
+        <Chips label={t('admin.tabs')} value={tab} options={tabs} onChange={setTab} />
       </View>
       {reports.isPending ? <StateNotice kind="loading" /> : null}
       {reports.isError ? <StateNotice kind="error" onRetry={() => void reports.refetch()} /> : null}

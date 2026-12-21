@@ -4,7 +4,8 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import type { ApiListingReview } from '../../api/types';
 import { Button } from '../../components/Button';
-import { SelectPill, type SelectOption } from '../../components/SelectPill';
+import { Chips } from '../../components/Chips';
+import type { SelectOption } from '../../components/SelectPill';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useAdminListings, useReviewListing } from '../../hooks/useMyListings';
@@ -27,7 +28,7 @@ export function ListingQueue({ initialTab = 'pending_review' }: { initialTab?: T
   return (
     <>
       <View style={styles.tabs}>
-        <SelectPill label={t('admin.tabs')} value={tab} options={tabs} onChange={setTab} />
+        <Chips label={t('admin.tabs')} value={tab} options={tabs} onChange={setTab} />
       </View>
       {listings.isPending ? <StateNotice kind="loading" /> : null}
       {listings.isError ? <StateNotice kind="error" onRetry={() => void listings.refetch()} /> : null}

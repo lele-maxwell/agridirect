@@ -35,7 +35,7 @@ The owner wants the web to use the screen better than the prototype's single col
 | **Reports**: cards in two columns | One narrow column |
 | **More**: a list with counts and arrows (Market prices, Post an update, Bundles and payments, Stale listings, Activity log, Categories and regions, Platform rules) and **Log out** | Not there |
 
-Built from this, in order, after the seller steps: (6) the admin header navigation with counts and the page frame at full width; (7) the Overview band and attention cards; (8) Review with the All / Sellers / Listings chips in two columns; (9) Users as a table on web (cards on phone); (10) Reports in two columns; (11) More, listing only what exists (Stale listings, Buyer requests, Activity log) and Log out. The prototype's Market prices, Post an update, Bundles and payments, Categories and regions and Platform rules are other roadmap items and are not drawn until they are built. "Good morning, [name]" uses the name from the sign-in when there is one and plain "Good morning" when there is not.
+Built from this (all six done, see "Admin screens built" below), in order, after the seller steps: (6) the admin header navigation with counts and the page frame at full width; (7) the Overview band and attention cards; (8) Review with the All / Sellers / Listings chips in two columns; (9) Users as a table on web (cards on phone); (10) Reports in two columns; (11) More, listing only what exists (Stale listings, Buyer requests, Activity log) and Log out. The prototype's Market prices, Post an update, Bundles and payments, Categories and regions and Platform rules are other roadmap items and are not drawn until they are built. "Good morning, [name]" uses the name from the sign-in when there is one and plain "Good morning" when there is not.
 
 ## Photos for produce
 Sellers can already add up to 5 photos to each listing (the Photos strip in Add produce and in editing, compressed before upload; they wait in the outbox when offline, `docs/features/phase-3-sign-in-and-contact.md` step 4). This stays. The rows and the Manage page show the first photo.
@@ -51,3 +51,14 @@ The admin frames (their own sidebar layout), a bundles page, and a second langua
 ## Open questions
 - **Views:** count page opens per listing (a small new counter, shown only to the seller and admins), or leave "Views" out of the Manage page for now?
 - **Alerts:** build the Alerts list now from what the app already knows (confirm a listing, waiting for review, approved, free listings left, team reminders), without history and push messages, or keep the tab out until Web Push exists?
+
+## Admin screens built
+
+The admin pages are now routes with their own header (Overview, Review with a red count, Users, Reports
+with a red count, More) and, on a phone, the same five as bottom tabs. Overview is the dark green band
+with the six numbers plus "Needs your attention" cards; Review shows waiting sellers and listings in two
+columns with All, Sellers and Listings chips; Users is a table on web (tap a row for Suspend or Block)
+and cards on a phone; Reports is two columns; More lists Stale listings, Buyer requests and the Activity
+log, with Log out. The greeting has no name because the sign-in token carries only the phone and role.
+Not drawn because they are not built yet: Market prices, Post an update, Bundles and payments,
+Categories and regions, Platform rules.

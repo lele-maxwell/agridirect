@@ -79,7 +79,7 @@ export const adminStyles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   error: { color: colors.danger, marginBottom: 12 },
-  chips: { alignItems: 'flex-start', marginBottom: 14 },
+  chips: { marginBottom: 14 },
 });
 
 const styles = StyleSheet.create({

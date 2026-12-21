@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Field } from '../../components/Field';
-import { SelectPill, type SelectOption } from '../../components/SelectPill';
+import { Chips } from '../../components/Chips';
+import type { SelectOption } from '../../components/SelectPill';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useAdminUsers, useSuspend, type UserKind } from '../../hooks/useAdminUsers';
@@ -30,7 +31,7 @@ export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) 
   return (
     <>
       <View style={styles.chips}>
-        <SelectPill label={t('admin.users.show')} value={kind} options={options} onChange={setKind} />
+        <Chips label={t('admin.users.show')} value={kind} options={options} onChange={setKind} />
       </View>
       <Field
         label={t('admin.users.search')}
@@ -73,7 +74,7 @@ export function UsersPanel({ initialKind = 'all' }: { initialKind?: UserKind }) 
 }
 
 const styles = StyleSheet.create({
-  chips: { alignItems: 'flex-start', marginBottom: 14 },
+  chips: { marginBottom: 14 },
   error: { color: colors.danger, marginBottom: 12 },
   empty: {
     textAlign: 'center',

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
-import { SelectPill, type SelectOption } from '../../components/SelectPill';
+import { Chips } from '../../components/Chips';
+import type { SelectOption } from '../../components/SelectPill';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useAdminListings, useReviewListing } from '../../hooks/useMyListings';
@@ -35,7 +36,7 @@ export function ReviewScreen() {
   return (
     <AdminPage title={t('admin.title')} lead={t('admin.lead')}>
       <View style={adminStyles.chips}>
-        <SelectPill label={t('admin.tabs')} value={show} options={options} onChange={setShow} />
+        <Chips label={t('admin.tabs')} value={show} options={options} onChange={setShow} />
       </View>
       {show === 'sellers' ? <SellersQueue /> : null}
       {show === 'listings' ? <ListingQueue /> : null}

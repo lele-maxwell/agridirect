@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { SelectPill, type SelectOption } from '../../components/SelectPill';
+import { Chips } from '../../components/Chips';
+import type { SelectOption } from '../../components/SelectPill';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useAdminSellers, useReview } from '../../hooks/useSeller';
@@ -24,7 +25,7 @@ export function SellersQueue() {
   return (
     <>
       <View style={adminStyles.chips}>
-        <SelectPill label={t('admin.tabs')} value={tab} options={tabs} onChange={setTab} />
+        <Chips label={t('admin.tabs')} value={tab} options={tabs} onChange={setTab} />
       </View>
       {sellers.isPending ? <StateNotice kind="loading" /> : null}
       {sellers.isError ? <StateNotice kind="error" onRetry={() => void sellers.refetch()} /> : null}
