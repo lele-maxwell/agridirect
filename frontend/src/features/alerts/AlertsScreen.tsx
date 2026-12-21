@@ -21,6 +21,7 @@ import { ComingSoon } from '../soon/ComingSoon';
 
 function line(a: ApiAlert, t: TFunction): string {
   const title = a.title ?? t('alerts.noTitle');
+  if (a.kind === 'update') return t('alerts.update', { title });
   if (a.kind === 'request')
     return t(`alerts.request_${a.detail === 'call' ? 'call' : 'whatsapp'}`, { who: a.who, title });
   return t(`alerts.${a.kind}`, { title });
@@ -70,6 +71,11 @@ export function AlertsScreen() {
                   <Text size={15} weight={isNew ? 800 : 600}>
                     {line(a, t)}
                   </Text>
+                  {a.kind === 'update' ? (
+                    <Text size={14} style={styles.body}>
+                      {a.detail}
+                    </Text>
+                  ) : null}
                   <Text size={13} muted>
                     {formatAge(sentAt(a.at), lang)}
                   </Text>
@@ -95,6 +101,7 @@ const styles = StyleSheet.create({
   },
   new: { borderColor: colors.primary },
   text: { gap: 3 },
+  body: { lineHeight: 21 },
   empty: {
     textAlign: 'center',
     padding: 22,

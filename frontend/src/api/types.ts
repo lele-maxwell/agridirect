@@ -180,7 +180,7 @@ export interface ApiMyListing extends ApiListingInput {
 }
 
 export interface ApiAlert {
-  kind: 'request' | 'rejected' | 'confirm' | 'team_reminder';
+  kind: 'request' | 'rejected' | 'confirm' | 'team_reminder' | 'update';
   detail: string;
   who: string;
   title: string | null;

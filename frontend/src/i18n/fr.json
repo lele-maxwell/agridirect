@@ -628,7 +628,9 @@
       "action_region_on": "Région activée",
       "action_region_off": "Région désactivée",
       "action_price_set": "Prix défini",
-      "action_price_clear": "Prix supprimé"
+      "action_price_clear": "Prix supprimé",
+      "action_update_post": "Actualité publiée",
+      "action_update_remove": "Actualité retirée"
     },
     "coop": {
       "certSent": "Photo du certificat envoyée",
@@ -758,6 +760,18 @@
       "problem_price": "Saisissez un prix entier supérieur à 0.",
       "problem_market": "Saisissez le nom du marché.",
       "problem_failed": "Cela n'a pas marché. Réessayez."
+    },
+    "update": {
+      "lead": "Un message pour tous les vendeurs. Il apparaît dans leurs alertes pendant 30 jours. Écrivez-le en français et en anglais si besoin.",
+      "title": "Titre",
+      "body": "Message",
+      "post": "Publier",
+      "posted": "Actualité publiée",
+      "recent": "Actualités récentes",
+      "none": "Aucune actualité pour l'instant.",
+      "remove": "Retirer",
+      "removed": "Actualité retirée",
+      "problem": "Écrivez un titre et un message (au moins 3 lettres chacun)."
     }
   },
   "contact": {
@@ -845,7 +859,8 @@
     "request_whatsapp": "{{who}} a appuyé sur WhatsApp pour {{title}}",
     "rejected": "{{title}} doit être modifiée avant d'être en ligne",
     "confirm": "{{title}} est-elle encore disponible ? Merci de la confirmer.",
-    "team_reminder": "L'équipe AgriDirect vous demande de vérifier {{title}}"
+    "team_reminder": "L'équipe AgriDirect vous demande de vérifier {{title}}",
+    "update": "Actualité de l'équipe : {{title}}"
   },
   "prices": {
     "title": "Prix du marché",

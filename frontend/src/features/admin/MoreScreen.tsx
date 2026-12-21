@@ -28,7 +28,7 @@ export function MoreScreen() {
         ? `${prices.data.filter((p) => p.price !== null).length} / ${prices.data.length}`
         : '',
     },
-    { key: 'update' },
+    { key: 'update', to: '/admin/update' },
     { key: 'bundles' },
     { key: 'stale', to: '/admin/stale', value: overview.data ? String(overview.data.stale_listings) : '' },
     { key: 'requests', to: '/admin/requests' },
