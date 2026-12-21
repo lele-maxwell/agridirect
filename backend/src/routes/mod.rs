@@ -141,6 +141,20 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
             post(handlers::admin::reject_listing),
         )
         // Public, read-only: what buyers see.
+        .route("/api/v1/catalog", get(handlers::catalog::public))
+        .route("/api/v1/admin/catalog", get(handlers::catalog::admin))
+        .route(
+            "/api/v1/admin/categories",
+            post(handlers::catalog::add_category),
+        )
+        .route(
+            "/api/v1/admin/categories/{slug}/active",
+            put(handlers::catalog::set_category),
+        )
+        .route(
+            "/api/v1/admin/regions/{slug}/active",
+            put(handlers::catalog::set_region),
+        )
         .route("/api/v1/listings", get(handlers::listings::list))
         .route("/api/v1/listings/{id}", get(handlers::listings::listing))
         .route("/api/v1/listings/{id}/view", post(handlers::listings::view))
