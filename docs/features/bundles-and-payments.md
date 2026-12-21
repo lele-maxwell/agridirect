@@ -21,6 +21,10 @@ The three numbers (5 listings, 1,000 XAF, 30 days) are settings in Platform rule
 - A bundle is added only after the payment is confirmed. A payment that is pending, failed, cancelled or
   expired adds nothing.
 - The seller's own limit set by the team (the per-seller override) still wins over all of this.
+- **The fee comes out of the 1,000 XAF.** The seller pays exactly the price shown, nothing is added, and
+  Notch Pay keeps its fee before paying AgriDirect (decided 2026-12-21). The app and the admin list show the
+  price paid (gross). The amount AgriDirect receives after the fee is not known by the app; it is checked
+  against Notch Pay's own statements.
 
 ## What the user does (step by step)
 
