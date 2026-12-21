@@ -1,6 +1,6 @@
 # Feature: Seller dashboard, My account page and My produce page
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-21
 
 ## Who needs it and why
@@ -42,3 +42,11 @@ As before: the last loaded lists stay on screen; changes need the network.
 ## Open questions
 
 Should an approved seller be able to change the shop name or town? It would send the account back to review.
+
+## Tested for real
+
+Browser, phone and web widths, as a test seller: the dashboard shows the greeting, Add produce, spaces
+left, Buyer requests, Alerts and the top three; My produce shows every listing with search and filter
+chips (a search for "beans" narrows the list, a nonsense search shows "No produce matches"); My account
+shows the photo, details and Log out; the listing buttons sit in an even two-column grid. Not tried:
+French text by eye, a waiting or rejected seller on the new pages.
