@@ -15,6 +15,9 @@ const extraPaths = {
   chevronDown: 'M6 9l6 6 6-6',
   filter: 'M4 6h16M7 12h10M10 18h4',
   call: 'M5 4h3l1.5 4-2 1.2a11 11 0 0 0 5.3 5.3l1.2-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+  // A shop front with a scalloped awning: the sellers' Market.
+  store:
+    'M7 3h10l2.5 5.5h-15zM4.5 8.5V10a2.5 2.5 0 0 0 5 0a2.5 2.5 0 0 0 5 0a2.5 2.5 0 0 0 5 0V8.5M6 12.2V20M18 12.2V20M9 20v-6h3v6M14.5 14h2.5v3h-2.5zM3 20.5h18',
   leaf: 'M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7',
 } as const;
 

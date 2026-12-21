@@ -33,7 +33,7 @@ export const buyerNav: NavItem[] = [
 export const sellerNav: NavItem[] = [
   { key: 'dashboard', icon: 'dash', path: '/sell' },
   { key: 'myProduce', icon: 'list', path: '/sell/produce' },
-  { key: 'market', icon: 'grid', path: '/produce' },
+  { key: 'market', icon: 'store', path: '/produce' },
   { key: 'alerts', icon: 'bell', path: '/alerts' },
 ];
 
