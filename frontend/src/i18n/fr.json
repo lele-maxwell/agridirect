@@ -494,7 +494,8 @@
       "title": "Gérer l'annonce",
       "taps": "Contacts",
       "updated": "Dernière mise à jour",
-      "today": "Aujourd'hui"
+      "today": "Aujourd'hui",
+      "views": "Vues"
     }
   },
   "admin": {
@@ -754,5 +755,14 @@
       "phone_in_use": "Ce numéro est utilisé par un autre compte.",
       "unknown": "Impossible d'envoyer le signalement. Réessayez."
     }
+  },
+  "alerts": {
+    "empty": "Pas encore d'alertes. Quand un acheteur vous contactera, vous le verrez ici.",
+    "noTitle": "votre produit",
+    "request_call": "{{who}} a appuyé sur Appeler pour {{title}}",
+    "request_whatsapp": "{{who}} a appuyé sur WhatsApp pour {{title}}",
+    "rejected": "{{title}} doit être modifiée avant d'être en ligne",
+    "confirm": "{{title}} est-elle encore disponible ? Merci de la confirmer.",
+    "team_reminder": "L'équipe AgriDirect vous demande de vérifier {{title}}"
   }
 }

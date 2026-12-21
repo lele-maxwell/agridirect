@@ -2,6 +2,7 @@ import { useSegments } from 'expo-router';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { useAdminOverview } from '../../hooks/useAdminOverview';
+import { unseenCount, useAlerts } from '../../hooks/useAlerts';
 import { useMe } from '../../hooks/useMe';
 import { activeAdmin, activeNav, adminNav, buyerNav, initials, isSellerRole, sellerNav } from './nav';
 
@@ -16,6 +17,7 @@ export function useShellNav() {
   const overview = useAdminOverview(onAdmin);
   const profile = me.data?.profile;
   const seller = auth.status === 'signedIn' && isSellerRole(profile?.role);
+  const alerts = useAlerts(seller);
   if (onAdmin) {
     const o = overview.data;
     const counts: Record<string, number | undefined> = {
@@ -34,7 +36,11 @@ export function useShellNav() {
   return {
     admin: false,
     seller,
-    items: seller ? sellerNav : buyerNav,
+    items: seller
+      ? sellerNav.map((i) =>
+          i.key === 'alerts' ? { ...i, badge: unseenCount(alerts.data) || undefined } : i,
+        )
+      : buyerNav,
     active: activeNav(seller, segments),
     initials: seller ? initials(profile?.display_name ?? profile?.full_name) : '',
     shop: profile?.display_name ?? profile?.full_name ?? '',

@@ -4,7 +4,6 @@ import { Image, StyleSheet, View } from 'react-native';
 import type { ApiMyListing } from '../../api/types';
 import { Button } from '../../components/Button';
 import { Text } from '../../components/Text';
-import { useMyRequests } from '../../hooks/useMyListings';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { ListingActions } from './ListingActions';
@@ -21,9 +20,6 @@ function lastUpdate(iso: string, today: string, lang: string): string {
 // A listing already created: what it is, how it is doing, and what the seller can do with it.
 export function ManageListing({ listing, onEdit }: { listing: ApiMyListing; onEdit: () => void }) {
   const { t, i18n } = useTranslation();
-  const requests = useMyRequests(true);
-  // Requests carry the listing's title, so they are counted by it.
-  const taps = requests.data?.filter((r) => r.listing_title === listing.title).length;
   return (
     <View>
       <View style={styles.card}>
@@ -53,7 +49,15 @@ export function ManageListing({ listing, onEdit }: { listing: ApiMyListing; onEd
       <View style={styles.stats}>
         <View style={styles.stat}>
           <Text size={22} weight={800}>
-            {taps ?? '–'}
+            {listing.views}
+          </Text>
+          <Text size={12} muted>
+            {t('sell.manage.views')}
+          </Text>
+        </View>
+        <View style={styles.stat}>
+          <Text size={22} weight={800}>
+            {listing.contact_taps}
           </Text>
           <Text size={12} muted>
             {t('sell.manage.taps')}

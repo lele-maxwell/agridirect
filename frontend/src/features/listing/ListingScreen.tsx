@@ -14,6 +14,7 @@ import { useToast } from '../../components/Toast';
 import { Wrap } from '../../components/Wrap';
 import { useGo, useGoBack } from '../../hooks/useGo';
 import { useListing } from '../../hooks/useListings';
+import { useRecordView } from '../../hooks/useRecordView';
 import { usePrice } from '../../hooks/useFormat';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
@@ -198,6 +199,7 @@ export function ListingScreen() {
   const contact = useContactFlow({ listingId: String(id) }, listing?.title ?? '');
   const report = useReportFlow(String(id));
   const { isWeb, isPhone } = useBreakpoint();
+  useRecordView(String(id), Boolean(listing));
 
   if (!listing) {
     if (notFound) return <NotFound message={t('listing.notFound')} />;

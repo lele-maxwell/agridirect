@@ -494,7 +494,8 @@
       "title": "Manage listing",
       "taps": "Contact taps",
       "updated": "Last update",
-      "today": "Today"
+      "today": "Today",
+      "views": "Views"
     }
   },
   "admin": {
@@ -754,5 +755,14 @@
       "phone_in_use": "This phone number is used by another account.",
       "unknown": "We could not send the report. Please try again."
     }
+  },
+  "alerts": {
+    "empty": "No alerts yet. When a buyer contacts you, you will see it here.",
+    "noTitle": "your produce",
+    "request_call": "{{who}} tapped Call on {{title}}",
+    "request_whatsapp": "{{who}} tapped WhatsApp on {{title}}",
+    "rejected": "{{title}} needs changes before it can go live",
+    "confirm": "Is {{title}} still available? Please confirm it.",
+    "team_reminder": "The AgriDirect team asked you to check {{title}}"
   }
 }

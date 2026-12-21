@@ -164,7 +164,22 @@ export interface ApiMyListing extends ApiListingInput {
   /** The team asked the seller to confirm this listing. */
   team_reminded: boolean;
   updated_at: string;
+  views: number;
+  contact_taps: number;
   photos: ApiPhoto[];
+}
+
+export interface ApiAlert {
+  kind: 'request' | 'rejected' | 'confirm' | 'team_reminder';
+  detail: string;
+  who: string;
+  title: string | null;
+  at: string;
+}
+
+export interface ApiAlerts {
+  seen_at: string | null;
+  items: ApiAlert[];
 }
 
 export interface ApiListingReview {

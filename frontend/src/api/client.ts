@@ -26,6 +26,11 @@ export async function sendJson<T>(
   return request<T>(method, path, accessToken, body);
 }
 
+// A public POST that needs no sign-in and sends no body (counting a view).
+export async function postPublic(path: string): Promise<void> {
+  await request<void>('POST', path);
+}
+
 async function request<T>(method: string, path: string, accessToken?: string, body?: unknown): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
