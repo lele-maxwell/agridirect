@@ -279,7 +279,19 @@
     "text_pending": "L'équipe AgriDirect vérifie chaque nouveau vendeur, en général sous un jour ouvré. Vous pourrez publier des produits une fois approuvé.",
     "text_rejected": "Votre compte n'a pas été approuvé. Veuillez contacter l'équipe AgriDirect.",
     "text_suspended": "Votre compte est suspendu. Veuillez contacter l'équipe AgriDirect.",
-    "shop": "Nom",
+    "shop": {
+      "change": "Changer le nom de la boutique ou le lieu",
+      "warnTitle": "Un changement doit être vérifié",
+      "warn": "Si vous changez le nom de la boutique ou la ville, l'équipe AgriDirect doit vérifier votre compte à nouveau. Tant qu'elle ne l'a pas approuvé, vos produits sont cachés aux acheteurs.",
+      "willReview": "Ce changement sera envoyé à l'équipe pour vérification.",
+      "save": "Enregistrer",
+      "confirmTitle": "Envoyer à l'équipe ?",
+      "confirmText": "L'équipe doit vérifier votre compte à nouveau. Tant qu'elle ne l'a pas approuvé, les acheteurs ne voient pas vos produits. Vos annonces sont conservées, rien n'est supprimé.",
+      "send": "Envoyer à l'équipe",
+      "keep": "Garder tel quel",
+      "sent": "Envoyé à l'équipe pour vérification",
+      "missing": "Remplissez le nom de la boutique et la ville (au moins 2 lettres)."
+    },
     "team": "Équipe AgriDirect",
     "unitName": {
       "kg": "kg",

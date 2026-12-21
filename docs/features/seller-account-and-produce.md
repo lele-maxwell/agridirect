@@ -66,3 +66,11 @@ left, Buyer requests, Alerts and the top three; My produce shows every listing w
 chips (a search for "beans" narrows the list, a nonsense search shows "No produce matches"); My account
 shows the photo, details and Log out; the listing buttons sit in an even two-column grid. Not tried:
 French text by eye, a waiting or rejected seller on the new pages.
+
+## Shop change tested for real
+
+Browser and API with a test seller: the warning shows before typing; saving without a change does
+nothing; a change shows an inline "will be sent to the team" note and a confirmation (Keep as it is
+leaves the account approved); sending makes the account waiting, the seller's 4 public listings
+disappear from buyers, and the seller shows in the admin queue; the admin approved it and the name was
+restored the same way; a one-letter name is refused. Not tried: French text by eye, a cooperative.

@@ -279,7 +279,19 @@
     "text_pending": "The AgriDirect team reviews every new seller, usually within one working day. You can list produce once you are approved.",
     "text_rejected": "Your account was not approved. Please contact the AgriDirect team.",
     "text_suspended": "Your account is suspended. Please contact the AgriDirect team.",
-    "shop": "Name",
+    "shop": {
+      "change": "Change shop name or place",
+      "warnTitle": "A change needs a check",
+      "warn": "If you change the shop name or the town, the AgriDirect team must check your account again. Until they approve it, your produce is hidden from buyers.",
+      "willReview": "This change will be sent to the team to check.",
+      "save": "Save changes",
+      "confirmTitle": "Send to the team?",
+      "confirmText": "The team must check your account again. Until they approve it, buyers cannot see your produce. Your listings are kept, nothing is deleted.",
+      "send": "Send to the team",
+      "keep": "Keep as it is",
+      "sent": "Sent to the team to check",
+      "missing": "Please fill in the shop name and the town (at least 2 letters)."
+    },
     "team": "AgriDirect team",
     "unitName": {
       "kg": "kg",

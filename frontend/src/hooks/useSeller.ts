@@ -36,6 +36,20 @@ export function useEditRegistration() {
   });
 }
 
+// An approved seller changes the shop name or the place. A real change sends the account back to the team.
+export function useEditShop() {
+  const withToken = useWithToken();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (shop: { display_name: string; region: string; town: string }) =>
+      withToken((token) => sendJson<ApiMe>('PUT', '/me/shop', token, shop)),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['me'] });
+      void client.invalidateQueries({ queryKey: ['my-listings'] });
+    },
+  });
+}
+
 export function useAdminSellers(status: 'pending' | 'active' | 'rejected', enabled: boolean) {
   const withToken = useWithToken();
   return useQuery({

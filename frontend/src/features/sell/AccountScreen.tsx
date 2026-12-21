@@ -13,6 +13,7 @@ import { useMe } from '../../hooks/useMe';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { RegisterForm } from './RegisterForm';
+import { ShopForm } from './ShopForm';
 import { SellerMedia } from './SellerMedia';
 import { SellScreen } from './SellScreen';
 import { SignOut } from './SignOut';
@@ -24,10 +25,13 @@ export function AccountScreen() {
   const go = useGo();
   const me = useMe();
   const [editing, setEditing] = useState(false);
+  const [shopEditing, setShopEditing] = useState(false);
   if (auth.status !== 'signedIn') return <SellScreen />; // signed out: the sign-in page
   const profile = me.data?.profile;
   const isAdmin = auth.user?.roles.includes('admin') ?? false;
   const status = profile?.account_status;
+  const approved =
+    profile !== undefined && profile !== null && profile.role !== 'buyer' && status === 'active';
   const fixable =
     profile !== undefined &&
     profile !== null &&
@@ -37,7 +41,9 @@ export function AccountScreen() {
   let body;
   if (me.isPending) body = <StateNotice kind="loading" />;
   else if (me.isError && !me.data) body = <StateNotice kind="error" onRetry={() => void me.refetch()} />;
-  else if (editing && profile && fixable) {
+  else if (shopEditing && profile && approved) {
+    body = <ShopForm profile={profile} onDone={() => setShopEditing(false)} />;
+  } else if (editing && profile && fixable) {
     body = (
       <RegisterForm
         initial={{
@@ -82,6 +88,14 @@ export function AccountScreen() {
             {status ? t(`sell.account_${status}`) : t('sell.team')}
           </Text>
         </View>
+        {approved ? (
+          <Button
+            label={t('sell.shop.change')}
+            variant="secondary"
+            style={styles.gapBottom}
+            onPress={() => setShopEditing(true)}
+          />
+        ) : null}
         {fixable ? (
           <Button
             label={t(status === 'rejected' ? 'sell.edit.again' : 'sell.edit.open')}
