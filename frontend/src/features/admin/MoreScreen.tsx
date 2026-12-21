@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { useAdminOverview } from '../../hooks/useAdminOverview';
 import { useGo } from '../../hooks/useGo';
 import { useAdminPrices } from '../../hooks/useMarketPrices';
+import { useRules } from '../../hooks/useRules';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { AdminPage } from './AdminPage';
@@ -19,6 +20,7 @@ export function MoreScreen() {
   const auth = useAuth();
   const overview = useAdminOverview(true);
   const prices = useAdminPrices(true);
+  const rules = useRules(true);
   // Built tools open; the rest are on the roadmap and say so.
   const rows: { key: string; to?: string; value?: string }[] = [
     {
@@ -34,7 +36,11 @@ export function MoreScreen() {
     { key: 'requests', to: '/admin/requests' },
     { key: 'activity', to: '/admin/activity' },
     { key: 'catalog', to: '/admin/catalog' },
-    { key: 'rules' },
+    {
+      key: 'rules',
+      to: '/admin/rules',
+      value: rules.data ? t('admin.more.freeValue', { count: rules.data.free_listings }) : '',
+    },
   ];
   return (
     <AdminPage title={t('nav.more')}>

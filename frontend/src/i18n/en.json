@@ -630,7 +630,8 @@
       "action_price_set": "Price set",
       "action_price_clear": "Price removed",
       "action_update_post": "Update posted",
-      "action_update_remove": "Update removed"
+      "action_update_remove": "Update removed",
+      "action_rules_save": "Rules changed"
     },
     "coop": {
       "certSent": "Certificate photo sent",
@@ -729,7 +730,8 @@
       "bundles": "Bundles & payments",
       "catalog": "Categories & regions",
       "rules": "Platform rules",
-      "soon": "Soon"
+      "soon": "Soon",
+      "freeValue": "{{count}} free"
     },
     "catalog": {
       "visible": "Visible",
@@ -785,6 +787,19 @@
       "remove": "Remove",
       "removed": "Update removed",
       "problem": "Write a title and a message (at least 3 letters each)."
+    },
+    "rules": {
+      "lead": "The numbers that decide how the platform behaves. Changes apply at once to every seller.",
+      "free": "Free listings per seller",
+      "freeHelp": "How many listings a seller may have before a bundle is needed. Between {{min}} and {{max}}. A seller with their own limit set by the team keeps it.",
+      "days": "Ask \"still available?\" after (days)",
+      "daysHelp": "A live listing asks its seller to confirm after this many days. Between {{min}} and {{max}}. If the seller does not confirm, it hides by itself after {{hide}} days.",
+      "save": "Save rules",
+      "saved": "Rules saved",
+      "problem_free": "Free listings must be a whole number from {{minFree}} to {{maxFree}}.",
+      "problem_days": "Days must be a whole number from {{minDays}} to {{maxDays}}.",
+      "problem_failed": "This did not work. Please try again.",
+      "note": "The limit on contact requests per buyer (30 an hour) is a safety setting and stays fixed."
     }
   },
   "contact": {

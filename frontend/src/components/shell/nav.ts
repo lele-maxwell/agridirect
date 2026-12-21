@@ -49,7 +49,9 @@ export const adminNav: NavItem[] = [
 /** Which admin item is on: the page after /admin; the extra lists belong to More. */
 export function activeAdmin(segments: string[]): string {
   const page = segments[2] ?? 'overview';
-  return ['stale', 'requests', 'activity', 'catalog', 'prices', 'update'].includes(page) ? 'more' : page;
+  return ['stale', 'requests', 'activity', 'catalog', 'prices', 'update', 'rules'].includes(page)
+    ? 'more'
+    : page;
 }
 
 // The top-level pages that show the bottom tabs on phones (the prototype hides them on inner pages).

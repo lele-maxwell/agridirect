@@ -630,7 +630,8 @@
       "action_price_set": "Prix défini",
       "action_price_clear": "Prix supprimé",
       "action_update_post": "Actualité publiée",
-      "action_update_remove": "Actualité retirée"
+      "action_update_remove": "Actualité retirée",
+      "action_rules_save": "Règles modifiées"
     },
     "coop": {
       "certSent": "Photo du certificat envoyée",
@@ -729,7 +730,8 @@
       "bundles": "Forfaits et paiements",
       "catalog": "Catégories et régions",
       "rules": "Règles de la plateforme",
-      "soon": "Bientôt"
+      "soon": "Bientôt",
+      "freeValue": "{{count}} gratuites"
     },
     "catalog": {
       "visible": "Visible",
@@ -785,6 +787,19 @@
       "remove": "Retirer",
       "removed": "Actualité retirée",
       "problem": "Écrivez un titre et un message (au moins 3 lettres chacun)."
+    },
+    "rules": {
+      "lead": "Les nombres qui décident du comportement de la plateforme. Les changements s'appliquent tout de suite à tous les vendeurs.",
+      "free": "Annonces gratuites par vendeur",
+      "freeHelp": "Combien d'annonces un vendeur peut avoir avant d'avoir besoin d'un forfait. Entre {{min}} et {{max}}. Un vendeur avec sa propre limite fixée par l'équipe la garde.",
+      "days": "Demander « toujours disponible ? » après (jours)",
+      "daysHelp": "Une annonce en ligne demande à son vendeur de confirmer après ce nombre de jours. Entre {{min}} et {{max}}. Sans confirmation, elle se masque d'elle-même après {{hide}} jours.",
+      "save": "Enregistrer",
+      "saved": "Règles enregistrées",
+      "problem_free": "Les annonces gratuites doivent être un nombre entier de {{minFree}} à {{maxFree}}.",
+      "problem_days": "Les jours doivent être un nombre entier de {{minDays}} à {{maxDays}}.",
+      "problem_failed": "Cela n'a pas marché. Réessayez.",
+      "note": "La limite de demandes de contact par acheteur (30 par heure) est un réglage de sécurité et reste fixe."
     }
   },
   "contact": {
