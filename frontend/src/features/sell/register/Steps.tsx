@@ -5,11 +5,11 @@ import { Field } from '../../../components/Field';
 import { Icon } from '../../../components/Icon';
 import { SelectPill, type SelectOption } from '../../../components/SelectPill';
 import { Text } from '../../../components/Text';
+import { useCatalog } from '../../../hooks/useCatalog';
 import { colors } from '../../../theme/colors';
 import { radii } from '../../../theme/tokens';
 import { CoopFields } from '../CoopFields';
 import type { Draft, Kind } from './draft';
-import { regions } from './regions';
 
 interface StepProps {
   draft: Draft;
@@ -93,10 +93,8 @@ export function AboutStep({ draft, onChange, signedIn }: StepProps & { signedIn:
 // Step 3: where.
 export function WhereStep({ draft, onChange }: StepProps) {
   const { t } = useTranslation();
-  const options: SelectOption<string>[] = regions.map((r) => ({
-    value: r,
-    label: t(`region.${r.replace('-', '')}`),
-  }));
+  const catalog = useCatalog();
+  const options: SelectOption<string>[] = catalog.regions.map((r) => ({ value: r.slug, label: r.label }));
   return (
     <>
       {title(t('sell.wizard.where'))}

@@ -107,6 +107,16 @@ export interface ApiSellerReview {
   has_certificate?: boolean;
 }
 
+export interface ApiCatalogItem {
+  slug: string;
+  name: { en: string; fr: string };
+}
+
+export interface ApiCatalog {
+  categories: ApiCatalogItem[];
+  regions: ApiCatalogItem[];
+}
+
 export interface ApiOverview {
   farmers: number;
   cooperatives: number;

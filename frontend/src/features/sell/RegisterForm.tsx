@@ -6,13 +6,13 @@ import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { SelectPill, type SelectOption } from '../../components/SelectPill';
 import { Text } from '../../components/Text';
+import { useCatalog } from '../../hooks/useCatalog';
 import { useLang } from '../../hooks/useFormat';
 import type { ApiRegistration } from '../../api/types';
 import { useEditRegistration, useRegister } from '../../hooks/useSeller';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { CoopFields, emptyCoop, toCooperative } from './CoopFields';
-import { regions } from './register/regions';
 
 type Kind = 'farmer' | 'cooperative';
 
@@ -39,10 +39,8 @@ export function RegisterForm({ initial, onCancel, onSaved }: RegisterFormProps) 
   const [coop, setCoop] = useState(emptyCoop(initial?.cooperative));
   const [missing, setMissing] = useState(false);
 
-  const options: SelectOption<string>[] = regions.map((r) => ({
-    value: r,
-    label: t(`region.${r.replace('-', '')}`),
-  }));
+  const catalog = useCatalog();
+  const options: SelectOption<string>[] = catalog.regions.map((r) => ({ value: r.slug, label: r.label }));
 
   const submit = () => {
     const papers = kind === 'cooperative' ? toCooperative(coop) : null;

@@ -5,20 +5,11 @@ import { Icon } from '../../components/Icon';
 import { SelectPill, type SelectOption } from '../../components/SelectPill';
 import { Text } from '../../components/Text';
 import { useToast } from '../../components/Toast';
+import { useCatalog } from '../../hooks/useCatalog';
 import { useLang } from '../../hooks/useFormat';
 import { colors } from '../../theme/colors';
 import { fontFamilies, radii } from '../../theme/tokens';
-import {
-  categoryKeys,
-  noFilters,
-  type ListingFilters,
-  type SellerKind,
-  type SortKey,
-} from '../listings/types';
-
-// The regions the prototype offers in the filter.
-const regions = ['Centre', 'West', 'Adamawa', 'South West', 'North West', 'East', 'North'];
-const regionKey = (r: string) => `region.${r.replace(/ /g, '').toLowerCase()}`;
+import { noFilters, type ListingFilters, type SellerKind, type SortKey } from '../listings/types';
 
 interface Props {
   filters: ListingFilters;
@@ -36,15 +27,16 @@ export function ProduceFilters({ filters, onChange }: Props) {
   const { t } = useTranslation();
   const toast = useToast();
   useLang(); // re-render when the language changes
+  const catalog = useCatalog();
   const set = (patch: Partial<ListingFilters>) => onChange({ ...filters, ...patch });
 
   const categories: SelectOption<string>[] = [
     { value: 'all', label: t('produce.allProduce') },
-    ...categoryKeys.map((k) => ({ value: k, label: t(`category.${k}`) })),
+    ...catalog.categories.map((c) => ({ value: c.slug, label: c.label })),
   ];
   const regionOptions: SelectOption<string>[] = [
     { value: 'all', label: t('produce.allRegions') },
-    ...regions.map((r) => ({ value: r, label: t(regionKey(r)) })),
+    ...catalog.regions.map((r) => ({ value: r.slug, label: r.label })),
   ];
   const kinds: SelectOption<string>[] = [
     { value: 'all', label: t('produce.allSellers') },

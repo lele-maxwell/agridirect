@@ -4,17 +4,18 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Grid } from '../../components/Grid';
 import { Photo } from '../../components/Photo';
 import { Text } from '../../components/Text';
+import { useCatalog } from '../../hooks/useCatalog';
 import { useGo } from '../../hooks/useGo';
 import { colors } from '../../theme/colors';
 import { radii, shadows } from '../../theme/tokens';
 import { useBreakpoint } from '../../theme/useBreakpoint';
-import { categoryKeys } from '../listings/types';
 
 // Round produce photos: 4 per row on a phone, all 8 in one row on web.
 export function ShopByProduce() {
   const { t } = useTranslation();
   const go = useGo();
   const { isWeb } = useBreakpoint();
+  const { categories } = useCatalog();
   return (
     <View>
       <View style={styles.head}>
@@ -28,23 +29,17 @@ export function ShopByProduce() {
         </Pressable>
       </View>
       <Grid columns={isWeb ? 8 : 4} gap={isWeb ? 14 : 10}>
-        {categoryKeys.map((key) => (
+        {categories.map(({ slug: key, label }) => (
           <Pressable
             key={key}
             accessibilityRole="button"
-            accessibilityLabel={t(`category.${key}`)}
+            accessibilityLabel={label}
             onPress={() => go(`/produce?category=${key}`)}
             style={styles.item}
           >
-            <Photo
-              label={t(`category.${key}`)}
-              labelSize={10}
-              aspectRatio={1}
-              radius={radii.pill}
-              style={styles.circle}
-            />
+            <Photo label={label} labelSize={10} aspectRatio={1} radius={radii.pill} style={styles.circle} />
             <Text size={13} weight={700}>
-              {t(`category.${key}`)}
+              {label}
             </Text>
           </Pressable>
         ))}

@@ -17,7 +17,7 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { useBreakpoint } from '../../theme/useBreakpoint';
 import { sellerHits } from '../listings/sellerHits';
-import { categoryKeys, noFilters, type CategoryKey, type ListingFilters } from '../listings/types';
+import { noFilters, type ListingFilters } from '../listings/types';
 import { ProduceFilters } from './ProduceFilters';
 import { SellerHits } from './SellerHits';
 
@@ -28,8 +28,11 @@ export function ProduceScreen() {
   const online = useOnline();
   const { isPhone, isWeb } = useBreakpoint();
   const params = useLocalSearchParams<{ category?: string }>();
-  const fromLink = categoryKeys.find((k) => k === params.category) as CategoryKey | undefined;
-  const [filters, setFilters] = useState<ListingFilters>({ ...noFilters, category: fromLink ?? 'all' });
+  // A link from the home page names a category; the API ignores one it does not know.
+  const [filters, setFilters] = useState<ListingFilters>({
+    ...noFilters,
+    category: params.category ?? 'all',
+  });
 
   const { data, isPending, refetch } = useListings(filters, 100);
   const results = data ?? [];

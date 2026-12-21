@@ -8,12 +8,12 @@ import { Field } from '../../components/Field';
 import { SelectPill, type SelectOption } from '../../components/SelectPill';
 import { Sheet } from '../../components/Sheet';
 import { Text } from '../../components/Text';
+import { useCatalog } from '../../hooks/useCatalog';
 import { useToast } from '../../components/Toast';
 import { tripStore, WELCOMED_KEY } from '../../auth/storage';
 import { useEditShop } from '../../hooks/useSeller';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
-import { regions } from './register/regions';
 
 // An approved seller changes the shop name or the place. The page says up front, and asks again
 // before sending, that a change needs the team's check and hides the produce until then.
@@ -27,10 +27,8 @@ export function ShopForm({ profile, onDone }: { profile: ApiProfile; onDone: () 
   const [asking, setAsking] = useState(false);
   const [missing, setMissing] = useState(false);
 
-  const options: SelectOption<string>[] = regions.map((r) => ({
-    value: r,
-    label: t(`region.${r.replace('-', '')}`),
-  }));
+  const catalog = useCatalog();
+  const options: SelectOption<string>[] = catalog.regions.map((r) => ({ value: r.slug, label: r.label }));
   const changed =
     name.trim() !== (profile.display_name ?? profile.full_name) ||
     town.trim() !== (profile.town ?? '') ||

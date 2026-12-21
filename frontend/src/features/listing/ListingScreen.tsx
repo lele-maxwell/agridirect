@@ -14,6 +14,7 @@ import { useToast } from '../../components/Toast';
 import { Wrap } from '../../components/Wrap';
 import { useGo, useGoBack } from '../../hooks/useGo';
 import { useListing } from '../../hooks/useListings';
+import { useCatalog } from '../../hooks/useCatalog';
 import { useRecordView } from '../../hooks/useRecordView';
 import { usePrice } from '../../hooks/useFormat';
 import { colors } from '../../theme/colors';
@@ -80,6 +81,7 @@ function Details({
   const go = useGo();
   const toast = useToast();
   const { isPhone } = useBreakpoint();
+  const { categoryLabel } = useCatalog();
   const price = usePrice(listing);
   const soon = () => toast(t('soon.contact'));
   const seller = listing.seller;
@@ -87,7 +89,7 @@ function Details({
     <View style={styles.details}>
       <View style={styles.pills}>
         <Pill size={12} color={colors.primaryLightText} background={colors.primaryLight} padH={10} padV={4}>
-          {t(`category.${listing.category}`)}
+          {categoryLabel(listing.category)}
         </Pill>
         <Pill
           size={12}

@@ -25,7 +25,7 @@ export function MoreScreen() {
     { key: 'stale', to: '/admin/stale', value: overview.data ? String(overview.data.stale_listings) : '' },
     { key: 'requests', to: '/admin/requests' },
     { key: 'activity', to: '/admin/activity' },
-    { key: 'catalog' },
+    { key: 'catalog', to: '/admin/catalog' },
     { key: 'rules' },
   ];
   return (

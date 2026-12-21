@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
-export type CategoryKey =
-  'cocoa' | 'coffee' | 'grains' | 'plantain' | 'vegetables' | 'roots' | 'beans' | 'rice';
+// A category slug: the eight built in, and any the team adds.
+export type CategoryKey = string;
 
 export type SellerKind = 'farm' | 'coop';
 

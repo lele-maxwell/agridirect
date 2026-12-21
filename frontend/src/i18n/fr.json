@@ -621,7 +621,12 @@
       "action_certificate_view": "Certificat ouvert",
       "action_report_hide": "Annonce signalée masquée",
       "action_report_dismiss": "Signalements classés",
-      "action_listing_remind": "Relance envoyée"
+      "action_listing_remind": "Relance envoyée",
+      "action_category_add": "Catégorie ajoutée",
+      "action_category_on": "Catégorie affichée",
+      "action_category_off": "Catégorie masquée",
+      "action_region_on": "Région activée",
+      "action_region_off": "Région désactivée"
     },
     "coop": {
       "certSent": "Photo du certificat envoyée",
@@ -721,6 +726,21 @@
       "catalog": "Catégories et régions",
       "rules": "Règles de la plateforme",
       "soon": "Bientôt"
+    },
+    "catalog": {
+      "visible": "Visible",
+      "hidden": "Masquée",
+      "listings_one": "{{count}} annonce",
+      "listings_other": "{{count}} annonces",
+      "newHint": "Nouvelle catégorie, p. ex. Huile de palme",
+      "add": "Ajouter",
+      "added": "Catégorie ajoutée",
+      "regions": "Régions pilotes",
+      "hint": "Une catégorie ou une région désactivée ne peut plus être choisie pour de nouvelles annonces ou de nouveaux comptes, et disparaît des filtres. Les existantes restent. Il faut en garder au moins une de chaque.",
+      "problem_short": "Saisissez un nom d'au moins 2 lettres.",
+      "problem_exists": "Ce nom existe déjà.",
+      "problem_keepOne": "Gardez-en au moins une activée.",
+      "problem_failed": "Cela n'a pas marché. Réessayez."
     }
   },
   "contact": {

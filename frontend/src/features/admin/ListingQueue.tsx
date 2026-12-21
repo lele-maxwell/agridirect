@@ -9,6 +9,7 @@ import type { SelectOption } from '../../components/SelectPill';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useAdminListings, useReviewListing } from '../../hooks/useMyListings';
+import { useCatalog } from '../../hooks/useCatalog';
 import { colors } from '../../theme/colors';
 import { AdminGrid } from './AdminPage';
 import { radii } from '../../theme/tokens';
@@ -66,10 +67,11 @@ export function ListingRow({
   onDecide: (approve: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const { categoryLabel } = useCatalog();
   return (
     <View style={styles.card}>
       <Text size={11} weight={700} muted tracking={0.04}>
-        {t(`category.${l.category}`).toUpperCase()}
+        {categoryLabel(l.category).toUpperCase()}
       </Text>
       <Text size={16} weight={800} style={styles.name}>
         {l.title}

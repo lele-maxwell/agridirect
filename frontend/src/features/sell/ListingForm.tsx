@@ -8,9 +8,9 @@ import { Field } from '../../components/Field';
 import { SelectPill, type SelectOption } from '../../components/SelectPill';
 import { Text } from '../../components/Text';
 import { colors } from '../../theme/colors';
+import { useCatalog } from '../../hooks/useCatalog';
 import { toInput, type FormProblem, type FormValues } from './listingInput';
 
-const categories = ['cocoa', 'coffee', 'grains', 'plantain', 'vegetables', 'roots', 'beans', 'rice'];
 const units = ['kg', 'tonne', 'bag', 'crate', 'bunch'];
 const durations = ['14', '30', '60', '90'];
 
@@ -28,6 +28,7 @@ interface Props {
 // One screen with few boxes: what, how much, minimum, until when, price (optional).
 export function ListingForm({ initial, busy, failed, full, live, onSave }: Props) {
   const { t } = useTranslation();
+  const catalog = useCatalog();
   const [v, setV] = useState<FormValues>({
     category: initial?.category ?? 'vegetables',
     title: initial?.title ?? '',
@@ -50,6 +51,14 @@ export function ListingForm({ initial, busy, failed, full, live, onSave }: Props
 
   const pick = (items: string[], key: (s: string) => string): SelectOption<string>[] =>
     items.map((s) => ({ value: s, label: t(key(s)) }));
+  // A listing in a category that was switched off keeps its own category in the list.
+  const categoryOptions: SelectOption<string>[] = catalog.categories.map((c) => ({
+    value: c.slug,
+    label: c.label,
+  }));
+  if (initial && !categoryOptions.some((c) => c.value === initial.category)) {
+    categoryOptions.push({ value: initial.category, label: catalog.categoryLabel(initial.category) });
+  }
   const lengths: SelectOption<string>[] = [
     ...(initial ? [{ value: 'keep', label: initial.available_until }] : []),
     ...durations.map((d) => ({ value: d, label: t('sell.listing.days', { count: Number(d) }) })),
@@ -68,7 +77,7 @@ export function ListingForm({ initial, busy, failed, full, live, onSave }: Props
         <SelectPill
           label={t('sell.listing.category')}
           value={v.category}
-          options={pick(categories, (c) => `category.${c}`)}
+          options={categoryOptions}
           onChange={set('category')}
         />
       </Picker>
