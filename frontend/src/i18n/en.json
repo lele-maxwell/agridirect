@@ -747,18 +747,31 @@
       "problem_failed": "This did not work. Please try again."
     },
     "prices": {
-      "count": "{{set}} / {{total}} set",
+      "lead": "Prices you publish here appear on the public Market prices page. Type the new price only where it changed, then publish. The date and the price change update by themselves.",
+      "source": "Price source",
+      "sourceHint": "e.g. Ministry of Trade market survey",
+      "per": "per",
+      "unit": "Unit",
+      "col_produce": "Produce",
+      "col_market": "Market",
+      "col_current": "Current price",
+      "col_updated": "Updated",
+      "col_new": "New price (XAF)",
       "notSet": "Not set",
+      "publish": "Publish prices",
+      "published": "Prices published",
+      "addTitle": "Add another product",
+      "productName": "Product",
+      "productHint": "e.g. Palm oil",
       "price": "Price (XAF)",
-      "unit": "Per",
-      "market": "Market",
-      "marketHint": "Market, e.g. Mbouda market",
-      "save": "Save",
-      "clear": "Clear price",
-      "saved": "Price saved",
-      "cleared": "Price removed",
+      "add": "Add product",
+      "added": "Product added",
+      "marketHint": "e.g. Mbouda market",
+      "problem_source": "Say where the prices come from.",
       "problem_price": "Enter a whole price above 0.",
       "problem_market": "Type the market name.",
+      "problem_name": "Type the product name.",
+      "problem_exists": "This product already exists. Change its price in the table.",
       "problem_failed": "This did not work. Please try again."
     },
     "update": {
@@ -865,6 +878,7 @@
   "prices": {
     "title": "Market prices",
     "lead": "Indicative prices set by the AgriDirect team, with the market and the date. Always agree the price with the seller.",
-    "empty": "No prices have been set yet."
+    "empty": "No prices have been set yet.",
+    "source": "Source: {{source}}"
   }
 }

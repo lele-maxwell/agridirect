@@ -747,18 +747,31 @@
       "problem_failed": "Cela n'a pas marché. Réessayez."
     },
     "prices": {
-      "count": "{{set}} / {{total}} renseignés",
+      "lead": "Les prix publiés ici apparaissent sur la page publique des prix du marché. Saisissez le nouveau prix seulement là où il a changé, puis publiez. La date et la variation se mettent à jour toutes seules.",
+      "source": "Source des prix",
+      "sourceHint": "p. ex. enquête de marché du ministère du Commerce",
+      "per": "par",
+      "unit": "Unité",
+      "col_produce": "Produit",
+      "col_market": "Marché",
+      "col_current": "Prix actuel",
+      "col_updated": "Mis à jour",
+      "col_new": "Nouveau prix (XAF)",
       "notSet": "Non renseigné",
+      "publish": "Publier les prix",
+      "published": "Prix publiés",
+      "addTitle": "Ajouter un autre produit",
+      "productName": "Produit",
+      "productHint": "p. ex. Huile de palme",
       "price": "Prix (XAF)",
-      "unit": "Par",
-      "market": "Marché",
-      "marketHint": "Marché, p. ex. marché de Mbouda",
-      "save": "Enregistrer",
-      "clear": "Effacer le prix",
-      "saved": "Prix enregistré",
-      "cleared": "Prix supprimé",
+      "add": "Ajouter le produit",
+      "added": "Produit ajouté",
+      "marketHint": "p. ex. marché de Mbouda",
+      "problem_source": "Indiquez d'où viennent les prix.",
       "problem_price": "Saisissez un prix entier supérieur à 0.",
       "problem_market": "Saisissez le nom du marché.",
+      "problem_name": "Saisissez le nom du produit.",
+      "problem_exists": "Ce produit existe déjà. Changez son prix dans le tableau.",
       "problem_failed": "Cela n'a pas marché. Réessayez."
     },
     "update": {
@@ -865,6 +878,7 @@
   "prices": {
     "title": "Prix du marché",
     "lead": "Prix indicatifs fixés par l'équipe AgriDirect, avec le marché et la date. Convenez toujours du prix avec le vendeur.",
-    "empty": "Aucun prix n'a encore été renseigné."
+    "empty": "Aucun prix n'a encore été renseigné.",
+    "source": "Source : {{source}}"
   }
 }

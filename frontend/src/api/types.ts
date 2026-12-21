@@ -277,4 +277,5 @@ export interface ApiPrice {
   /** The price before the last change. */
   previous_price: number | null;
   updated_at: string | null;
+  source: string | null;
 }

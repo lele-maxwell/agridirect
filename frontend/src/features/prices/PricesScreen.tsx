@@ -48,7 +48,11 @@ export function PricesScreen() {
                       {name(p)}
                     </Text>
                     <Text size={12} muted>
-                      {[p.market, p.updated_at ? formatDate(p.updated_at, lang) : null]
+                      {[
+                        p.market,
+                        p.updated_at ? formatDate(p.updated_at, lang) : null,
+                        p.source ? t('prices.source', { source: p.source }) : null,
+                      ]
                         .filter(Boolean)
                         .join(' · ')}
                     </Text>

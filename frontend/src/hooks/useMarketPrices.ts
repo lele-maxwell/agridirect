@@ -27,26 +27,39 @@ export function useAdminPrices(enabled: boolean) {
   });
 }
 
-export interface PriceEdit {
+export interface PriceRow {
   slug: string;
-  /** null clears the price. */
-  price: number | null;
+  price: number;
   unit: string;
   market: string;
 }
 
-export function useSavePrice() {
+function useChange<V>(run: (token: string, v: V) => Promise<void>) {
   const { getAccessToken } = useAuth();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async ({ slug, ...body }: PriceEdit) => {
+    mutationFn: async (v: V) => {
       const token = await getAccessToken();
       if (!token) throw new Error('not signed in');
-      return sendJson<void>('PUT', `/admin/prices/${slug}`, token, body);
+      await run(token, v);
     },
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['admin-prices'] });
       void client.invalidateQueries({ queryKey: ['prices'] });
+      void client.invalidateQueries({ queryKey: ['admin-catalog'] });
+      void client.invalidateQueries({ queryKey: ['catalog'] });
     },
   });
 }
+
+/** Publish the rows the admin changed. */
+export const usePublishPrices = () =>
+  useChange<{ source: string; items: PriceRow[] }>((token, v) =>
+    sendJson<void>('PUT', '/admin/prices', token, v),
+  );
+
+/** A new product with its first price. */
+export const useAddProduct = () =>
+  useChange<{ name: string; price: number; unit: string; market: string; source: string }>((token, v) =>
+    sendJson<void>('POST', '/admin/prices', token, v),
+  );
