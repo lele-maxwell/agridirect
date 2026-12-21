@@ -69,3 +69,13 @@ An approved or waiting seller's dashboard title is "Hello, [shop name]" (a buyer
 a waiting seller keeps "Your account is being checked"). After each sign-in a short note says
 "Signed in as [shop name]", once, and it does not repeat when moving between pages. Tested in the browser
 (English and French). Not tried: phone-sized screen by eye.
+
+## Admin changes after the owner's second look
+
+Users: the search box and the filter chips share one row, with a "N shown" line, a grey status pill, and a
+click on a row opens the person's own page (`/admin/users/<id>`): avatar, name, type and town, the
+facts (contact person, phone, member since, listings or requests) and Suspend or Block, which asks for a
+reason. More lists all eight prototype entries; the built ones open and the rest say "Soon" (Market
+prices, Post an update, Bundles and payments, Categories and regions, Platform rules). The Overview band
+is the darker green-black of the prototype. Not drawn on the user page: the Plan and Reports rows and
+Send SMS (bundles, per-user report counts and the SMS provider are not built).
