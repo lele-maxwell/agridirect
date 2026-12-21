@@ -228,12 +228,31 @@ and the answer is written into the code comments:
    bad signature.
 4. How the live key is named, and whether the sandbox uses another address.
 
+## Where the money goes and how AgriDirect is paid (from Notch Pay's pages, read 2026-12-21)
+
+1. **Fee on a payment:** 2.5% per successful payment for MTN and Orange in Cameroon, none on failed payments,
+   rounded up to the next franc, **taxes added on top** (pricing page). On 1,000 XAF the fee is 25 XAF before
+   taxes, so about 975 XAF reaches the Notch Pay balance. A dashboard setting can pass the fee to the payer
+   instead; we do not use it (the seller pays exactly 1,000).
+2. **Where it lands:** in AgriDirect's **Notch Pay balance** (per currency, XAF). The balance has `available`
+   and `pending`; pending money cannot be withdrawn yet. The pages do not say how long money stays pending.
+3. **How AgriDirect is paid:** by a **transfer** from the Notch Pay balance to a Mobile Money number (MTN or
+   Orange). The transfer costs **1% of the amount, debited on top**, and the **minimum withdrawal is 5,000 XAF**,
+   so about six bundle sales are needed before the first withdrawal. Bank transfers are listed as "coming soon".
+   Payout accounts are created only in the Notch Pay dashboard, not through the API.
+4. **Overall cost:** about 2.5% in, 1% out, plus taxes: roughly 35 XAF on each 1,000 XAF, so about 965 XAF
+   ends up with AgriDirect. This is arithmetic on the published rates, not a Notch Pay statement.
+5. **What the app can see:** the payment object has no fee or net field, so the app shows the gross 1,000 XAF.
+   The net is read from Notch Pay's balance and statements.
+6. **Notch Pay "Sync"** (split payments and payouts to connected accounts) is for marketplaces that pay their own
+   sellers. AgriDirect does not pay sellers, so it is **not used**.
+
 ## To confirm with Notch Pay before launch (not in the public pages)
 
-- The fee per payment (and whether a 1,000 XAF payment has a minimum or fixed fee).
-- How many days until the money reaches AgriDirect's account, and which account (bank or Mobile Money).
-- The business documents needed to switch to a live account (the pages only say there is a verification of
-  one to two business days).
+- How long money stays pending before it is available to withdraw, and whether payouts can be automatic.
+- The exact taxes added to the 2.5% fee, and whether the withdrawal fee also carries tax.
+- Whether a Cameroon payout account must be in the name of a registered business, and which documents are
+  needed (the pages list identity, proof of address, registration number, registration documents and tax ID).
 
 ## Works offline? How?
 

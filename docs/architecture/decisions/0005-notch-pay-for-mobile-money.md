@@ -35,9 +35,11 @@ not built.
 - Two secrets are needed and live only in `.env` and the server's environment, never in the repository:
   the public API key and the webhook hash key (see `.env.example` once built).
 - The webhook endpoint must be public and must verify the signature on the raw request body.
-- Fees, settlement time, minimum amount and the business documents required to go live are **not stated in
-  the public documentation** and must be confirmed with Notch Pay before launch. If they are unacceptable,
-  the provider interface lets us move to Campay or pawaPay.
+- Published cost: 2.5% per successful payment plus taxes, and 1% on each withdrawal to a Mobile Money number
+  (minimum withdrawal 5,000 XAF), so about 35 XAF on each 1,000 XAF bundle. How long money stays pending,
+  whether payouts can be automatic and the documents needed to go live are **not stated in the public
+  documentation** and must be confirmed with Notch Pay before launch. If they are unacceptable, the provider
+  interface lets us move to Campay or pawaPay.
 - Several details in the Notch Pay pages contradict each other (the name of the reference field in the
   response, and whether the phone goes in `data.phone` or `data.account_number`). They are settled by one
   real call against the sandbox at the start of the build; see
