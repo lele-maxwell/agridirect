@@ -1,6 +1,6 @@
 # Feature: Views counter and the Alerts list
 
-**Status:** approved
+**Status:** done
 **Date:** 2026-12-21
 
 ## Who needs it and why
@@ -43,3 +43,10 @@ The last loaded list stays on screen (the app keeps API answers). Counting a vie
 ## Open questions
 
 None.
+
+## Tested for real
+
+Browser and API with test accounts: two opens of a listing the same day count one view; a WhatsApp tap
+shows as one contact tap on that listing and as a line in Alerts; the Alerts tab shows a red count that
+goes away after the page is opened; Manage listing shows Views and Contact taps. Not tried: French text by
+eye, a phone-sized screen, the rejected and "still available?" lines by hand.
