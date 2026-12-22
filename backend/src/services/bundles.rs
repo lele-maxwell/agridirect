@@ -15,6 +15,18 @@ use crate::{
     services::{listings::is_uuid, my_listings::require_seller, profiles::require_admin},
 };
 
+/// The most bundles one purchase may hold.
+pub const MAX_UNITS: i32 = 20;
+
+/// What `units` bundles cost and give: (amount in XAF, listings). None when `units` is out of range
+/// or the numbers would overflow. The price is the server's; the app only says how many.
+pub fn totals(price: i32, slots: i32, units: i32) -> Option<(i32, i32)> {
+    if !(1..=MAX_UNITS).contains(&units) {
+        return None;
+    }
+    Some((price.checked_mul(units)?, slots.checked_mul(units)?))
+}
+
 pub async fn offer(
     db: &PgPool,
     pay: Option<&NotchPay>,
@@ -27,6 +39,7 @@ pub async fn offer(
         price: rules.bundle_price,
         days: rules.bundle_days,
         currency: "XAF",
+        max_units: MAX_UNITS,
         available: pay.is_some(),
     })
 }
@@ -66,14 +79,20 @@ pub async fn start(
     let phone = normalize_phone(&input.phone).ok_or(ApiError::BadRequest("invalid_phone"))?;
     let pay = pay.ok_or(ApiError::Unavailable)?;
     let rules = rules_repo::get(db).await?;
+    let (amount, slots) = totals(
+        rules.bundle_price,
+        rules.bundle_slots,
+        input.units.unwrap_or(1),
+    )
+    .ok_or(ApiError::BadRequest("invalid_units"))?;
     let last3 = &phone[phone.len() - 3..];
 
     let id = repo::insert(
         db,
         &user.id,
         channel,
-        rules.bundle_price,
-        rules.bundle_slots,
+        amount,
+        slots,
         rules.bundle_days,
         last3,
     )
@@ -311,6 +330,21 @@ mod tests {
         ] {
             assert_eq!(normalize_phone(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn units_multiply_the_price_and_the_listings() {
+        assert_eq!(totals(1000, 5, 1), Some((1000, 5)));
+        assert_eq!(totals(1000, 5, 2), Some((2000, 10)));
+        assert_eq!(totals(1000, 5, MAX_UNITS), Some((20_000, 100)));
+    }
+
+    #[test]
+    fn units_out_of_range_or_overflowing_are_refused() {
+        assert_eq!(totals(1000, 5, 0), None);
+        assert_eq!(totals(1000, 5, -1), None);
+        assert_eq!(totals(1000, 5, MAX_UNITS + 1), None);
+        assert_eq!(totals(i32::MAX, 5, 2), None);
     }
 
     #[test]

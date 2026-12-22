@@ -10,6 +10,8 @@ pub struct Offer {
     pub price: i32,
     pub days: i32,
     pub currency: &'static str,
+    /// The most bundles one purchase may hold (the seller picks 1 to this many).
+    pub max_units: i32,
     /// False while payments are not set up on this server.
     pub available: bool,
 }
@@ -20,6 +22,9 @@ pub struct PurchaseInput {
     pub channel: String,
     /// The number that pays, as the seller typed it.
     pub phone: String,
+    /// How many bundles (each adds the offer's listings). Missing means one.
+    #[serde(default)]
+    pub units: Option<i32>,
 }
 
 /// A purchase as the seller sees it.
