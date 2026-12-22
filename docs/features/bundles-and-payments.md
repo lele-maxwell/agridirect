@@ -1,7 +1,37 @@
 # Feature: Bundles and Mobile Money payments
 
-**Status:** being built against the Notch Pay sandbox (started 2026-12-22)
+**Status:** built and working in the Notch Pay sandbox (2026-12-22); live keys, a real webhook check and the
+items under "Not built yet" are still to do
 **Date:** 2026-12-21
+
+## Built and checked on 2026-12-22
+
+- **Seller:** "Get more space" on the dashboard opens a sheet (offer, MTN or Orange, number, Pay), then a
+  "Check your phone" screen, then "Done: 5 more listings, valid until …". The limit line shows the new total
+  and "Extra space until …". A bad number is refused in plain words before anything is sent.
+- **Admin:** More > Bundles & payments (totals and the list of purchases) and three more numbers in Platform
+  rules (listings, price, days).
+- **Checked in a browser against the sandbox** with the fake MTN success number: the payment was created,
+  the prompt "sent", the purchase settled by the app's own status check (no webhook was possible), the limit
+  went from 10 to 15 and the admin list showed it as Paid. The database kept only the last three digits.
+- **Tests:** the limit rules, phone and operator checks, signature check, status decisions and webhook
+  parsing run without a network (backend 94 tests, app 73 tests).
+- **How a payment settles:** (1) the webhook, if Notch Pay can reach us, then a check with Notch Pay;
+  (2) the app's status polling, which asks Notch Pay at most every 15 seconds while the seller waits;
+  (3) the safety-net job every 30 seconds for purchases older than 2 minutes. All three end in the same
+  step, so a bundle is added once.
+
+### Not built yet
+
+1. The webhook signature has only been checked with a body we signed ourselves (needs a public address).
+2. Alerts lines "Your bundle is active" and "Bundle ends soon".
+3. Pausing the newest listings when a bundle ends and the seller is over the limit. Until then, listings
+   stay live but the seller cannot send new ones above the limit.
+4. The "Paid but not added" list: a paid purchase and its bundle are the same row, so there is nothing
+   to list. A confirmation with a wrong amount is logged for the team instead.
+5. Failure cases seen from a real operator: the sandbox completed even the "insufficient funds" test
+   number, so refused and failed payments are covered by the status decision tests only.
+6. Live keys and a real small payment.
 
 ## Who needs it and why
 
