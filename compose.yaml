@@ -107,6 +107,9 @@ services:
       S3_ACCESS_KEY: ${MINIO_ROOT_USER}
       S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
       S3_PUBLIC_URL: http://localhost:9000
+      NOTCHPAY_PUBLIC_KEY: ${NOTCHPAY_PUBLIC_KEY:-}
+      NOTCHPAY_PRIVATE_KEY: ${NOTCHPAY_PRIVATE_KEY:-}
+      NOTCHPAY_HASH_KEY: ${NOTCHPAY_HASH_KEY:-}
       DEVICE_TOKEN_KEY: ${DEVICE_TOKEN_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}   # development only: encrypts device tokens; production sets its own
     ports:
       - "3000:3000"

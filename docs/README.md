@@ -19,6 +19,6 @@ Start here. Everything we decided about the product, the design and the technica
 | Decision | Where the placeholder is |
 |---|---|
 | OTP channel (SMS gateway, Twilio, WhatsApp) | `OTP_CHANNEL` in `.env.example`; `backend/keycloak/phone-otp/.../OtpSender.java` |
-| Mobile Money provider | `MOMO_PROVIDER` in `.env.example` |
+| Mobile Money provider | `NOTCHPAY_*` in `.env.example` (Notch Pay, decision 0005) |
 | Server size, 4 GB or 8 GB | memory limits in `.env.example` and `deploy/compose.prod.yml` |
 | Domain | `AGRIDIRECT_DOMAIN` in `.env.example` |

@@ -1,6 +1,6 @@
 # Feature: Bundles and Mobile Money payments
 
-**Status:** approved (design only, nothing is built yet)
+**Status:** being built against the Notch Pay sandbox (started 2026-12-22)
 **Date:** 2026-12-21
 
 ## Who needs it and why
@@ -83,13 +83,13 @@ sequenceDiagram
   A->>A: Save a purchase with status "pending" and our own unique reference
   A->>N: POST /payments (amount, XAF, reference, customer)
   N-->>A: Payment created (status pending)
-  A->>N: POST /payments/{reference} (channel cm.mtn or cm.orange, phone)
+  A->>N: PUT /payments/{notch reference} (channel cm.mtn or cm.orange, phone)
   N-->>A: Accepted (status processing)
   A-->>S: "Check your phone" (purchase id)
   N->>P: Prompt to confirm with PIN
   P-->>N: Seller approves (or refuses, or does nothing)
   N->>A: Webhook payment.complete (signed)
-  A->>A: Verify the signature, then check the payment with GET /payments/{reference}
+  A->>A: Verify the signature, answer 200 at once, then check the payment with GET /payments/{notch reference}
   A->>A: Check amount and reference match, mark paid, create the bundle (30 days)
   A-->>N: 200 OK
   S->>A: Asks "how did it go?" every few seconds
@@ -104,8 +104,9 @@ sequenceDiagram
 2. **Our own record first.** Before asking Notch Pay for anything, the API saves a purchase row with status
    `pending` and a unique reference of our own (for example `bndl_<uuid>`). This is what makes a repeated
    webhook harmless and what lets us find the payment later.
-3. **Create, then process.** Notch Pay's flow has two calls. The first creates the payment (it is `pending`).
-   The second names the channel (`cm.mtn` or `cm.orange`) and the phone, which sends the prompt to the
+3. **Create, then process.** Notch Pay's flow has two calls. The first (`POST /payments`) creates the payment
+   (it is `pending`) and returns Notch Pay's own reference (`trx.…`), which we store as `provider_ref`: the
+   payment can only be looked up with that one, not with ours. The second (`PUT /payments/{provider_ref}`) names the channel (`cm.mtn` or `cm.orange`) and the phone, which sends the prompt to the
    customer's phone (the payment becomes `processing`).
 4. **The seller approves on the phone.** This is the operator's own screen or USSD prompt. It takes about
    5 to 20 seconds for MTN and 10 to 30 for Orange according to the documentation. The app only shows a
@@ -114,7 +115,7 @@ sequenceDiagram
    `payment.failed`, `payment.canceled` or `payment.expired`. The API **verifies the signature** (below)
    before it believes anything in the message.
 6. **Double check, then add the bundle.** After the signature is valid, the API still asks Notch Pay for the
-   payment (`GET /payments/{reference}`) and only continues if the status there is `complete`, the amount is
+   payment (`GET /payments/{notch reference}`) and only continues if the status there is `complete`, the amount is
    exactly what we asked for and the reference is one of ours. Then, in one database transaction, it marks
    the purchase paid and creates the bundle with its start and end date.
 7. **The app learns the result.** While the waiting screen is open the app asks the API for the purchase's
@@ -150,8 +151,9 @@ several times.
   changes. (Parsing the JSON first and signing the result would break the check, so the raw bytes are kept.)
 - **Repeats.** Notch Pay retries a webhook several times if we do not answer 200, so each event id is stored
   once; a repeated event is answered 200 and ignored.
-- **Fast answer.** The endpoint answers 200 quickly and does the work in the same transaction; it never waits
-  for the seller or for another call.
+- **Fast answer.** Notch Pay wants a 2xx within **5 seconds**. The endpoint stores the event, answers 200, and
+  does the re-check against Notch Pay afterwards (in a background task); it never waits for the seller. If the
+  re-check fails, the safety-net job tries again.
 - **Never trust the message alone.** The status check in step 6 means a forged or out-of-date message cannot
   add a bundle.
 
@@ -221,16 +223,25 @@ small interface (`create`, `charge`, `verify`, `check_signature`) in its own fil
 - A browser test with a fake provider covers the screens: waiting, success, failure and app closed.
 - One real small payment on the live account is the last step before launch.
 
-## Things to confirm against the sandbox
+## Confirmed against the sandbox (2026-12-22, one real call each, test number `+237670000000`)
 
-The public pages disagree on a few details. They are checked with one real sandbox call at the start of the build
-and the answer is written into the code comments:
+1. `POST /payments` returns `transaction.reference` (Notch Pay's, `trx.test_…`) and `transaction.trxref` and
+   `merchant_reference` (ours). Status `pending`. The call is authorised with the **public key** in the
+   `Authorization` header.
+2. The charge is a **`PUT /payments/{notch reference}`**, not a POST (a POST answers 403), with
+   `{"channel": "cm.mtn", "data": {"phone": "+237…"}}`. It answers 202, status `processing`, action `confirm`.
+3. `GET /payments/{notch reference}` works with the public key and also with the private key in `X-Grant`;
+   looking up with **our** reference answers 404. With the MTN success number the sandbox moves the payment to
+   `complete` by itself within about 6 seconds.
+4. The payment object has `fees: []` and no net amount (the fee is only seen in Notch Pay's balance).
 
-1. Which field holds the reference in the "create" response (`transaction.reference` or `transaction.trxref`).
-2. Whether the phone goes in `data.phone` or `data.account_number` when charging.
-3. The exact name of the key used for the signature (hash key or webhook secret) and the status code for a
-   bad signature.
-4. How the live key is named, and whether the sandbox uses another address.
+## Still to confirm (needs a public webhook address, so a tunnel)
+
+1. The exact header and format of the webhook signature. The code follows the documentation (HMAC-SHA256 of the
+   raw body with the hash key, header `x-notch-signature`) and is tested with a body we sign ourselves, but it
+   has not yet been checked against a webhook Notch Pay really sent.
+2. The status code Notch Pay expects for a refused webhook, and the exact `payment.*` event names.
+3. How the live keys are named, and whether the live address differs.
 
 ## Where the money goes and how AgriDirect is paid (from Notch Pay's pages, read 2026-12-21)
 

@@ -57,10 +57,12 @@ services:
       S3_ACCESS_KEY: ${MINIO_ROOT_USER}
       S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
       S3_PUBLIC_URL: https://${AGRIDIRECT_DOMAIN}/media
+      NOTCHPAY_PUBLIC_KEY: ${NOTCHPAY_PUBLIC_KEY:-}
+      NOTCHPAY_PRIVATE_KEY: ${NOTCHPAY_PRIVATE_KEY:-}
+      NOTCHPAY_HASH_KEY: ${NOTCHPAY_HASH_KEY:-}
       DEVICE_TOKEN_KEY: ${DEVICE_TOKEN_KEY:?set DEVICE_TOKEN_KEY (openssl rand -hex 32)}
       COOKIE_SECURE: "true"   # the site is served over https
       OTP_CHANNEL: ${OTP_CHANNEL:-}
-      MOMO_PROVIDER: ${MOMO_PROVIDER:-}
     mem_limit: ${BACKEND_MEM_LIMIT:-256m}
 
   keycloak:
