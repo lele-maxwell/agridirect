@@ -7,6 +7,7 @@ import { Text } from '../../components/Text';
 import { Wrap } from '../../components/Wrap';
 import { useLang } from '../../hooks/useFormat';
 import { usePrices } from '../../hooks/useMarketPrices';
+import { useBreakpoint } from '../../theme/useBreakpoint';
 import { PriceTable } from './PriceTable';
 
 // Market prices: indicative prices the team types in, each with its market, unit and date.
@@ -14,6 +15,7 @@ export function PricesScreen() {
   const { t } = useTranslation();
   const lang = useLang();
   const prices = usePrices();
+  const { isWeb } = useBreakpoint();
 
   return (
     <Page>
@@ -34,9 +36,11 @@ export function PricesScreen() {
         {prices.data && prices.data.length > 0 ? (
           <>
             <PriceTable prices={prices.data} lang={lang} />
-            <Text size={12} muted style={styles.note}>
-              {t('prices.swipe')}
-            </Text>
+            {isWeb ? null : (
+              <Text size={12} muted style={styles.note}>
+                {t('prices.swipe')}
+              </Text>
+            )}
             <Text size={12} muted style={styles.note}>
               {t('prices.note')}
             </Text>

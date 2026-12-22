@@ -15,7 +15,9 @@ import { changeOf } from './change';
 import { Sparkline } from './Sparkline';
 
 // Width of each scrolling column: price, market, updated, change, lowest, trend.
-const COLS = [170, 170, 140, 150, 190, 150];
+// Phone widths scroll sideways; the web widths add up to less than the page column, so no scrolling.
+const PHONE_COLS = [170, 170, 140, 150, 190, 150];
+const WEB_COLS = [140, 140, 115, 125, 150, 120];
 const HEADS = ['price', 'market', 'updated', 'change', 'lowest', 'trend'];
 const ROW = 72;
 const HEAD = 56;
@@ -26,7 +28,8 @@ export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 
   const { t } = useTranslation();
   const go = useGo();
   const { isWeb } = useBreakpoint();
-  const fixedWidth = isWeb ? 300 : 200;
+  const fixedWidth = isWeb ? 270 : 200;
+  const COLS = isWeb ? WEB_COLS : PHONE_COLS;
   const name = (p: ApiPrice) => t(`category.${p.slug}`, { defaultValue: p.name[lang] });
   const money = (n: number | null, unit: string | null) =>
     n === null ? '–' : `${formatXAF(n, lang)} / ${unit ?? ''}`;
@@ -120,7 +123,7 @@ export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 
                 </Cell>
                 <Cell w={COLS[5]}>
                   {p.trend.length >= 2 ? (
-                    <Sparkline points={p.trend} />
+                    <Sparkline points={p.trend} width={isWeb ? 76 : 92} />
                   ) : (
                     <Text size={15} muted>
                       –
