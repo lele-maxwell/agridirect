@@ -67,6 +67,10 @@ The three numbers (5 listings, 1,000 XAF, 30 days) are settings in Platform rule
 
 ## How the payment works, step by step (the flow)
 
+![The eight steps of a bundle payment between the seller's app, the AgriDirect API, Notch Pay and the seller's phone](img/bundle-payment-flow.svg)
+
+The same flow as text (this version is easier to change):
+
 ```mermaid
 sequenceDiagram
   autonumber
@@ -229,6 +233,8 @@ and the answer is written into the code comments:
 4. How the live key is named, and whether the sandbox uses another address.
 
 ## Where the money goes and how AgriDirect is paid (from Notch Pay's pages, read 2026-12-21)
+
+![The path of 1,000 XAF from the seller's wallet to the Notch Pay balance and then to AgriDirect's Mobile Money number](img/bundle-money-path.svg)
 
 1. **Fee on a payment:** 2.5% per successful payment for MTN and Orange in Cameroon, none on failed payments,
    rounded up to the next franc, **taxes added on top** (pricing page). On 1,000 XAF the fee is 25 XAF before
