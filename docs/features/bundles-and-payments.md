@@ -59,6 +59,9 @@ A seller picks one of four packs. Bigger packs cost less per listing. All last t
   packs. The amount asked for always comes from the server's own table.
 - Medium is selected when the sheet opens; the seller can pick any other pack.
 
+Built and checked in the sandbox on 2026-12-22: the Large pack was paid (4,800 XAF, 30 listings added); a price
+changed while the sheet was open was refused with no payment started; bad packs were refused in Platform rules.
+
 ## Who needs it and why
 
 Every seller gets **10 free listings with no time limit** (the number is set in Platform rules). A seller who
