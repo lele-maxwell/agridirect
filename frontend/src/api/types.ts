@@ -227,14 +227,18 @@ export interface ApiQuota {
   bundle_until: string | null;
 }
 
-/** What a bundle gives and costs now (GET /api/v1/bundles/offer). */
-export interface ApiBundleOffer {
+/** One bundle pack: the listings it adds and its price in whole XAF. */
+export interface ApiPack {
   slots: number;
   price: number;
+}
+
+/** What a bundle gives and costs now (GET /api/v1/bundles/offer). */
+export interface ApiBundleOffer {
+  /** Smallest first. */
+  packs: ApiPack[];
   days: number;
   currency: 'XAF';
-  /** The most bundles one purchase may hold. */
-  max_units: number;
   /** False while payments are not set up on the server. */
   available: boolean;
 }

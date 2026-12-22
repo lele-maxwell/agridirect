@@ -10,14 +10,15 @@ import { useToast } from '../../components/Toast';
 import { type Rules, useRules, useSaveRules } from '../../hooks/useRules';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
+import { packsProblem } from '../sell/bundle/packs';
 import { AdminPage } from './AdminPage';
+import { PacksEditor, toPacks, type TypedPack } from './PacksEditor';
 
 // Each number: its name in the texts, its allowed range (the server checks the same) and its box width.
-const FIELDS: { key: keyof Rules; text: string; range: readonly [number, number]; digits: number }[] = [
+type NumberKey = Exclude<keyof Rules, 'packs'>;
+const FIELDS: { key: NumberKey; text: string; range: readonly [number, number]; digits: number }[] = [
   { key: 'free_listings', text: 'free', range: [1, 100], digits: 3 },
   { key: 'reminder_days', text: 'days', range: [3, 60], digits: 2 },
-  { key: 'bundle_slots', text: 'bundleSlots', range: [1, 100], digits: 3 },
-  { key: 'bundle_price', text: 'bundlePrice', range: [100, 1000000], digits: 7 },
   { key: 'bundle_days', text: 'bundleDays', range: [1, 365], digits: 3 },
 ];
 
@@ -28,10 +29,13 @@ export function RulesScreen() {
   const rules = useRules(true);
   const save = useSaveRules();
   // What the person typed; a number not touched shows the saved one.
-  const [typed, setTyped] = useState<Partial<Record<keyof Rules, string>>>({});
+  const [typed, setTyped] = useState<Partial<Record<NumberKey, string>>>({});
+  const [typedPacks, setTypedPacks] = useState<TypedPack[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
-  const value = (key: keyof Rules) => typed[key] ?? String(rules.data?.[key] ?? '');
+  const packs =
+    typedPacks ?? (rules.data?.packs ?? []).map((p) => ({ slots: String(p.slots), price: String(p.price) }));
+  const value = (key: NumberKey) => typed[key] ?? String(rules.data?.[key] ?? '');
 
   const send = () => {
     for (const f of FIELDS) {
@@ -40,10 +44,14 @@ export function RulesScreen() {
         return setProblem(f.key);
       }
     }
+    const wrong = packsProblem(toPacks(packs));
+    if (wrong) return setProblem(`packs_${wrong}`);
     setProblem(null);
-    save.mutate(Object.fromEntries(FIELDS.map((f) => [f.key, Number(value(f.key))])) as unknown as Rules, {
+    const numbers = Object.fromEntries(FIELDS.map((f) => [f.key, Number(value(f.key))]));
+    save.mutate({ ...numbers, packs: toPacks(packs) } as Rules, {
       onSuccess: () => {
         setTyped({});
+        setTypedPacks(null);
         toast(t('admin.rules.saved'));
       },
       onError: () => setProblem('failed'),
@@ -77,6 +85,9 @@ export function RulesScreen() {
                 </Text>
               </View>
             ))}
+            <View style={styles.gap}>
+              <PacksEditor packs={packs} onChange={setTypedPacks} />
+            </View>
             {problem ? (
               <Text
                 size={13}
@@ -91,7 +102,7 @@ export function RulesScreen() {
                       min: bad.range[0],
                       max: bad.range[1],
                     })
-                  : t('admin.rules.problem_failed')}
+                  : t(`admin.rules.problem_${problem}`)}
               </Text>
             ) : null}
             <View style={styles.save}>

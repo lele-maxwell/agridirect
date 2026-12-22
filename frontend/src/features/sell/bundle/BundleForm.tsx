@@ -9,14 +9,15 @@ import { colors } from '../../../theme/colors';
 import { money } from './format';
 import { OperatorCards } from './OperatorCards';
 import type { Operator } from './operators';
-import { SpaceStepper } from './SpaceStepper';
+import { PackPicker } from './PackPicker';
+import { normalPrice } from './packs';
 
-// The offer: how much space, which operator, which number, what it costs. One screen, top to bottom.
+// The offer: which pack, which operator, which number, what it costs. One screen, top to bottom.
 export function BundleForm({
   offer,
   lang,
-  spaces,
-  onSpaces,
+  picked,
+  onPick,
   operator,
   onOperator,
   phone,
@@ -27,8 +28,8 @@ export function BundleForm({
 }: {
   offer: ApiBundleOffer;
   lang: string;
-  spaces: number;
-  onSpaces: (n: number) => void;
+  picked: number;
+  onPick: (index: number) => void;
   operator: Operator;
   onOperator: (o: Operator) => void;
   phone: string;
@@ -38,17 +39,15 @@ export function BundleForm({
   onPay: () => void;
 }) {
   const { t } = useTranslation();
-  const total = (spaces / offer.slots) * offer.price;
+  const pack = offer.packs[picked];
+  const normal = normalPrice(pack, offer.packs);
   return (
     <View>
       <Text size={14} muted style={styles.lead}>
         {t('sell.bundle.subtitle', { days: offer.days })}
       </Text>
 
-      <Text size={13} weight={800} style={styles.section}>
-        {t('sell.bundle.howMuch')}
-      </Text>
-      <SpaceStepper spaces={spaces} step={offer.slots} maxUnits={offer.max_units} onChange={onSpaces} />
+      <PackPicker packs={offer.packs} chosen={picked} lang={lang} onChange={onPick} />
 
       <Text size={13} weight={800} style={styles.section}>
         {t('sell.bundle.operator')}
@@ -70,15 +69,30 @@ export function BundleForm({
       <View style={styles.summary}>
         <View style={styles.line}>
           <Text size={14} muted>
-            {t('sell.bundle.summary', { count: spaces, days: offer.days })}
+            {t('sell.bundle.summary', { count: pack.slots, days: offer.days })}
           </Text>
+          {normal > pack.price ? (
+            <Text size={14} muted>
+              {money(normal, lang)}
+            </Text>
+          ) : null}
         </View>
+        {normal > pack.price ? (
+          <View style={styles.line}>
+            <Text size={14} weight={700} color={colors.primaryLightText}>
+              {t('sell.bundle.youSave')}
+            </Text>
+            <Text size={14} weight={700} color={colors.primaryLightText}>
+              {`−${money(normal - pack.price, lang)}`}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.line}>
           <Text size={15} weight={800}>
             {t('sell.bundle.total')}
           </Text>
           <Text size={24} weight={800}>
-            {money(total, lang)}
+            {money(pack.price, lang)}
           </Text>
         </View>
         <Text size={12} muted>
@@ -92,7 +106,7 @@ export function BundleForm({
         </Text>
       ) : null}
       <Button
-        label={t('sell.bundle.pay', { price: money(total, lang) })}
+        label={t('sell.bundle.pay', { price: money(pack.price, lang) })}
         height={54}
         size={16}
         disabled={busy}

@@ -17,20 +17,21 @@ import type { Operator } from './operators';
 function problemKey(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.code === 'payment_waiting') return 'waiting';
+    if (error.code === 'price_changed') return 'price';
     if (error.code === 'phone_not_accepted' || error.code === 'invalid_phone') return 'phone';
     if (error.status === 503) return 'unavailable';
   }
   return 'failed';
 }
 
-// "Get more space": pick how many listings (steps of 5), the operator and the number, then pay on the phone.
+// "Get more space": pick a pack, the operator and the number, then pay on the phone.
 export function BundleSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { height } = useWindowDimensions();
   const offer = useBundleOffer(visible);
   const start = useStartBundle();
-  const [spaces, setSpaces] = useState<number | null>(null);
+  const [picked, setPicked] = useState(1); // the second pack, unless the seller picks another
   const [operator, setOperator] = useState<Operator>('mtn');
   const [phone, setPhone] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -39,9 +40,7 @@ export function BundleSheet({ visible, onClose }: { visible: boolean; onClose: (
 
   const status = purchase.data?.status ?? (purchaseId ? 'pending' : null);
   const waiting = status !== null && WAITING.includes(status);
-  const step = offer.data?.slots ?? 5;
-  const chosen = spaces ?? step;
-  const total = (chosen / step) * (offer.data?.price ?? 0);
+  const pack = offer.data?.packs[picked] ?? { slots: 0, price: 0 };
 
   const close = () => {
     onClose();
@@ -57,8 +56,15 @@ export function BundleSheet({ visible, onClose }: { visible: boolean; onClose: (
     if (!number) return setProblem('phone');
     setProblem(null);
     start.mutate(
-      { channel: operator, phone: number, units: chosen / step },
-      { onSuccess: (p) => setPurchaseId(p.id), onError: (e) => setProblem(problemKey(e)) },
+      { channel: operator, phone: number, ...pack },
+      {
+        onSuccess: (p) => setPurchaseId(p.id),
+        onError: (e) => {
+          const key = problemKey(e);
+          setProblem(key);
+          if (key === 'price') void offer.refetch(); // the team changed the packs: show the new ones
+        },
+      },
     );
   };
 
@@ -80,8 +86,8 @@ export function BundleSheet({ visible, onClose }: { visible: boolean; onClose: (
       <BundleStatus
         kind="waiting"
         operator={operator}
-        total={money(purchase.data?.amount ?? total, lang)}
-        spaces={chosen}
+        total={money(purchase.data?.amount ?? pack.price, lang)}
+        spaces={pack.slots}
         until=""
         onClose={close}
         onRetry={close}
@@ -93,7 +99,7 @@ export function BundleSheet({ visible, onClose }: { visible: boolean; onClose: (
         kind="failed"
         operator={operator}
         total=""
-        spaces={chosen}
+        spaces={pack.slots}
         until=""
         onClose={close}
         onRetry={() => setPurchaseId(null)}
@@ -110,8 +116,8 @@ export function BundleSheet({ visible, onClose }: { visible: boolean; onClose: (
       <BundleForm
         offer={offer.data}
         lang={lang}
-        spaces={chosen}
-        onSpaces={setSpaces}
+        picked={picked}
+        onPick={setPicked}
         operator={operator}
         onOperator={setOperator}
         phone={phone}

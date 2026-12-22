@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getJson, sendJson } from '../api/client';
-import type { ApiAdminBundles, ApiBundleOffer, ApiBundlePurchase } from '../api/types';
+import type { ApiAdminBundles, ApiBundleOffer, ApiBundlePurchase, ApiPack } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 
 function useWithToken() {
@@ -30,7 +30,7 @@ export function useBundleOffer(enabled: boolean) {
 export function useStartBundle() {
   const withToken = useWithToken();
   return useMutation({
-    mutationFn: (v: { channel: 'mtn' | 'orange'; phone: string; units: number }) =>
+    mutationFn: (v: { channel: 'mtn' | 'orange'; phone: string } & ApiPack) =>
       withToken((token) => sendJson<ApiBundlePurchase>('POST', '/bundles/purchases', token, v)),
   });
 }

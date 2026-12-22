@@ -534,10 +534,7 @@
     "bundle": {
       "title": "Get more space",
       "getMore": "Get more space",
-      "subtitle": "Add more listings for {{days}} days. You pay with Mobile Money, right on your phone.",
-      "howMuch": "How much space?",
-      "listings": "more listings",
-      "stepHint": "In steps of {{step}}, up to {{max}}.",
+      "subtitle": "More listings for {{days}} days. Bigger packs cost less per listing.",
       "operator": "Pay with",
       "phone": "Mobile Money number",
       "phoneHint": "The MTN or Orange number that pays. A prompt for your secret code will appear on it.",
@@ -557,7 +554,17 @@
       "problem_phone": "Type a Mobile Money number from Cameroon, for example 6 70 00 00 00.",
       "problem_waiting": "A payment is already waiting for your approval. Check your phone.",
       "problem_unavailable": "Payments are not available now. Try again later.",
-      "problem_failed": "This did not work. Please try again."
+      "problem_failed": "This did not work. Please try again.",
+      "choose": "Choose a pack",
+      "packListings": "{{count}} more listings",
+      "each": "{{price}} each",
+      "save": "Save {{percent}}%",
+      "youSave": "You save",
+      "pack_1": "Small",
+      "pack_2": "Medium",
+      "pack_3": "Large",
+      "pack_4": "Cooperative",
+      "problem_price": "The prices just changed. Look at the packs again before you pay."
     }
   },
   "admin": {
@@ -823,17 +830,19 @@
       "freeHelp": "How many listings a seller may have before a bundle is needed. Between {{min}} and {{max}}. A seller with their own limit set by the team keeps it.",
       "days": "Ask \"still available?\" after (days)",
       "daysHelp": "A live listing asks its seller to confirm after this many days. Between {{min}} and {{max}}. If the seller does not confirm, it hides by itself after {{hide}} days.",
-      "bundleSlots": "Listings one bundle adds",
-      "bundleSlotsHelp": "Extra listings a seller gets from one bundle. Between {{min}} and {{max}}.",
-      "bundlePrice": "Bundle price (XAF)",
-      "bundlePriceHelp": "What a seller pays for one bundle, in whole francs. Between {{min}} and {{max}}. The Mobile Money fee comes out of this amount; the seller pays exactly this.",
       "bundleDays": "Bundle length (days)",
       "bundleDaysHelp": "How long one bundle lasts after it is paid. Between {{min}} and {{max}}. A bundle already bought keeps the price and length it was bought with.",
       "save": "Save rules",
       "saved": "Rules saved",
       "problem_failed": "This did not work. Please try again.",
       "note": "The limit on contact requests per buyer (30 an hour) is a safety setting and stays fixed.",
-      "problem_range": "{{field}} must be a whole number from {{min}} to {{max}}."
+      "problem_range": "{{field}} must be a whole number from {{min}} to {{max}}.",
+      "packs": "Bundle packs",
+      "packsHelp": "What sellers can buy. Each pack must be bigger than the one before and never cost more per listing. The saving shown to sellers is worked out against the Small pack. The Mobile Money fee comes out of the price; the seller pays exactly this.",
+      "packSlots": "Listings",
+      "packPrice": "Price (XAF)",
+      "problem_packs_range": "In each pack, listings must be from 1 to 500 and the price from 100 to 1,000,000.",
+      "problem_packs_order": "Each pack must have more listings and a higher price than the one before, and must not cost more per listing."
     },
     "bundles": {
       "lead": "Every bundle a seller bought with Mobile Money, newest first.",

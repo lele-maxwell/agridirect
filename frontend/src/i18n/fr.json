@@ -534,10 +534,7 @@
     "bundle": {
       "title": "Plus d'espace",
       "getMore": "Plus d'espace",
-      "subtitle": "Ajoutez des annonces pour {{days}} jours. Vous payez avec Mobile Money, directement sur votre téléphone.",
-      "howMuch": "Combien d'espace ?",
-      "listings": "annonces de plus",
-      "stepHint": "Par paquets de {{step}}, jusqu'à {{max}}.",
+      "subtitle": "Plus d'annonces pendant {{days}} jours. Les grands forfaits coûtent moins cher par annonce.",
       "operator": "Payer avec",
       "phone": "Numéro Mobile Money",
       "phoneHint": "Le numéro MTN ou Orange qui paie. Une demande de code secret apparaîtra dessus.",
@@ -557,7 +554,17 @@
       "problem_phone": "Saisissez un numéro Mobile Money du Cameroun, par exemple 6 70 00 00 00.",
       "problem_waiting": "Un paiement attend déjà votre validation. Regardez votre téléphone.",
       "problem_unavailable": "Les paiements ne sont pas disponibles pour le moment. Réessayez plus tard.",
-      "problem_failed": "Cela n'a pas marché. Réessayez."
+      "problem_failed": "Cela n'a pas marché. Réessayez.",
+      "choose": "Choisissez un forfait",
+      "packListings": "{{count}} annonces de plus",
+      "each": "{{price}} l'annonce",
+      "save": "Économie {{percent}} %",
+      "youSave": "Vous économisez",
+      "pack_1": "Petit",
+      "pack_2": "Moyen",
+      "pack_3": "Grand",
+      "pack_4": "Coopérative",
+      "problem_price": "Les prix viennent de changer. Regardez à nouveau les forfaits avant de payer."
     }
   },
   "admin": {
@@ -823,17 +830,19 @@
       "freeHelp": "Combien d'annonces un vendeur peut avoir avant d'avoir besoin d'un forfait. Entre {{min}} et {{max}}. Un vendeur avec sa propre limite fixée par l'équipe la garde.",
       "days": "Demander « toujours disponible ? » après (jours)",
       "daysHelp": "Une annonce en ligne demande à son vendeur de confirmer après ce nombre de jours. Entre {{min}} et {{max}}. Sans confirmation, elle se masque d'elle-même après {{hide}} jours.",
-      "bundleSlots": "Annonces ajoutées par un forfait",
-      "bundleSlotsHelp": "Annonces en plus qu'un vendeur reçoit avec un forfait. Entre {{min}} et {{max}}.",
-      "bundlePrice": "Prix du forfait (XAF)",
-      "bundlePriceHelp": "Ce que paie un vendeur pour un forfait, en francs entiers. Entre {{min}} et {{max}}. Les frais Mobile Money sont pris sur ce montant ; le vendeur paie exactement ce prix.",
       "bundleDays": "Durée du forfait (jours)",
       "bundleDaysHelp": "Combien de temps dure un forfait une fois payé. Entre {{min}} et {{max}}. Un forfait déjà acheté garde le prix et la durée de son achat.",
       "save": "Enregistrer",
       "saved": "Règles enregistrées",
       "problem_failed": "Cela n'a pas marché. Réessayez.",
       "note": "La limite de demandes de contact par acheteur (30 par heure) est un réglage de sécurité et reste fixe.",
-      "problem_range": "{{field}} doit être un nombre entier de {{min}} à {{max}}."
+      "problem_range": "{{field}} doit être un nombre entier de {{min}} à {{max}}.",
+      "packs": "Forfaits",
+      "packsHelp": "Ce que les vendeurs peuvent acheter. Chaque forfait doit être plus grand que le précédent et ne jamais coûter plus cher par annonce. L'économie affichée est calculée par rapport au forfait Petit. Les frais Mobile Money sont pris sur le prix ; le vendeur paie exactement ce prix.",
+      "packSlots": "Annonces",
+      "packPrice": "Prix (XAF)",
+      "problem_packs_range": "Dans chaque forfait, il faut de 1 à 500 annonces et un prix de 100 à 1 000 000.",
+      "problem_packs_order": "Chaque forfait doit avoir plus d'annonces et un prix plus élevé que le précédent, sans coûter plus cher par annonce."
     },
     "bundles": {
       "lead": "Chaque forfait acheté par un vendeur avec Mobile Money, du plus récent au plus ancien.",

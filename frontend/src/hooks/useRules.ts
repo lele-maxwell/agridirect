@@ -2,14 +2,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getJson, sendJson } from '../api/client';
+import type { ApiPack } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 
 export interface Rules {
   free_listings: number;
   reminder_days: number;
-  bundle_slots: number;
-  bundle_price: number;
   bundle_days: number;
+  /** The bundle packs, smallest first. */
+  packs: ApiPack[];
 }
 
 export function useRules(enabled: boolean) {
