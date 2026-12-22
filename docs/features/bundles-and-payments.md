@@ -28,14 +28,11 @@ items under "Not built yet" are still to do
 
 ### Not built yet
 
-1. Alerts lines "Your bundle is active" and "Bundle ends soon".
-2. Pausing the newest listings when a bundle ends and the seller is over the limit. Until then, listings
-   stay live but the seller cannot send new ones above the limit.
-3. The "Paid but not added" list: a paid purchase and its bundle are the same row, so there is nothing
+1. The "Paid but not added" list: a paid purchase and its bundle are the same row, so there is nothing
    to list. A confirmation with a wrong amount is logged for the team instead.
-4. Failure cases seen from a real operator: the sandbox completed even the "insufficient funds" test
+2. Failure cases seen from a real operator: the sandbox completed even the "insufficient funds" test
    number, so refused and failed payments are covered by the status decision tests only.
-5. Live keys and a real small payment.
+3. Live keys and a real small payment.
 
 ## The four packs (decided 2026-12-22)
 
@@ -61,6 +58,21 @@ A seller picks one of four packs. Bigger packs cost less per listing. All last t
 
 Built and checked in the sandbox on 2026-12-22: the Large pack was paid (4,800 XAF, 30 listings added); a price
 changed while the sheet was open was refused with no payment started; bad packs were refused in Platform rules.
+
+## When a bundle ends (decided 2026-12-22)
+
+- **Three days before the end** an Alerts line says when the extra space ends and how many live listings will be
+  paused, with a "Get more space" button.
+- **When it ends** (checked every minute, no grace period): if the seller has more **live** listings than the
+  limit that is left, the **newest** ones above it are paused. Nothing is deleted. An Alerts line says how many.
+- Only a bundle ending pauses listings. Lowering the free limit in Platform rules never does.
+- These listings are marked `paused_for_space`, apart from listings the seller paused. **When a new bundle is
+  paid**, they come back by themselves, oldest first, up to the new limit. A listing whose date has passed stays
+  paused until the seller renews it. A listing that comes back after a long pause asks "still available?" at once.
+- The seller may choose other listings: pause or delete a live one, then tap Resume on another. Resume and Renew
+  are refused while every live place is used, and a listing the team approves then waits as `paused_for_space`.
+- A running bundle shows as an "Extra space is active" line in Alerts.
+- Like the other alerts, these lines are worked out from the data and not stored.
 
 ## Who needs it and why
 
@@ -347,8 +359,6 @@ bundles (the offer, the limit) is cached like other seller data.
 
 ## Open questions
 
-1. When a bundle ends and the seller has too many live listings, the design pauses the **newest** ones above
-   the limit. Is that the right rule, or should the seller choose which stay live (more work, more screens)?
-2. Should the three-days-before warning also go by SMS once the SMS provider exists?
-3. The free limit (10, or 5?) is a Platform rules number and can be changed at any time; the starting value is
+1. Should the three-days-before warning also go by SMS once the SMS provider exists?
+2. The free limit (10, or 5?) is a Platform rules number and can be changed at any time; the starting value is
    still to be confirmed.
