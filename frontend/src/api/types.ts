@@ -323,4 +323,8 @@ export interface ApiPrice {
   previous_price: number | null;
   updated_at: string | null;
   source: string | null;
+  /** The lowest price of the last 30 days. */
+  lowest: number | null;
+  /** The last published prices, oldest first. */
+  trend: number[];
 }

@@ -946,6 +946,14 @@
     "title": "Prix du marché",
     "lead": "Prix indicatifs fixés par l'équipe AgriDirect, avec le marché et la date. Convenez toujours du prix avec le vendeur.",
     "empty": "Aucun prix n'a encore été renseigné.",
-    "source": "Source : {{source}}"
+    "source": "Source : {{source}}",
+    "col_produce": "Produit",
+    "col_price": "Prix",
+    "col_market": "Marché",
+    "col_updated": "Mis à jour",
+    "col_change": "Variation",
+    "col_lowest": "Plus bas (30 jours)",
+    "col_trend": "Tendance",
+    "note": "« Variation » compare avec le prix publié précédent. « Plus bas » est le prix le plus bas des 30 derniers jours. Touchez une ligne pour voir les annonces de ce produit."
   }
 }

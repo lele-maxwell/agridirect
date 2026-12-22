@@ -946,6 +946,14 @@
     "title": "Market prices",
     "lead": "Indicative prices set by the AgriDirect team, with the market and the date. Always agree the price with the seller.",
     "empty": "No prices have been set yet.",
-    "source": "Source: {{source}}"
+    "source": "Source: {{source}}",
+    "col_produce": "Produce",
+    "col_price": "Price",
+    "col_market": "Market",
+    "col_updated": "Updated",
+    "col_change": "Price change",
+    "col_lowest": "Lowest (30 days)",
+    "col_trend": "Trend",
+    "note": "\"Price change\" compares with the previous published price. \"Lowest\" is the lowest price in the last 30 days. Tap a row to see listings for that produce."
   }
 }

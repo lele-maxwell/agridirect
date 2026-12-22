@@ -45,3 +45,14 @@ The last table is cached by the app like other lists. Admin screens need the net
 ## Open questions
 
 - The real price source and collection schedule (kept as a later decision).
+
+## Price history, "Lowest" and the trend line
+
+Every price the team publishes is kept in `market_price_history` (a price equal to the last one is not
+stored twice). The public list (`GET /api/v1/prices`) now also returns, per produce:
+
+- `lowest`: the lowest price of the last 30 days, the current price included.
+- `trend`: the last 12 published prices, oldest first, drawn as a small line on the Market prices page.
+
+The page is a table: produce, price, market, updated, price change (one decimal), lowest, trend. On a phone
+the table scrolls sideways. A tap on a row opens the listings for that produce.
