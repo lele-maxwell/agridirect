@@ -367,9 +367,10 @@
     "buyerNote": "Vous êtes connecté en tant qu'acheteur. Les comptes vendeur sont pour les agriculteurs et les coopératives.",
     "buyerName": "Nom",
     "quota": {
-      "left": "Il vous reste {{left}} annonce(s) gratuite(s) sur {{limit}}.",
-      "none": "Vous avez utilisé vos {{limit}} annonces gratuites. Supprimez-en une inutile pour libérer une place. Plus de place arrive bientôt.",
-      "full": "Vous avez utilisé toutes vos annonces gratuites : celle-ci est seulement enregistrée en brouillon. Plus de place arrive bientôt."
+      "left": "Il vous reste {{left}} annonce(s) sur {{limit}}.",
+      "none": "Vous avez utilisé les {{limit}} annonces gratuites. Supprimez-en une dont vous n'avez plus besoin, ou touchez Obtenir plus d'espace.",
+      "full": "Vous avez utilisé toutes vos annonces : celle-ci n'est enregistrée qu'en brouillon. Touchez Obtenir plus d'espace sur votre accueil.",
+      "bundleUntil": "Espace en plus jusqu'au {{date}}"
     },
     "actions": {
       "renew": "Renouveler 30 jours",
@@ -529,6 +530,28 @@
       "filter_draft": "Brouillon",
       "filter_paused": "En pause",
       "filter_ended": "Terminés"
+    },
+    "bundle": {
+      "title": "Plus d'espace",
+      "getMore": "Obtenir plus d'espace",
+      "offer": "{{slots}} annonces de plus pendant {{days}} jours",
+      "operator": "Payer avec",
+      "phone": "Numéro qui paie",
+      "phoneHint": "Votre numéro Mobile Money MTN ou Orange, par exemple 6 70 00 00 00.",
+      "pay": "Payer {{price}}",
+      "checkPhone": "Regardez votre téléphone",
+      "checkPhoneHelp": "Entrez votre code secret Mobile Money pour valider {{price}}. Cela peut prendre jusqu'à 2 minutes.",
+      "canClose": "Vous pouvez fermer. Si vous payez, votre espace est ajouté tout seul.",
+      "close": "Fermer",
+      "ok": "OK",
+      "done": "C'est fait : {{slots}} annonces de plus",
+      "until": "Valable jusqu'au {{date}}.",
+      "notApproved": "Le paiement n'a pas été validé. Rien n'a été débité.",
+      "tryAgain": "Réessayer",
+      "problem_phone": "Saisissez un numéro Mobile Money du Cameroun, par exemple 6 70 00 00 00.",
+      "problem_waiting": "Un paiement attend déjà votre validation. Regardez votre téléphone.",
+      "problem_unavailable": "Les paiements ne sont pas disponibles pour le moment. Réessayez plus tard.",
+      "problem_failed": "Cela n'a pas marché. Réessayez."
     }
   },
   "admin": {

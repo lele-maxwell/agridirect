@@ -223,6 +223,49 @@ export interface ApiQuota {
   limit: number;
   used: number;
   left: number;
+  /** When the last running bundle ends, if the seller has one. */
+  bundle_until: string | null;
+}
+
+/** What a bundle gives and costs now (GET /api/v1/bundles/offer). */
+export interface ApiBundleOffer {
+  slots: number;
+  price: number;
+  days: number;
+  currency: 'XAF';
+  /** False while payments are not set up on the server. */
+  available: boolean;
+}
+
+export type ApiPurchaseStatus = 'pending' | 'processing' | 'paid' | 'failed' | 'expired';
+
+/** One bundle purchase of the seller (POST and GET /api/v1/bundles/purchases). */
+export interface ApiBundlePurchase {
+  id: string;
+  status: ApiPurchaseStatus;
+  slots: number;
+  days: number;
+  amount: number;
+  created_at: string;
+  ends_at: string | null;
+}
+
+export interface ApiAdminPurchase {
+  id: string;
+  seller_name: string;
+  phone_last3: string | null;
+  channel: 'cm.mtn' | 'cm.orange';
+  amount: number;
+  status: ApiPurchaseStatus;
+  created_at: string;
+  paid_at: string | null;
+  ends_at: string | null;
+}
+
+export interface ApiAdminBundles {
+  confirmed_total: number;
+  active: number;
+  purchases: ApiAdminPurchase[];
 }
 
 export interface ApiAdminUser {

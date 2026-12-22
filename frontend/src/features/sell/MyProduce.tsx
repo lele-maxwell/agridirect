@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -10,14 +11,16 @@ import { useMyListings, useMyRequests, useOutboxSync, useQuota } from '../../hoo
 import { useOnline } from '../../hooks/useOnline';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
+import { BundleSheet } from './bundle/BundleSheet';
 import { ListingCard } from './ListingCard';
 import { useQueued } from './outbox/queue';
-import { thisWeek } from './requestTime';
+import { sentAt, thisWeek } from './requestTime';
 
 // An approved seller's dashboard: Add produce, spaces left, buyer requests, alerts, top products.
 export function MyProduce() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const go = useGo();
+  const [more, setMore] = useState(false);
   const mine = useMyListings(true);
   const quota = useQuota(true);
   const requests = useMyRequests(true);
@@ -42,6 +45,25 @@ export function MyProduce() {
           })}
         </Text>
       ) : null}
+      {quota.data?.bundle_until ? (
+        <Text size={13} muted style={styles.until}>
+          {t('sell.quota.bundleUntil', {
+            date: new Intl.DateTimeFormat(i18n.language === 'fr' ? 'fr-FR' : 'en-GB', {
+              day: 'numeric',
+              month: 'long',
+            }).format(new Date(sentAt(quota.data.bundle_until))),
+          })}
+        </Text>
+      ) : null}
+      {quota.data ? (
+        <Button
+          label={t('sell.bundle.getMore')}
+          variant={quota.data.left === 0 ? 'smallPrimary' : 'small'}
+          onPress={() => setMore(true)}
+          style={styles.more}
+        />
+      ) : null}
+      <BundleSheet visible={more} onClose={() => setMore(false)} />
       <View style={styles.links}>
         {requests.data ? (
           <Pressable accessibilityRole="button" onPress={() => go('/sell/requests')} style={styles.link}>
@@ -114,6 +136,8 @@ const styles = StyleSheet.create({
   box: { marginTop: 6, marginBottom: 20 },
   spaces: { marginTop: 12, color: colors.textSecondary },
   full: { marginTop: 12, color: colors.warning },
+  until: { marginTop: 4 },
+  more: { marginTop: 10, alignSelf: 'flex-start' },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 },
   link: {
     flexGrow: 1,
