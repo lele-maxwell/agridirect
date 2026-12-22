@@ -14,6 +14,11 @@ items under "Not built yet" are still to do
 - **Checked in a browser against the sandbox** with the fake MTN success number: the payment was created,
   the prompt "sent", the purchase settled by the app's own status check (no webhook was possible), the limit
   went from 10 to 15 and the admin list showed it as Paid. The database kept only the last three digits.
+- **Real webhook (2026-12-22, through a temporary tunnel):** Notch Pay sent `payment.created`,
+  `payment.processing` and `payment.complete` with header `x-notch-signature`; our HMAC-SHA256 check over the
+  raw body with the hash key accepted them, and the reference is read from `data.reference`. A purchase
+  settled to `paid` from the webhook alone, within 14 seconds, with no app open. The tunnel was stopped and the
+  test rows removed afterwards.
 - **Tests:** the limit rules, phone and operator checks, signature check, status decisions and webhook
   parsing run without a network (backend 94 tests, app 73 tests).
 - **How a payment settles:** (1) the webhook, if Notch Pay can reach us, then a check with Notch Pay;
@@ -23,15 +28,14 @@ items under "Not built yet" are still to do
 
 ### Not built yet
 
-1. The webhook signature has only been checked with a body we signed ourselves (needs a public address).
-2. Alerts lines "Your bundle is active" and "Bundle ends soon".
-3. Pausing the newest listings when a bundle ends and the seller is over the limit. Until then, listings
+1. Alerts lines "Your bundle is active" and "Bundle ends soon".
+2. Pausing the newest listings when a bundle ends and the seller is over the limit. Until then, listings
    stay live but the seller cannot send new ones above the limit.
-4. The "Paid but not added" list: a paid purchase and its bundle are the same row, so there is nothing
+3. The "Paid but not added" list: a paid purchase and its bundle are the same row, so there is nothing
    to list. A confirmation with a wrong amount is logged for the team instead.
-5. Failure cases seen from a real operator: the sandbox completed even the "insufficient funds" test
+4. Failure cases seen from a real operator: the sandbox completed even the "insufficient funds" test
    number, so refused and failed payments are covered by the status decision tests only.
-6. Live keys and a real small payment.
+5. Live keys and a real small payment.
 
 ## Who needs it and why
 
@@ -265,13 +269,10 @@ small interface (`create`, `charge`, `verify`, `check_signature`) in its own fil
    `complete` by itself within about 6 seconds.
 4. The payment object has `fees: []` and no net amount (the fee is only seen in Notch Pay's balance).
 
-## Still to confirm (needs a public webhook address, so a tunnel)
+## Still to confirm
 
-1. The exact header and format of the webhook signature. The code follows the documentation (HMAC-SHA256 of the
-   raw body with the hash key, header `x-notch-signature`) and is tested with a body we sign ourselves, but it
-   has not yet been checked against a webhook Notch Pay really sent.
-2. The status code Notch Pay expects for a refused webhook, and the exact `payment.*` event names.
-3. How the live keys are named, and whether the live address differs.
+1. The status code Notch Pay expects for a refused webhook (we answer 401).
+2. How the live keys are named, and whether the live address differs.
 
 ## Where the money goes and how AgriDirect is paid (from Notch Pay's pages, read 2026-12-21)
 

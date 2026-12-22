@@ -59,7 +59,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Branded sign-in: AgriDirect-themed Keycloak pages, phone typed in the app, seller sign in like the prototype, first steps for sellers with no listing (`docs/features/branded-sign-in.md`)
 - [x] Mobile Money provider chosen: Notch Pay (`docs/architecture/decisions/0005-notch-pay-for-mobile-money.md`)
 - [x] Bundles with Mobile Money in the Notch Pay sandbox: buy, pay on the phone, bundle added, admin list (`docs/features/bundles-and-payments.md`)
-- [ ] Bundles still to do: webhook checked against a real Notch Pay webhook (needs a public address), Alerts lines "bundle active" and "ends soon", pausing the newest listings when a bundle ends, live keys
+- [ ] Bundles still to do: Alerts lines "bundle active" and "ends soon", pausing the newest listings when a bundle ends, live keys
 
 ## Phase 5 – Hardening and pilot
 
