@@ -12,6 +12,7 @@ import { useOnline } from '../../hooks/useOnline';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { BundleSheet } from './bundle/BundleSheet';
+import { GetMoreButton } from './bundle/GetMoreButton';
 import { ListingCard } from './ListingCard';
 import { useQueued } from './outbox/queue';
 import { sentAt, thisWeek } from './requestTime';
@@ -38,30 +39,31 @@ export function MyProduce() {
     <View style={styles.box}>
       <Button label={t('sell.listing.add')} height={64} size={18} onPress={() => go('/sell/new')} />
       {quota.data ? (
-        <Text size={13} weight={700} style={quota.data.left === 0 ? styles.full : styles.spaces}>
-          {t(quota.data.left === 0 ? 'sell.quota.none' : 'sell.quota.left', {
-            left: quota.data.left,
-            limit: quota.data.limit,
-          })}
-        </Text>
-      ) : null}
-      {quota.data?.bundle_until ? (
-        <Text size={13} muted style={styles.until}>
-          {t('sell.quota.bundleUntil', {
-            date: new Intl.DateTimeFormat(i18n.language === 'fr' ? 'fr-FR' : 'en-GB', {
-              day: 'numeric',
-              month: 'long',
-            }).format(new Date(sentAt(quota.data.bundle_until))),
-          })}
-        </Text>
-      ) : null}
-      {quota.data ? (
-        <Button
-          label={t('sell.bundle.getMore')}
-          variant={quota.data.left === 0 ? 'smallPrimary' : 'small'}
-          onPress={() => setMore(true)}
-          style={styles.more}
-        />
+        <View style={styles.quotaRow}>
+          <View style={styles.quotaText}>
+            <Text size={13} weight={700} style={quota.data.left === 0 ? styles.full : styles.spaces}>
+              {t(quota.data.left === 0 ? 'sell.quota.none' : 'sell.quota.left', {
+                left: quota.data.left,
+                limit: quota.data.limit,
+              })}
+            </Text>
+            {quota.data.bundle_until ? (
+              <Text size={13} muted style={styles.until}>
+                {t('sell.quota.bundleUntil', {
+                  date: new Intl.DateTimeFormat(i18n.language === 'fr' ? 'fr-FR' : 'en-GB', {
+                    day: 'numeric',
+                    month: 'long',
+                  }).format(new Date(sentAt(quota.data.bundle_until))),
+                })}
+              </Text>
+            ) : null}
+          </View>
+          <GetMoreButton
+            label={t('sell.bundle.getMore')}
+            urgent={quota.data.left === 0}
+            onPress={() => setMore(true)}
+          />
+        </View>
       ) : null}
       <BundleSheet visible={more} onClose={() => setMore(false)} />
       <View style={styles.links}>
@@ -134,10 +136,17 @@ export function MyProduce() {
 
 const styles = StyleSheet.create({
   box: { marginTop: 6, marginBottom: 20 },
-  spaces: { marginTop: 12, color: colors.textSecondary },
-  full: { marginTop: 12, color: colors.warning },
+  quotaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginTop: 12,
+  },
+  quotaText: { flex: 1 },
+  spaces: { color: colors.textSecondary },
+  full: { color: colors.warning },
   until: { marginTop: 4 },
-  more: { marginTop: 10, alignSelf: 'flex-start' },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 },
   link: {
     flexGrow: 1,

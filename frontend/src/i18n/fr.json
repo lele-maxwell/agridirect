@@ -533,7 +533,7 @@
     },
     "bundle": {
       "title": "Plus d'espace",
-      "getMore": "Obtenir plus d'espace",
+      "getMore": "Plus d'espace",
       "offer": "{{slots}} annonces de plus pendant {{days}} jours",
       "operator": "Payer avec",
       "phone": "Numéro qui paie",
