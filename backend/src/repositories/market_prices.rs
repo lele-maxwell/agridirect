@@ -47,6 +47,21 @@ pub async fn save(
     let Some(id) = id else {
         return Ok(Saved::NotFound);
     };
+    // A price that differs from the last one on record becomes a new point of the history.
+    let last: Option<i32> = sqlx::query_scalar(
+        "SELECT price FROM market_price_history WHERE category_id = $1::uuid
+         ORDER BY recorded_at DESC LIMIT 1",
+    )
+    .bind(&id)
+    .fetch_optional(db)
+    .await?;
+    if last != Some(price) {
+        sqlx::query("INSERT INTO market_price_history (category_id, price) VALUES ($1::uuid, $2)")
+            .bind(&id)
+            .bind(price)
+            .execute(db)
+            .await?;
+    }
     sqlx::query(
         "INSERT INTO market_prices (category_id, price, unit, market, source)
          VALUES ($1::uuid, $2, $3, $4, $5)
@@ -64,4 +79,24 @@ pub async fn save(
     .execute(db)
     .await?;
     Ok(Saved::Yes(id))
+}
+
+/// One published price: which produce, how much, and how many days ago.
+#[derive(sqlx::FromRow)]
+pub struct Point {
+    pub slug: String,
+    pub price: i32,
+    pub age_days: f64,
+}
+
+/// The prices published in the last 90 days, oldest first.
+pub async fn history(db: &PgPool) -> Result<Vec<Point>, sqlx::Error> {
+    sqlx::query_as::<_, Point>(
+        "SELECT c.slug, h.price, (extract(epoch FROM now() - h.recorded_at) / 86400)::float8 AS age_days
+         FROM market_price_history h JOIN produce_categories c ON c.id = h.category_id
+         WHERE h.recorded_at > now() - interval '90 days'
+         ORDER BY h.recorded_at",
+    )
+    .fetch_all(db)
+    .await
 }

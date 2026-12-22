@@ -31,6 +31,10 @@ pub struct Price {
     pub updated_at: Option<String>,
     /// Where the price came from.
     pub source: Option<String>,
+    /// The lowest price in the last 30 days, with the current one.
+    pub lowest: Option<i32>,
+    /// The last published prices, oldest first, for the trend line.
+    pub trend: Vec<i32>,
 }
 
 impl From<PriceRow> for Price {
@@ -47,6 +51,8 @@ impl From<PriceRow> for Price {
             previous_price: r.previous_price,
             updated_at: r.updated_at,
             source: r.source.filter(|s| !s.is_empty()),
+            lowest: None,
+            trend: Vec::new(),
         }
     }
 }

@@ -5,7 +5,7 @@ use sqlx::PgPool;
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::prices::{NewProduct, Price, PriceBatch},
+    models::prices::{NewProduct, Price, PriceBatch, PriceRow},
     repositories::market_prices::{self as repo, Saved},
     services::{audit, catalog, profiles::require_admin},
 };
@@ -13,17 +13,50 @@ use crate::{
 const UNITS: [&str; 5] = ["kg", "tonne", "bag", "crate", "bunch"];
 const MAX_PRICE: i64 = 100_000_000;
 
+/// How many published prices the trend line shows, and how many days "Lowest" looks back.
+const TREND_POINTS: usize = 12;
+const LOWEST_DAYS: f64 = 30.0;
+
+/// From a produce's published prices (oldest first, with their age in days) and its current price:
+/// the lowest price of the last 30 days (the current one counts) and the last few prices for the trend.
+pub fn summarise(points: &[(i32, f64)], current: Option<i32>) -> (Option<i32>, Vec<i32>) {
+    let lowest = points
+        .iter()
+        .filter(|(_, age)| *age <= LOWEST_DAYS)
+        .map(|(price, _)| *price)
+        .chain(current)
+        .min();
+    let skip = points.len().saturating_sub(TREND_POINTS);
+    let trend = points.iter().skip(skip).map(|(price, _)| *price).collect();
+    (lowest, trend)
+}
+
+fn with_history(rows: Vec<PriceRow>, points: &[repo::Point]) -> Vec<Price> {
+    rows.into_iter()
+        .map(|r| {
+            let mine: Vec<(i32, f64)> = points
+                .iter()
+                .filter(|p| p.slug == r.slug)
+                .map(|p| (p.price, p.age_days))
+                .collect();
+            let (lowest, trend) = summarise(&mine, r.price);
+            let mut price = Price::from(r);
+            price.lowest = lowest;
+            price.trend = trend;
+            price
+        })
+        .collect()
+}
+
 pub async fn public(db: &PgPool) -> Result<Vec<Price>, ApiError> {
-    Ok(repo::public(db)
-        .await?
-        .into_iter()
-        .map(Into::into)
-        .collect())
+    let rows = repo::public(db).await?;
+    Ok(with_history(rows, &repo::history(db).await?))
 }
 
 pub async fn for_admin(db: &PgPool, user: &AuthUser) -> Result<Vec<Price>, ApiError> {
     require_admin(user)?;
-    Ok(repo::all(db).await?.into_iter().map(Into::into).collect())
+    let rows = repo::all(db).await?;
+    Ok(with_history(rows, &repo::history(db).await?))
 }
 
 /// A checked price row: whole XAF above 0, a unit from the fixed list, a short market name.
@@ -87,6 +120,27 @@ pub async fn add_product(db: &PgPool, user: &AuthUser, input: NewProduct) -> Res
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lowest_looks_back_30_days_and_counts_the_current_price() {
+        let points = [(900, 60.0), (700, 40.0), (800, 20.0), (850, 3.0)];
+        assert_eq!(summarise(&points, Some(850)).0, Some(800));
+        assert_eq!(summarise(&points, Some(600)).0, Some(600));
+        assert_eq!(summarise(&[], Some(500)).0, Some(500));
+        assert_eq!(summarise(&[], None).0, None);
+        // an old price outside 30 days is not the lowest
+        assert_eq!(summarise(&[(100, 50.0)], Some(500)).0, Some(500));
+    }
+
+    #[test]
+    fn the_trend_is_the_last_twelve_prices_oldest_first() {
+        let points: Vec<(i32, f64)> = (1..=15).map(|i| (i * 10, 15.0 - f64::from(i))).collect();
+        let (_, trend) = summarise(&points, Some(150));
+        assert_eq!(trend.len(), 12);
+        assert_eq!(trend.first(), Some(&40));
+        assert_eq!(trend.last(), Some(&150));
+        assert!(summarise(&[], Some(5)).1.is_empty());
+    }
 
     #[test]
     fn a_good_row_passes() {
