@@ -954,6 +954,7 @@
     "col_change": "Price change",
     "col_lowest": "Lowest (30 days)",
     "col_trend": "Trend",
-    "note": "\"Price change\" compares with the previous published price. \"Lowest\" is the lowest price in the last 30 days. Tap a row to see listings for that produce."
+    "note": "\"Price change\" compares with the previous published price. \"Lowest\" is the lowest price in the last 30 days. Tap a row to see listings for that produce.",
+    "swipe": "Swipe the table sideways to see all columns →"
   }
 }

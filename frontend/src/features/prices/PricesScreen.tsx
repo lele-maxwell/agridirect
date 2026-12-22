@@ -35,6 +35,9 @@ export function PricesScreen() {
           <>
             <PriceTable prices={prices.data} lang={lang} />
             <Text size={12} muted style={styles.note}>
+              {t('prices.swipe')}
+            </Text>
+            <Text size={12} muted style={styles.note}>
               {t('prices.note')}
             </Text>
           </>

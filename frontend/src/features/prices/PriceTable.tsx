@@ -13,108 +13,135 @@ import { sentAt } from '../sell/requestTime';
 import { changeOf } from './change';
 import { Sparkline } from './Sparkline';
 
-// Share of the width of each column: produce, price, market, updated, change, lowest, trend.
-const COLS = [2.3, 1.7, 1.6, 1.3, 1.2, 1.7, 1.4];
-const HEADS = ['produce', 'price', 'market', 'updated', 'change', 'lowest', 'trend'];
+// Width of each scrolling column: price, market, updated, change, lowest, trend.
+const COLS = [150, 150, 120, 120, 160, 130];
+const HEADS = ['price', 'market', 'updated', 'change', 'lowest', 'trend'];
+const ROW = 60;
+const HEAD = 48;
 
-// The public prices as a table. Wide enough for every column: a phone scrolls sideways. Tap a row to see
-// the listings for that produce.
+// The public prices as a table. The Produce column stays in place; the other columns scroll sideways on
+// a phone. Tap a row to see the listings for that produce.
 export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 'fr' }) {
   const { t } = useTranslation();
   const go = useGo();
   const name = (p: ApiPrice) => t(`category.${p.slug}`, { defaultValue: p.name[lang] });
   const money = (n: number | null, unit: string | null) =>
     n === null ? '–' : `${formatXAF(n, lang)} / ${unit ?? ''}`;
+  const open = (p: ApiPrice) => go(`/produce?category=${p.slug}`);
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.table}
-      contentContainerStyle={styles.fill}
-    >
-      <View style={styles.inner}>
-        <View style={[styles.row, styles.head]}>
-          {HEADS.map((h, i) => (
-            <Text key={h} size={13} weight={800} style={{ flex: COLS[i] }}>
-              {t(`prices.col_${h}`)}
-            </Text>
-          ))}
+    <View style={styles.table}>
+      <View style={styles.fixed}>
+        <View style={[styles.head, styles.cellBase]}>
+          <Text size={13} weight={800}>
+            {t('prices.col_produce')}
+          </Text>
         </View>
-        {prices.map((p) => {
-          const change = changeOf(p);
-          return (
-            <Pressable
-              key={p.slug}
-              accessibilityRole="button"
-              accessibilityLabel={name(p)}
-              onPress={() => go(`/produce?category=${p.slug}`)}
-              style={[styles.row, styles.body]}
-            >
-              <View style={[styles.cell, { flex: COLS[0] }]}>
-                <Photo label={name(p)} labelSize={7} radius={radii.pill} style={styles.circle} />
-                <Text size={14} weight={800} style={styles.shrink}>
-                  {name(p)}
-                </Text>
-              </View>
-              <Text size={14} weight={800} style={{ flex: COLS[1] }}>
-                {money(p.price, p.unit)}
-              </Text>
-              <View style={{ flex: COLS[2] }}>
-                <Text size={14} muted>
-                  {p.market ?? '–'}
-                </Text>
-                {p.source ? (
-                  <Text size={11} muted>
-                    {t('prices.source', { source: p.source })}
-                  </Text>
-                ) : null}
-              </View>
-              <Text size={14} muted style={{ flex: COLS[3] }}>
-                {p.updated_at ? formatAge(sentAt(p.updated_at), lang) : '–'}
-              </Text>
-              <Text
-                size={14}
-                weight={800}
-                color={change === null ? colors.muted : change > 0 ? colors.primaryLightText : colors.danger}
-                style={{ flex: COLS[4] }}
-              >
-                {change === null ? '–' : `${change > 0 ? '+' : '−'}${Math.abs(change)}%`}
-              </Text>
-              <Text size={14} muted style={{ flex: COLS[5] }}>
-                {money(p.lowest, p.unit)}
-              </Text>
-              <View style={{ flex: COLS[6] }}>
-                {p.trend.length >= 2 ? (
-                  <Sparkline points={p.trend} />
-                ) : (
-                  <Text size={14} muted>
-                    –
-                  </Text>
-                )}
-              </View>
-            </Pressable>
-          );
-        })}
+        {prices.map((p) => (
+          <Pressable
+            key={p.slug}
+            accessibilityRole="button"
+            accessibilityLabel={name(p)}
+            onPress={() => open(p)}
+            style={[styles.body, styles.cellBase, styles.produce]}
+          >
+            <Photo label={name(p)} labelSize={7} radius={radii.pill} style={styles.circle} />
+            <Text size={14} weight={800} style={styles.shrink} numberOfLines={2}>
+              {name(p)}
+            </Text>
+          </Pressable>
+        ))}
       </View>
-    </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
+        <View>
+          <View style={styles.line}>
+            {HEADS.map((h, i) => (
+              <View key={h} style={[styles.head, styles.cellBase, styles.split, { width: COLS[i] }]}>
+                <Text size={13} weight={800}>
+                  {t(`prices.col_${h}`)}
+                </Text>
+              </View>
+            ))}
+          </View>
+          {prices.map((p) => {
+            const change = changeOf(p);
+            return (
+              <Pressable key={p.slug} onPress={() => open(p)} style={styles.line}>
+                <Cell w={COLS[0]}>
+                  <Text size={14} weight={800}>
+                    {money(p.price, p.unit)}
+                  </Text>
+                </Cell>
+                <Cell w={COLS[1]}>
+                  <Text size={14} muted>
+                    {p.market || '–'}
+                  </Text>
+                  {p.source ? (
+                    <Text size={11} muted>
+                      {t('prices.source', { source: p.source })}
+                    </Text>
+                  ) : null}
+                </Cell>
+                <Cell w={COLS[2]}>
+                  <Text size={14} muted>
+                    {p.updated_at ? formatAge(sentAt(p.updated_at), lang) : '–'}
+                  </Text>
+                </Cell>
+                <Cell w={COLS[3]}>
+                  <Text
+                    size={14}
+                    weight={800}
+                    color={
+                      change === null ? colors.muted : change > 0 ? colors.primaryLightText : colors.danger
+                    }
+                  >
+                    {change === null ? '–' : `${change > 0 ? '+' : '−'}${Math.abs(change)}%`}
+                  </Text>
+                </Cell>
+                <Cell w={COLS[4]}>
+                  <Text size={14} muted>
+                    {money(p.lowest, p.unit)}
+                  </Text>
+                </Cell>
+                <Cell w={COLS[5]}>
+                  {p.trend.length >= 2 ? (
+                    <Sparkline points={p.trend} />
+                  ) : (
+                    <Text size={14} muted>
+                      –
+                    </Text>
+                  )}
+                </Cell>
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </View>
   );
+}
+
+function Cell({ w, children }: { w: number; children: React.ReactNode }) {
+  return <View style={[styles.body, styles.cellBase, styles.split, { width: w }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   table: {
+    flexDirection: 'row',
     backgroundColor: colors.white,
     borderRadius: radii.hero,
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
   },
-  fill: { flexGrow: 1 },
-  inner: { minWidth: 900, flexGrow: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
-  head: { paddingVertical: 16, backgroundColor: colors.softFill },
-  body: { paddingVertical: 14, borderTopWidth: 1, borderTopColor: colors.divider, cursor: 'pointer' },
-  cell: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  fixed: { width: 150, borderRightWidth: 1, borderRightColor: colors.divider, backgroundColor: colors.white },
+  scroll: { flex: 1 },
+  line: { flexDirection: 'row' },
+  cellBase: { paddingHorizontal: 12, justifyContent: 'center' },
+  head: { height: HEAD, backgroundColor: colors.softFill },
+  body: { height: ROW, borderTopWidth: 1, borderTopColor: colors.divider },
+  split: { borderLeftWidth: 1, borderLeftColor: colors.divider },
+  produce: { flexDirection: 'row', alignItems: 'center', gap: 8, cursor: 'pointer' },
   shrink: { flexShrink: 1 },
-  circle: { width: 38, height: 38 },
+  circle: { width: 34, height: 34 },
 });

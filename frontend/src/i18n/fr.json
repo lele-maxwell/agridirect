@@ -954,6 +954,7 @@
     "col_change": "Variation",
     "col_lowest": "Plus bas (30 jours)",
     "col_trend": "Tendance",
-    "note": "« Variation » compare avec le prix publié précédent. « Plus bas » est le prix le plus bas des 30 derniers jours. Touchez une ligne pour voir les annonces de ce produit."
+    "note": "« Variation » compare avec le prix publié précédent. « Plus bas » est le prix le plus bas des 30 derniers jours. Touchez une ligne pour voir les annonces de ce produit.",
+    "swipe": "Faites glisser le tableau sur le côté pour voir toutes les colonnes →"
   }
 }
