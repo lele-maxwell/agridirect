@@ -64,6 +64,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     if let Some(pool) = &db {
         jobs::start(pool.clone());
+        jobs::start_bundle_ends(pool.clone());
         if let Some(pay) = &payments {
             jobs::start_payments(pool.clone(), pay.clone());
         }

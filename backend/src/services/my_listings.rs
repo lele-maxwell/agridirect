@@ -6,7 +6,7 @@ use crate::{
     auth::AuthUser,
     error::ApiError,
     models::my_listing::{ListingInput, ListingReview, MyListing, Quota},
-    repositories::{bundles, my_listings as repo, rules as rules_repo},
+    repositories::{bundles, listing_space, my_listings as repo},
     services::{audit, listings::is_uuid, photos::attach},
     storage::Storage,
 };
@@ -83,7 +83,8 @@ fn check_id(user: &AuthUser) -> Result<(), ApiError> {
 /// How many spaces the seller has and has used.
 pub async fn quota(db: &PgPool, user: &AuthUser) -> Result<Quota, ApiError> {
     require_seller(db, user).await?;
-    let (limit, bundle_until) = limit_for(db, &user.id).await?;
+    let limit = listing_space::limit(db, &user.id).await?;
+    let bundle_until = bundles::active_until(db, &user.id).await?;
     let used = repo::used_spaces(db, &user.id).await?;
     Ok(Quota {
         limit,
@@ -91,20 +92,6 @@ pub async fn quota(db: &PgPool, user: &AuthUser) -> Result<Quota, ApiError> {
         left: (i64::from(limit) - used).max(0),
         bundle_until,
     })
-}
-
-/// The seller's limit: the team's own number for them if there is one, else the free listings plus
-/// the spaces of every bundle still running. Also when the last running bundle ends.
-async fn limit_for(db: &PgPool, owner: &str) -> Result<(i32, Option<String>), ApiError> {
-    let (extra, until) = bundles::active(db, owner).await?;
-    let limit = match repo::limit_override(db, owner).await? {
-        Some(own) => own,
-        None => {
-            let free = rules_repo::get(db).await?.free_listings;
-            free.saturating_add(i32::try_from(extra).unwrap_or(0))
-        }
-    };
-    Ok((limit, until))
 }
 
 pub async fn require_seller(db: &PgPool, user: &AuthUser) -> Result<(), ApiError> {
@@ -227,8 +214,7 @@ pub async fn submit(
     if !is_uuid(id) {
         return Err(ApiError::NotFound);
     }
-    let (limit, _) = limit_for(db, &user.id).await?;
-    if !repo::submit(db, &user.id, id, limit).await? {
+    if !repo::submit(db, &user.id, id).await? {
         return match repo::find_mine(db, &user.id, id).await? {
             None => Err(ApiError::NotFound),
             // A draft that could not be sent: the seller has used every free space.
@@ -338,6 +324,7 @@ mod tests {
             price: l.price,
             available_until: l.available_until.clone(),
             status: "active".into(),
+            paused_for_space: false,
             needs_confirmation: false,
             team_reminded: false,
             updated_at: String::new(),

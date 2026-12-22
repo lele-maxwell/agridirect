@@ -4,6 +4,8 @@ use sqlx::PgPool;
 
 use crate::models::bundle::{AdminPurchase, Purchase, PurchaseRow};
 
+use super::listing_space;
+
 const PURCHASE: &str =
     "id::text AS id, status, slots, days, amount, created_at::text AS created_at,
                         ends_at::text AS ends_at";
@@ -72,18 +74,35 @@ pub async fn close(db: &PgPool, id: &str, status: &str) -> Result<bool, sqlx::Er
 
 /// The payment is confirmed: the purchase becomes `paid` and the bundle runs from now. Exactly once
 /// (a second call finds it already paid). A purchase wrongly expired by a slow check can still be
-/// paid, so money taken is never lost. False if it was already paid or failed.
+/// paid, so money taken is never lost. False if it was already paid or failed. Listings paused for
+/// space come back in the same step.
 pub async fn mark_paid(db: &PgPool, id: &str) -> Result<bool, sqlx::Error> {
-    sqlx::query(
+    let mut tx = db.begin().await?;
+    let seller: Option<String> =
+        sqlx::query_scalar("SELECT seller_id::text FROM bundle_purchases WHERE id = $1::uuid")
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await?;
+    let Some(seller) = seller else {
+        return Ok(false);
+    };
+    listing_space::lock(&mut tx, &seller).await?;
+    let paid = sqlx::query(
         "UPDATE bundle_purchases
          SET status = 'paid', paid_at = now(), starts_at = now(),
              ends_at = now() + days * interval '1 day'
          WHERE id = $1::uuid AND status IN ('pending', 'processing', 'expired')",
     )
     .bind(id)
-    .execute(db)
-    .await
-    .map(|r| r.rows_affected() > 0)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected()
+        > 0;
+    if paid {
+        listing_space::bring_back(&mut tx, &seller).await?;
+    }
+    tx.commit().await?;
+    Ok(paid)
 }
 
 pub async fn touch_checked(db: &PgPool, id: &str) -> Result<(), sqlx::Error> {
@@ -174,10 +193,10 @@ pub async fn expire_old(db: &PgPool) -> Result<u64, sqlx::Error> {
     .map(|r| r.rows_affected())
 }
 
-/// Listing spaces the seller's running bundles add, and when the last one ends.
-pub async fn active(db: &PgPool, seller: &str) -> Result<(i64, Option<String>), sqlx::Error> {
-    sqlx::query_as(
-        "SELECT COALESCE(sum(slots), 0)::bigint, max(ends_at)::text FROM bundle_purchases
+/// When the seller's last running bundle ends, if there is one.
+pub async fn active_until(db: &PgPool, seller: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT max(ends_at)::text FROM bundle_purchases
          WHERE seller_id = $1::uuid AND status = 'paid' AND ends_at > now()",
     )
     .bind(seller)

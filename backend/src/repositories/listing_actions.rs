@@ -2,6 +2,8 @@
 
 use sqlx::PgPool;
 
+use super::listing_space::{limit_of, live_of, lock};
+
 /// What a seller can do to a listing they already have live.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -16,39 +18,45 @@ pub enum Action {
 
 /// Moves the listing to its new state, only from a state that allows it. False if the listing is
 /// not the owner's or is in another state. A renewed listing gets 30 days from today, or keeps
-/// its own date when that is later, and counts as updated now.
+/// its own date when that is later, and counts as updated now. Resume and Renew also need a free live
+/// place: after a bundle ended, a seller may have more listings than places.
 pub async fn apply(
     db: &PgPool,
     owner: &str,
     id: &str,
     action: Action,
 ) -> Result<bool, sqlx::Error> {
+    let room = format!("{} < {}", live_of("$1::uuid"), limit_of("$1::uuid"));
     let (set, from, also) = match action {
-        Action::Pause => ("status = 'paused'", "'active'", "true"),
+        Action::Pause => ("status = 'paused'", "'active'", "true".to_string()),
         // A paused listing whose date has passed cannot just reappear: it must be renewed.
         Action::Resume => (
             "status = 'active'",
             "'paused'",
-            "available_until >= current_date",
+            format!("available_until >= current_date AND {room}"),
         ),
-        Action::Sold => ("status = 'sold'", "'active', 'paused'", "true"),
-        Action::Confirm => ("last_confirmed_at = now()", "'active'", "true"),
+        Action::Sold => ("status = 'sold'", "'active', 'paused'", "true".to_string()),
+        Action::Confirm => ("last_confirmed_at = now()", "'active'", "true".to_string()),
         Action::Renew => (
             "status = 'active', last_confirmed_at = now(),
              available_until = GREATEST(available_until, current_date + 30)",
             "'active', 'paused', 'sold', 'expired'",
-            "true",
+            // Renewing a live listing takes no new place.
+            format!("(status = 'active' OR {room})"),
         ),
     };
+    let mut tx = db.begin().await?;
+    lock(&mut tx, owner).await?;
     let rows = sqlx::query(&format!(
-        "UPDATE listings SET {set}, updated_at = now()
+        "UPDATE listings SET {set}, paused_for_space = false, updated_at = now()
          WHERE owner_id = $1::uuid AND id = $2::uuid AND status IN ({from}) AND {also}"
     ))
     .bind(owner)
     .bind(id)
-    .execute(db)
+    .execute(&mut *tx)
     .await?
     .rows_affected();
+    tx.commit().await?;
     Ok(rows > 0)
 }
 

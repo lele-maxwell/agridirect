@@ -11,7 +11,7 @@ use crate::{
     error::ApiError,
     models::bundle::{AdminBundles, Offer, Pack, Purchase, PurchaseInput, PurchaseRow},
     notchpay::{NotchPay, Outcome, ProviderError, Remote, parse_event},
-    repositories::{bundles as repo, rules as rules_repo},
+    repositories::{bundles as repo, listing_space, rules as rules_repo},
     services::{listings::is_uuid, my_listings::require_seller, profiles::require_admin},
 };
 
@@ -253,6 +253,22 @@ pub async fn check_waiting(db: &PgPool, pay: &NotchPay) {
         Ok(n) if n > 0 => tracing::info!(purchases = n, "expired unpaid bundle purchases"),
         Ok(_) => {}
         Err(e) => tracing::warn!(error = %e, "could not expire unpaid purchases"),
+    }
+}
+
+/// Pauses the newest live listings of sellers whose bundle ended and who are now over their limit.
+pub async fn handle_ended(db: &PgPool) {
+    let sellers = match listing_space::sellers_with_ended_bundles(db).await {
+        Ok(s) => s,
+        Err(e) => return tracing::warn!(error = %e, "could not list ended bundles"),
+    };
+    for seller in sellers {
+        match listing_space::handle_ended(db, &seller).await {
+            Ok(n) => tracing::info!(listings = n, "a bundle ended; listings paused for space"),
+            Err(e) => {
+                tracing::warn!(error = %e, "could not handle an ended bundle; will try again")
+            }
+        }
     }
 }
 

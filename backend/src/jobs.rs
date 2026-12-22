@@ -40,3 +40,14 @@ pub fn start_payments(db: PgPool, pay: Arc<NotchPay>) {
         }
     });
 }
+
+/// Every minute: deals with bundles that just ended.
+pub fn start_bundle_ends(db: PgPool) {
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(60));
+        loop {
+            tick.tick().await;
+            bundles::handle_ended(&db).await;
+        }
+    });
+}

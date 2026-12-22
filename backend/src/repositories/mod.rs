@@ -7,6 +7,7 @@ pub mod contacts;
 pub mod device_sessions;
 pub mod expiry;
 pub mod listing_actions;
+pub mod listing_space;
 pub mod listings;
 pub mod market_prices;
 pub mod my_listings;

@@ -6,7 +6,7 @@ use crate::{
     auth::AuthUser,
     error::ApiError,
     models::my_listing::MyListing,
-    repositories::{listing_actions as repo, my_listings},
+    repositories::{listing_actions as repo, listing_space, my_listings},
     services::{listings::is_uuid, my_listings as mine},
     storage::Storage,
 };
@@ -27,6 +27,14 @@ pub async fn act(
     if !repo::apply(db, &user.id, id, action).await? {
         return match my_listings::find_mine(db, &user.id, id).await? {
             None => Err(ApiError::NotFound),
+            // Every live place is used (a bundle ended): pause another one, or get more space.
+            Some(m)
+                if matches!(action, Action::Resume | Action::Renew)
+                    && matches!(m.status.as_str(), "paused" | "sold" | "expired")
+                    && !listing_space::has_room(db, &user.id).await? =>
+            {
+                Err(ApiError::Conflict("no_live_space"))
+            }
             // A paused listing whose date has passed: renew it instead.
             Some(m) if action == Action::Resume && m.status == "paused" => {
                 Err(ApiError::Conflict("listing_expired"))

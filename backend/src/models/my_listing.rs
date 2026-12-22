@@ -42,6 +42,8 @@ pub struct MyListing {
     pub available_until: String,
     /// `draft`, `pending_review`, `active`, `paused`, `sold`, `rejected` or `expired`.
     pub status: String,
+    /// Paused by us because a bundle ended, not by the seller.
+    pub paused_for_space: bool,
     /// A live listing not confirmed for a while: its seller is asked "still available?".
     pub needs_confirmation: bool,
     /// The team asked the seller to confirm this listing (shown in the app).

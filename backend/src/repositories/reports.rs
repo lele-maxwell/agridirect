@@ -100,7 +100,7 @@ pub async fn close(
     }
     if status == "listing_hidden" {
         sqlx::query(
-            "UPDATE listings SET status = 'rejected', updated_at = now()
+            "UPDATE listings SET status = 'rejected', paused_for_space = false, updated_at = now()
              WHERE id = $1::uuid AND status IN ('active', 'paused', 'pending_review')",
         )
         .bind(listing)
