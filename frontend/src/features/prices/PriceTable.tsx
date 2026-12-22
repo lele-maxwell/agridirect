@@ -9,21 +9,24 @@ import { useGo } from '../../hooks/useGo';
 import { formatXAF } from '../../i18n/format';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
+import { useBreakpoint } from '../../theme/useBreakpoint';
 import { sentAt } from '../sell/requestTime';
 import { changeOf } from './change';
 import { Sparkline } from './Sparkline';
 
 // Width of each scrolling column: price, market, updated, change, lowest, trend.
-const COLS = [150, 150, 120, 120, 160, 130];
+const COLS = [170, 170, 140, 150, 190, 150];
 const HEADS = ['price', 'market', 'updated', 'change', 'lowest', 'trend'];
-const ROW = 60;
-const HEAD = 48;
+const ROW = 72;
+const HEAD = 56;
 
 // The public prices as a table. The Produce column stays in place; the other columns scroll sideways on
 // a phone. Tap a row to see the listings for that produce.
 export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 'fr' }) {
   const { t } = useTranslation();
   const go = useGo();
+  const { isWeb } = useBreakpoint();
+  const fixedWidth = isWeb ? 300 : 200;
   const name = (p: ApiPrice) => t(`category.${p.slug}`, { defaultValue: p.name[lang] });
   const money = (n: number | null, unit: string | null) =>
     n === null ? '–' : `${formatXAF(n, lang)} / ${unit ?? ''}`;
@@ -31,9 +34,9 @@ export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 
 
   return (
     <View style={styles.table}>
-      <View style={styles.fixed}>
+      <View style={[styles.fixed, { width: fixedWidth }]}>
         <View style={[styles.head, styles.cellBase]}>
-          <Text size={13} weight={800}>
+          <Text size={15} weight={800}>
             {t('prices.col_produce')}
           </Text>
         </View>
@@ -46,18 +49,30 @@ export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 
             style={[styles.body, styles.cellBase, styles.produce]}
           >
             <Photo label={name(p)} labelSize={7} radius={radii.pill} style={styles.circle} />
-            <Text size={14} weight={800} style={styles.shrink} numberOfLines={2}>
+            <Text size={15} weight={800} style={styles.shrink} numberOfLines={2}>
               {name(p)}
             </Text>
           </Pressable>
         ))}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
-        <View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.scroll}
+        contentContainerStyle={styles.fill}
+      >
+        <View style={styles.fill}>
           <View style={styles.line}>
             {HEADS.map((h, i) => (
-              <View key={h} style={[styles.head, styles.cellBase, styles.split, { width: COLS[i] }]}>
-                <Text size={13} weight={800}>
+              <View
+                key={h}
+                style={[
+                  styles.head,
+                  styles.cellBase,
+                  { flexGrow: COLS[i], flexBasis: COLS[i], minWidth: COLS[i] },
+                ]}
+              >
+                <Text size={15} weight={800}>
                   {t(`prices.col_${h}`)}
                 </Text>
               </View>
@@ -68,12 +83,12 @@ export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 
             return (
               <Pressable key={p.slug} onPress={() => open(p)} style={styles.line}>
                 <Cell w={COLS[0]}>
-                  <Text size={14} weight={800}>
+                  <Text size={15} weight={800}>
                     {money(p.price, p.unit)}
                   </Text>
                 </Cell>
                 <Cell w={COLS[1]}>
-                  <Text size={14} muted>
+                  <Text size={15} muted>
                     {p.market || '–'}
                   </Text>
                   {p.source ? (
@@ -83,13 +98,13 @@ export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 
                   ) : null}
                 </Cell>
                 <Cell w={COLS[2]}>
-                  <Text size={14} muted>
+                  <Text size={15} muted>
                     {p.updated_at ? formatAge(sentAt(p.updated_at), lang) : '–'}
                   </Text>
                 </Cell>
                 <Cell w={COLS[3]}>
                   <Text
-                    size={14}
+                    size={15}
                     weight={800}
                     color={
                       change === null ? colors.muted : change > 0 ? colors.primaryLightText : colors.danger
@@ -99,7 +114,7 @@ export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 
                   </Text>
                 </Cell>
                 <Cell w={COLS[4]}>
-                  <Text size={14} muted>
+                  <Text size={15} muted>
                     {money(p.lowest, p.unit)}
                   </Text>
                 </Cell>
@@ -107,7 +122,7 @@ export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 
                   {p.trend.length >= 2 ? (
                     <Sparkline points={p.trend} />
                   ) : (
-                    <Text size={14} muted>
+                    <Text size={15} muted>
                       –
                     </Text>
                   )}
@@ -122,7 +137,9 @@ export function PriceTable({ prices, lang }: { prices: ApiPrice[]; lang: 'en' | 
 }
 
 function Cell({ w, children }: { w: number; children: React.ReactNode }) {
-  return <View style={[styles.body, styles.cellBase, styles.split, { width: w }]}>{children}</View>;
+  return (
+    <View style={[styles.body, styles.cellBase, { flexGrow: w, flexBasis: w, minWidth: w }]}>{children}</View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -134,14 +151,14 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     overflow: 'hidden',
   },
-  fixed: { width: 150, borderRightWidth: 1, borderRightColor: colors.divider, backgroundColor: colors.white },
+  fixed: { borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.white },
   scroll: { flex: 1 },
   line: { flexDirection: 'row' },
-  cellBase: { paddingHorizontal: 12, justifyContent: 'center' },
-  head: { height: HEAD, backgroundColor: colors.softFill },
+  cellBase: { paddingHorizontal: 20, justifyContent: 'center' },
+  head: { height: HEAD, backgroundColor: colors.white },
   body: { height: ROW, borderTopWidth: 1, borderTopColor: colors.divider },
-  split: { borderLeftWidth: 1, borderLeftColor: colors.divider },
-  produce: { flexDirection: 'row', alignItems: 'center', gap: 8, cursor: 'pointer' },
+  fill: { flexGrow: 1 },
+  produce: { flexDirection: 'row', alignItems: 'center', gap: 12, cursor: 'pointer' },
   shrink: { flexShrink: 1 },
-  circle: { width: 34, height: 34 },
+  circle: { width: 40, height: 40 },
 });
