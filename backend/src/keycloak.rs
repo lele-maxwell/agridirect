@@ -37,6 +37,7 @@ impl TokenClient {
             "{}/protocol/openid-connect",
             realm_url.trim_end_matches('/')
         );
+        crate::tls::install();
         Self {
             token_url: format!("{base}/token"),
             logout_url: format!("{base}/logout"),

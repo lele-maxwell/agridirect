@@ -54,6 +54,7 @@ pub struct Verifier {
 impl Verifier {
     /// Keycloak: tokens are signed with RS256, keys are fetched from `jwks_url` when needed.
     pub fn keycloak(issuer: String, jwks_url: String, client_id: String) -> Self {
+        crate::tls::install();
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(5))
             .build()
@@ -89,6 +90,7 @@ impl Verifier {
 
     #[cfg(test)]
     pub fn for_tests(issuer: &str, client_id: &str, kid: &str, secret: &[u8]) -> Self {
+        crate::tls::install();
         let keys = HashMap::from([(kid.to_string(), DecodingKey::from_secret(secret))]);
         Self::new(
             issuer.into(),

@@ -1,5 +1,6 @@
 pub mod admin;
 pub mod alert;
+pub mod bundle;
 pub mod catalog;
 pub mod contact;
 pub mod listing;

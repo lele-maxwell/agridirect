@@ -89,6 +89,7 @@ mod tests {
                 auth: Some(auth),
                 storage: None,
                 device: None,
+                payments: None,
             },
             Default::default(),
         )

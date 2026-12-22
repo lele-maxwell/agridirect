@@ -81,4 +81,6 @@ pub struct Quota {
     pub limit: i32,
     pub used: i64,
     pub left: i64,
+    /// When the last running bundle ends, if the seller has one.
+    pub bundle_until: Option<String>,
 }

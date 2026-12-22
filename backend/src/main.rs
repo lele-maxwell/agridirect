@@ -9,6 +9,7 @@ mod handlers;
 mod jobs;
 mod keycloak;
 mod models;
+mod notchpay;
 mod repositories;
 mod routes;
 mod sealing;
@@ -16,6 +17,7 @@ mod seed;
 mod services;
 mod state;
 mod storage;
+mod tls;
 
 use std::sync::Arc;
 
@@ -51,8 +53,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
 
+    let payments = config
+        .notchpay
+        .clone()
+        .and_then(|(public, private, hash)| notchpay::NotchPay::new(public, private, hash))
+        .map(Arc::new);
+    if payments.is_none() {
+        tracing::warn!("NOTCHPAY_* keys not set: bundles cannot be bought");
+    }
+
     if let Some(pool) = &db {
         jobs::start(pool.clone());
+        if let Some(pay) = &payments {
+            jobs::start_payments(pool.clone(), pay.clone());
+        }
     }
 
     let auth = config.keycloak_issuer_url.as_ref().map(|base| {
@@ -108,6 +122,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 auth,
                 storage,
                 device,
+                payments,
             },
             cors::AllowedOrigins::parse(&config.cors_allow_origins),
         ),

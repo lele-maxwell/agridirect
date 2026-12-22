@@ -40,6 +40,7 @@ pub struct UploadForm {
 
 impl Storage {
     pub fn new(endpoint: &str, public_url: &str, access_key: &str, secret_key: &str) -> Self {
+        crate::tls::install();
         Self {
             endpoint: endpoint.trim_end_matches('/').to_string(),
             public_url: public_url.trim_end_matches('/').to_string(),

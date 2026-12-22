@@ -10,7 +10,11 @@ license = "MIT"
 axum = "0.8"
 jsonwebtoken = { version = "9", default-features = false }
 ring = "0.17"
-reqwest = { version = "0.13.5", default-features = false, features = ["json"] }
+# https to Notch Pay: rustls with the ring provider and the bundled web roots (see src/notchpay.rs),
+# because the runtime image has no system certificates and aws-lc (OpenSSL licence) is not allowed.
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid", "chrono"] }

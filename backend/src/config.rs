@@ -29,6 +29,8 @@ pub struct Config {
     pub device_key: Option<[u8; 32]>,
     /// Mark the device cookie `Secure` (set when the site is served over https).
     pub cookie_secure: bool,
+    /// Notch Pay keys (public, private, hash). Without all three, bundles are switched off.
+    pub notchpay: Option<(String, String, String)>,
 }
 
 pub struct S3Config {
@@ -78,6 +80,14 @@ impl Config {
             None => None,
         };
         let cookie_secure = var("COOKIE_SECURE").is_some_and(|v| v == "true");
+        let notchpay = match (
+            var("NOTCHPAY_PUBLIC_KEY"),
+            var("NOTCHPAY_PRIVATE_KEY"),
+            var("NOTCHPAY_HASH_KEY"),
+        ) {
+            (Some(public), Some(private), Some(hash)) => Some((public, private, hash)),
+            _ => None,
+        };
         Ok(Self {
             addr: SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), port),
             database_url,
@@ -89,6 +99,7 @@ impl Config {
             s3,
             device_key,
             cookie_secure,
+            notchpay,
         })
     }
 }

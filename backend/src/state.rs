@@ -4,7 +4,9 @@ use std::sync::Arc;
 
 use sqlx::PgPool;
 
-use crate::{auth::Verifier, services::device_sessions::Device, storage::Storage};
+use crate::{
+    auth::Verifier, notchpay::NotchPay, services::device_sessions::Device, storage::Storage,
+};
 
 #[derive(Clone, Default)]
 pub struct AppState {
@@ -16,4 +18,6 @@ pub struct AppState {
     pub storage: Option<Arc<Storage>>,
     /// `None` when `DEVICE_TOKEN_KEY` or Keycloak is not set: device sign-in answers 503.
     pub device: Option<Arc<Device>>,
+    /// `None` when the Notch Pay keys are not set: bundles cannot be bought.
+    pub payments: Option<Arc<NotchPay>>,
 }

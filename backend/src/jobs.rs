@@ -1,11 +1,15 @@
 //! Background jobs. They run inside the API; a database lock keeps two copies from doing the same
 //! job at once (see `repositories::expiry`).
 
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use sqlx::PgPool;
 
-use crate::repositories::{device_sessions, expiry};
+use crate::{
+    notchpay::NotchPay,
+    repositories::{device_sessions, expiry},
+    services::bundles,
+};
 
 /// Hides live listings nobody confirmed: once when the API starts, then every hour.
 pub fn start(db: PgPool) {
@@ -21,6 +25,18 @@ pub fn start(db: PgPool) {
             if let Err(e) = device_sessions::clean_up(&db).await {
                 tracing::warn!(error = %e, "device session clean-up failed");
             }
+        }
+    });
+}
+
+/// The payment safety net: every 30 seconds, ask Notch Pay about purchases that are still waiting
+/// after two minutes (a lost or late webhook), and expire the ones nobody paid after ten.
+pub fn start_payments(db: PgPool, pay: Arc<NotchPay>) {
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(30));
+        loop {
+            tick.tick().await;
+            bundles::check_waiting(&db, &pay).await;
         }
     });
 }

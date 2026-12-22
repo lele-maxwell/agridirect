@@ -81,6 +81,18 @@ pub fn router(state: AppState, origins: AllowedOrigins) -> Router {
         // Buyers: log a Call or WhatsApp tap and get the seller's number. Sellers: who contacted them.
         .route("/api/v1/contact-requests", post(handlers::contacts::create))
         .route("/api/v1/me/requests", get(handlers::contacts::mine))
+        .route("/api/v1/bundles/offer", get(handlers::bundles::offer))
+        .route("/api/v1/bundles/purchases", post(handlers::bundles::start))
+        .route(
+            "/api/v1/bundles/purchases/{id}",
+            get(handlers::bundles::status),
+        )
+        // Notch Pay calls this without a sign-in; the signature is the proof.
+        .route(
+            "/api/v1/webhooks/notchpay",
+            post(handlers::bundles::webhook),
+        )
+        .route("/api/v1/admin/bundles", get(handlers::bundles::admin_list))
         .route("/api/v1/me/alerts", get(handlers::alerts::list))
         .route("/api/v1/me/alerts/seen", post(handlers::alerts::seen))
         // Admins only: the review queue of new sellers.
