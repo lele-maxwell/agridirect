@@ -1,19 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { ApiError } from '../../../api/client';
-import { Button } from '../../../components/Button';
-import { Chips } from '../../../components/Chips';
-import { Field } from '../../../components/Field';
 import { Sheet } from '../../../components/Sheet';
+import { StateNotice } from '../../../components/StateNotice';
 import { Text } from '../../../components/Text';
 import { WAITING, useBundleOffer, useBundlePurchase, useStartBundle } from '../../../hooks/useBundles';
-import { colors } from '../../../theme/colors';
-import { sentAt } from '../requestTime';
+import { BundleForm } from './BundleForm';
+import { BundleStatus } from './BundleStatus';
+import { dayMonth, money } from './format';
 import { momoPhone } from './momoPhone';
-
-type Channel = 'mtn' | 'orange';
+import type { Operator } from './operators';
 
 // What the API said when it refused, as one of our own plain sentences.
 function problemKey(error: unknown): string {
@@ -25,12 +23,15 @@ function problemKey(error: unknown): string {
   return 'failed';
 }
 
-// "More space": 5 more listings for 30 days, paid with MTN MoMo or Orange Money on the seller's phone.
+// "Get more space": pick how many listings (steps of 5), the operator and the number, then pay on the phone.
 export function BundleSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t, i18n } = useTranslation();
+  const lang = i18n.language;
+  const { height } = useWindowDimensions();
   const offer = useBundleOffer(visible);
   const start = useStartBundle();
-  const [channel, setChannel] = useState<Channel>('mtn');
+  const [spaces, setSpaces] = useState<number | null>(null);
+  const [operator, setOperator] = useState<Operator>('mtn');
   const [phone, setPhone] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [purchaseId, setPurchaseId] = useState<string | null>(null);
@@ -38,13 +39,9 @@ export function BundleSheet({ visible, onClose }: { visible: boolean; onClose: (
 
   const status = purchase.data?.status ?? (purchaseId ? 'pending' : null);
   const waiting = status !== null && WAITING.includes(status);
-  const until = (iso: string | null) =>
-    iso
-      ? new Intl.DateTimeFormat(i18n.language === 'fr' ? 'fr-FR' : 'en-GB', {
-          day: 'numeric',
-          month: 'long',
-        }).format(new Date(sentAt(iso)))
-      : '';
+  const step = offer.data?.slots ?? 5;
+  const chosen = spaces ?? step;
+  const total = (chosen / step) * (offer.data?.price ?? 0);
 
   const close = () => {
     onClose();
@@ -60,106 +57,79 @@ export function BundleSheet({ visible, onClose }: { visible: boolean; onClose: (
     if (!number) return setProblem('phone');
     setProblem(null);
     start.mutate(
-      { channel, phone: number },
+      { channel: operator, phone: number, units: chosen / step },
       { onSuccess: (p) => setPurchaseId(p.id), onError: (e) => setProblem(problemKey(e)) },
     );
   };
 
-  const price = offer.data?.price ?? 0;
-  const money = (n: number) =>
-    `${new Intl.NumberFormat(i18n.language === 'fr' ? 'fr-FR' : 'en-GB').format(n)} XAF`;
-
   let body;
   if (status === 'paid' && purchase.data) {
     body = (
-      <>
-        <Text size={16} weight={800}>
-          {t('sell.bundle.done', { slots: purchase.data.slots })}
-        </Text>
-        <Text size={14} muted style={styles.line}>
-          {t('sell.bundle.until', { date: until(purchase.data.ends_at) })}
-        </Text>
-        <Button label={t('sell.bundle.ok')} onPress={close} style={styles.button} />
-      </>
+      <BundleStatus
+        kind="paid"
+        operator={operator}
+        total={money(purchase.data.amount, lang)}
+        spaces={purchase.data.slots}
+        until={dayMonth(purchase.data.ends_at, lang)}
+        onClose={close}
+        onRetry={close}
+      />
     );
   } else if (waiting) {
     body = (
-      <>
-        <Text size={16} weight={800}>
-          {t('sell.bundle.checkPhone')}
-        </Text>
-        <Text size={14} muted style={styles.line}>
-          {t('sell.bundle.checkPhoneHelp', { price: money(price) })}
-        </Text>
-        <Text size={13} muted style={styles.line}>
-          {t('sell.bundle.canClose')}
-        </Text>
-        <Button label={t('sell.bundle.close')} variant="secondary" onPress={close} style={styles.button} />
-      </>
+      <BundleStatus
+        kind="waiting"
+        operator={operator}
+        total={money(purchase.data?.amount ?? total, lang)}
+        spaces={chosen}
+        until=""
+        onClose={close}
+        onRetry={close}
+      />
     );
   } else if (status === 'failed' || status === 'expired') {
     body = (
-      <>
-        <Text size={16} weight={800} color={colors.danger}>
-          {t('sell.bundle.notApproved')}
-        </Text>
-        <Button label={t('sell.bundle.tryAgain')} onPress={() => setPurchaseId(null)} style={styles.button} />
-      </>
+      <BundleStatus
+        kind="failed"
+        operator={operator}
+        total=""
+        spaces={chosen}
+        until=""
+        onClose={close}
+        onRetry={() => setPurchaseId(null)}
+      />
     );
-  } else if (offer.data && !offer.data.available) {
+  } else if (offer.isPending) {
+    body = <StateNotice kind="loading" />;
+  } else if (offer.isError || !offer.data) {
+    body = <StateNotice kind="error" onRetry={() => void offer.refetch()} />;
+  } else if (!offer.data.available) {
     body = <Text size={14}>{t('sell.bundle.problem_unavailable')}</Text>;
   } else {
     body = (
-      <>
-        <Text size={16} weight={800}>
-          {t('sell.bundle.offer', { slots: offer.data?.slots ?? '', days: offer.data?.days ?? '' })}
-        </Text>
-        <Text size={15} weight={800} style={styles.line}>
-          {money(price)}
-        </Text>
-        <View style={styles.chips}>
-          <Chips
-            label={t('sell.bundle.operator')}
-            value={channel}
-            options={[
-              { value: 'mtn', label: 'MTN MoMo' },
-              { value: 'orange', label: 'Orange Money' },
-            ]}
-            onChange={setChannel}
-          />
-        </View>
-        <Field
-          label={t('sell.bundle.phone')}
-          hint={t('sell.bundle.phoneHint')}
-          keyboardType="numeric"
-          value={phone}
-          onChangeText={setPhone}
-          maxLength={18}
-        />
-        {problem ? (
-          <Text size={13} weight={700} color={colors.danger} style={styles.line} accessibilityRole="alert">
-            {t(`sell.bundle.problem_${problem}`)}
-          </Text>
-        ) : null}
-        <Button
-          label={t('sell.bundle.pay', { price: money(price) })}
-          disabled={!offer.data || start.isPending}
-          onPress={pay}
-          style={styles.button}
-        />
-      </>
+      <BundleForm
+        offer={offer.data}
+        lang={lang}
+        spaces={chosen}
+        onSpaces={setSpaces}
+        operator={operator}
+        onOperator={setOperator}
+        phone={phone}
+        onPhone={setPhone}
+        problem={problem}
+        busy={start.isPending}
+        onPay={pay}
+      />
     );
   }
 
   return (
     <Sheet visible={visible} onClose={close} title={t('sell.bundle.title')}>
-      {body}
+      <ScrollView style={{ maxHeight: height * 0.78 }} contentContainerStyle={styles.content}>
+        {body}
+      </ScrollView>
     </Sheet>
   );
 }
 
-const styles = StyleSheet.create({
-  line: { marginTop: 8 },
-  chips: { marginTop: 14, marginBottom: 16 },
-  button: { marginTop: 16 },
-});
+const styles = StyleSheet.create({ content: { paddingBottom: 4 } });

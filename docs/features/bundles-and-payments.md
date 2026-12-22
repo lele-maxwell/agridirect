@@ -49,6 +49,9 @@ The three numbers (5 listings, 1,000 XAF, 30 days) are settings in Platform rule
 ## The rules in plain words
 
 - A seller's limit is **10 free + 5 for each bundle that is still valid**.
+- In one purchase the seller picks how much space they want: any multiple of 5 listings, from 5 to 100
+  (1 to 20 bundles). The app sends only the number of bundles; the server works out the price (bundles times
+  the bundle price) and the listings, so the amount cannot be changed by the person paying.
 - A seller can buy more than one bundle. Each one runs for its own 30 days from the moment the payment is
   confirmed, and each adds 5 listings while it runs.
 - Buying again before a bundle ends starts a **new** 30-day bundle; it does not extend the old one.
@@ -66,7 +69,8 @@ The three numbers (5 listings, 1,000 XAF, 30 days) are settings in Platform rule
 
 1. The seller reaches the limit (or taps "Get more" on the dashboard, or the free-listings-left line). A
    sheet shows "5 more listings for 30 days, 1,000 XAF".
-2. The seller chooses **MTN MoMo** or **Orange Money** and types the number that will pay (a Cameroon number;
+2. The seller chooses how much space (a stepper in steps of 5, or typed and rounded up to a multiple of 5),
+   then **MTN MoMo** or **Orange Money** (shown with their real logos), and types the number that will pay (a Cameroon number;
    the app checks it looks right before sending).
 3. The seller taps **Pay 1,000 XAF**. The screen says "Check your phone and enter your PIN". It shows a
    waiting state for up to two minutes.
@@ -236,7 +240,7 @@ they live in `.env` and the server environment, never in the repository, and the
 | Call | Who | What it does |
 | --- | --- | --- |
 | `GET /api/v1/bundles/offer` | Seller | The current offer (slots, price, days) from Platform rules |
-| `POST /api/v1/bundles/purchases` | Seller | Starts a purchase (operator, phone). Refused if one is already waiting |
+| `POST /api/v1/bundles/purchases` | Seller | Starts a purchase (operator, phone, `units` = number of bundles, 1 to 20). Refused if one is already waiting |
 | `GET /api/v1/bundles/purchases/{id}` | Seller | The status of one of the seller's own purchases |
 | `POST /api/v1/webhooks/notchpay` | Notch Pay | Signed webhook; no sign-in, the signature is the proof |
 | `GET /api/v1/admin/bundles` | Admin | All purchases and the totals |

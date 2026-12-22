@@ -30,7 +30,7 @@ export function useBundleOffer(enabled: boolean) {
 export function useStartBundle() {
   const withToken = useWithToken();
   return useMutation({
-    mutationFn: (v: { channel: 'mtn' | 'orange'; phone: string }) =>
+    mutationFn: (v: { channel: 'mtn' | 'orange'; phone: string; units: number }) =>
       withToken((token) => sendJson<ApiBundlePurchase>('POST', '/bundles/purchases', token, v)),
   });
 }

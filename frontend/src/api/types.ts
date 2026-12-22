@@ -233,6 +233,8 @@ export interface ApiBundleOffer {
   price: number;
   days: number;
   currency: 'XAF';
+  /** The most bundles one purchase may hold. */
+  max_units: number;
   /** False while payments are not set up on the server. */
   available: boolean;
 }
