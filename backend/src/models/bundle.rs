@@ -3,15 +3,20 @@
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 
-/// What the seller is offered now (the numbers come from Platform rules).
-#[derive(Serialize)]
-pub struct Offer {
+/// One pack: how many listings it adds and what it costs (whole XAF).
+#[derive(FromRow, Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Pack {
     pub slots: i32,
     pub price: i32,
+}
+
+/// What the seller is offered now (set in Platform rules).
+#[derive(Serialize)]
+pub struct Offer {
+    /// Smallest first.
+    pub packs: Vec<Pack>,
     pub days: i32,
     pub currency: &'static str,
-    /// The most bundles one purchase may hold (the seller picks 1 to this many).
-    pub max_units: i32,
     /// False while payments are not set up on this server.
     pub available: bool,
 }
@@ -22,9 +27,9 @@ pub struct PurchaseInput {
     pub channel: String,
     /// The number that pays, as the seller typed it.
     pub phone: String,
-    /// How many bundles (each adds the offer's listings). Missing means one.
-    #[serde(default)]
-    pub units: Option<i32>,
+    /// The pack the seller saw and chose. Refused if no pack has these numbers any more.
+    #[serde(flatten)]
+    pub pack: Pack,
 }
 
 /// A purchase as the seller sees it.

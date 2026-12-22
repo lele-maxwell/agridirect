@@ -9,22 +9,16 @@ use sqlx::PgPool;
 use crate::{
     auth::AuthUser,
     error::ApiError,
-    models::bundle::{AdminBundles, Offer, Purchase, PurchaseInput, PurchaseRow},
+    models::bundle::{AdminBundles, Offer, Pack, Purchase, PurchaseInput, PurchaseRow},
     notchpay::{NotchPay, Outcome, ProviderError, Remote, parse_event},
     repositories::{bundles as repo, rules as rules_repo},
     services::{listings::is_uuid, my_listings::require_seller, profiles::require_admin},
 };
 
-/// The most bundles one purchase may hold.
-pub const MAX_UNITS: i32 = 20;
-
-/// What `units` bundles cost and give: (amount in XAF, listings). None when `units` is out of range
-/// or the numbers would overflow. The price is the server's; the app only says how many.
-pub fn totals(price: i32, slots: i32, units: i32) -> Option<(i32, i32)> {
-    if !(1..=MAX_UNITS).contains(&units) {
-        return None;
-    }
-    Some((price.checked_mul(units)?, slots.checked_mul(units)?))
+/// The pack on sale with the numbers the seller saw. None when the team changed the packs meanwhile
+/// (or the app was tampered with), so a seller never pays a price they did not see.
+pub fn on_sale(packs: &[Pack], seen: Pack) -> Option<Pack> {
+    packs.iter().copied().find(|p| *p == seen)
 }
 
 pub async fn offer(
@@ -35,11 +29,9 @@ pub async fn offer(
     require_seller(db, user).await?;
     let rules = rules_repo::get(db).await?;
     Ok(Offer {
-        slots: rules.bundle_slots,
-        price: rules.bundle_price,
+        packs: rules_repo::packs(db).await?,
         days: rules.bundle_days,
         currency: "XAF",
-        max_units: MAX_UNITS,
         available: pay.is_some(),
     })
 }
@@ -79,20 +71,16 @@ pub async fn start(
     let phone = normalize_phone(&input.phone).ok_or(ApiError::BadRequest("invalid_phone"))?;
     let pay = pay.ok_or(ApiError::Unavailable)?;
     let rules = rules_repo::get(db).await?;
-    let (amount, slots) = totals(
-        rules.bundle_price,
-        rules.bundle_slots,
-        input.units.unwrap_or(1),
-    )
-    .ok_or(ApiError::BadRequest("invalid_units"))?;
+    let pack = on_sale(&rules_repo::packs(db).await?, input.pack)
+        .ok_or(ApiError::Conflict("price_changed"))?;
     let last3 = &phone[phone.len() - 3..];
 
     let id = repo::insert(
         db,
         &user.id,
         channel,
-        amount,
-        slots,
+        pack.price,
+        pack.slots,
         rules.bundle_days,
         last3,
     )
@@ -333,18 +321,13 @@ mod tests {
     }
 
     #[test]
-    fn units_multiply_the_price_and_the_listings() {
-        assert_eq!(totals(1000, 5, 1), Some((1000, 5)));
-        assert_eq!(totals(1000, 5, 2), Some((2000, 10)));
-        assert_eq!(totals(1000, 5, MAX_UNITS), Some((20_000, 100)));
-    }
-
-    #[test]
-    fn units_out_of_range_or_overflowing_are_refused() {
-        assert_eq!(totals(1000, 5, 0), None);
-        assert_eq!(totals(1000, 5, -1), None);
-        assert_eq!(totals(1000, 5, MAX_UNITS + 1), None);
-        assert_eq!(totals(i32::MAX, 5, 2), None);
+    fn only_a_pack_on_sale_at_its_price_can_be_bought() {
+        let pack = |slots, price| Pack { slots, price };
+        let packs = [pack(5, 1000), pack(15, 2700)];
+        assert_eq!(on_sale(&packs, pack(15, 2700)), Some(pack(15, 2700)));
+        assert_eq!(on_sale(&packs, pack(15, 100)), None);
+        assert_eq!(on_sale(&packs, pack(60, 2700)), None);
+        assert_eq!(on_sale(&[], pack(5, 1000)), None);
     }
 
     #[test]
