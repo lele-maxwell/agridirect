@@ -7,6 +7,9 @@ import { useAuth } from '../auth/AuthProvider';
 export interface Rules {
   free_listings: number;
   reminder_days: number;
+  bundle_slots: number;
+  bundle_price: number;
+  bundle_days: number;
 }
 
 export function useRules(enabled: boolean) {

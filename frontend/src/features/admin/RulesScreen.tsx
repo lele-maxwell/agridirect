@@ -7,45 +7,50 @@ import { Field } from '../../components/Field';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
 import { useToast } from '../../components/Toast';
-import { useRules, useSaveRules } from '../../hooks/useRules';
+import { type Rules, useRules, useSaveRules } from '../../hooks/useRules';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { AdminPage } from './AdminPage';
 
-const FREE = [1, 100] as const;
-const DAYS = [3, 60] as const;
+// Each number: its name in the texts, its allowed range (the server checks the same) and its box width.
+const FIELDS: { key: keyof Rules; text: string; range: readonly [number, number]; digits: number }[] = [
+  { key: 'free_listings', text: 'free', range: [1, 100], digits: 3 },
+  { key: 'reminder_days', text: 'days', range: [3, 60], digits: 2 },
+  { key: 'bundle_slots', text: 'bundleSlots', range: [1, 100], digits: 3 },
+  { key: 'bundle_price', text: 'bundlePrice', range: [100, 1000000], digits: 7 },
+  { key: 'bundle_days', text: 'bundleDays', range: [1, 365], digits: 3 },
+];
 
-// More > Platform rules: the two numbers the team can change without a release.
+// More > Platform rules: the numbers the team can change without a release.
 export function RulesScreen() {
   const { t } = useTranslation();
   const toast = useToast();
   const rules = useRules(true);
   const save = useSaveRules();
-  const [free, setFree] = useState<string | null>(null);
-  const [days, setDays] = useState<string | null>(null);
+  // What the person typed; a number not touched shows the saved one.
+  const [typed, setTyped] = useState<Partial<Record<keyof Rules, string>>>({});
   const [problem, setProblem] = useState<string | null>(null);
 
-  const freeValue = free ?? String(rules.data?.free_listings ?? '');
-  const daysValue = days ?? String(rules.data?.reminder_days ?? '');
-  const inRange = (v: string, [lo, hi]: readonly [number, number]) =>
-    /^\d+$/.test(v) && Number(v) >= lo && Number(v) <= hi;
+  const value = (key: keyof Rules) => typed[key] ?? String(rules.data?.[key] ?? '');
 
   const send = () => {
-    if (!inRange(freeValue, FREE)) return setProblem('free');
-    if (!inRange(daysValue, DAYS)) return setProblem('days');
+    for (const f of FIELDS) {
+      const v = value(f.key);
+      if (!/^\d+$/.test(v) || Number(v) < f.range[0] || Number(v) > f.range[1]) {
+        return setProblem(f.key);
+      }
+    }
     setProblem(null);
-    save.mutate(
-      { free_listings: Number(freeValue), reminder_days: Number(daysValue) },
-      {
-        onSuccess: () => {
-          setFree(null);
-          setDays(null);
-          toast(t('admin.rules.saved'));
-        },
-        onError: () => setProblem('failed'),
+    save.mutate(Object.fromEntries(FIELDS.map((f) => [f.key, Number(value(f.key))])) as unknown as Rules, {
+      onSuccess: () => {
+        setTyped({});
+        toast(t('admin.rules.saved'));
       },
-    );
+      onError: () => setProblem('failed'),
+    });
   };
+
+  const bad = FIELDS.find((f) => f.key === problem);
 
   return (
     <AdminPage title={t('admin.more.rules')} lead={t('admin.rules.lead')}>
@@ -54,27 +59,24 @@ export function RulesScreen() {
         {rules.isError ? <StateNotice kind="error" onRetry={() => void rules.refetch()} /> : null}
         {rules.data ? (
           <View style={styles.card}>
-            <Field
-              label={t('admin.rules.free')}
-              keyboardType="numeric"
-              value={freeValue}
-              onChangeText={(v) => setFree(v.replace(/[^0-9]/g, ''))}
-              maxLength={3}
-            />
-            <Text size={13} muted style={styles.help}>
-              {t('admin.rules.freeHelp', { min: FREE[0], max: FREE[1] })}
-            </Text>
-            <View style={styles.gap} />
-            <Field
-              label={t('admin.rules.days')}
-              keyboardType="numeric"
-              value={daysValue}
-              onChangeText={(v) => setDays(v.replace(/[^0-9]/g, ''))}
-              maxLength={2}
-            />
-            <Text size={13} muted style={styles.help}>
-              {t('admin.rules.daysHelp', { min: DAYS[0], max: DAYS[1], hide: (Number(daysValue) || 0) + 7 })}
-            </Text>
+            {FIELDS.map((f, i) => (
+              <View key={f.key} style={i > 0 && styles.gap}>
+                <Field
+                  label={t(`admin.rules.${f.text}`)}
+                  keyboardType="numeric"
+                  value={value(f.key)}
+                  onChangeText={(v) => setTyped({ ...typed, [f.key]: v.replace(/[^0-9]/g, '') })}
+                  maxLength={f.digits}
+                />
+                <Text size={13} muted style={styles.help}>
+                  {t(`admin.rules.${f.text}Help`, {
+                    min: f.range[0],
+                    max: f.range[1],
+                    hide: (Number(value('reminder_days')) || 0) + 7,
+                  })}
+                </Text>
+              </View>
+            ))}
             {problem ? (
               <Text
                 size={13}
@@ -83,12 +85,13 @@ export function RulesScreen() {
                 style={styles.problem}
                 accessibilityRole="alert"
               >
-                {t(`admin.rules.problem_${problem}`, {
-                  minFree: FREE[0],
-                  maxFree: FREE[1],
-                  minDays: DAYS[0],
-                  maxDays: DAYS[1],
-                })}
+                {bad
+                  ? t('admin.rules.problem_range', {
+                      field: t(`admin.rules.${bad.text}`),
+                      min: bad.range[0],
+                      max: bad.range[1],
+                    })
+                  : t('admin.rules.problem_failed')}
               </Text>
             ) : null}
             <View style={styles.save}>
@@ -119,7 +122,7 @@ const styles = StyleSheet.create({
     padding: 18,
   },
   help: { marginTop: 6, lineHeight: 19 },
-  gap: { height: 18 },
+  gap: { marginTop: 18 },
   problem: { marginTop: 12 },
   save: { marginTop: 16, alignItems: 'flex-start' },
   note: { marginTop: 14, lineHeight: 18 },

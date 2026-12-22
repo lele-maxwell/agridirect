@@ -794,12 +794,17 @@
       "freeHelp": "Combien d'annonces un vendeur peut avoir avant d'avoir besoin d'un forfait. Entre {{min}} et {{max}}. Un vendeur avec sa propre limite fixée par l'équipe la garde.",
       "days": "Demander « toujours disponible ? » après (jours)",
       "daysHelp": "Une annonce en ligne demande à son vendeur de confirmer après ce nombre de jours. Entre {{min}} et {{max}}. Sans confirmation, elle se masque d'elle-même après {{hide}} jours.",
+      "bundleSlots": "Annonces ajoutées par un forfait",
+      "bundleSlotsHelp": "Annonces en plus qu'un vendeur reçoit avec un forfait. Entre {{min}} et {{max}}.",
+      "bundlePrice": "Prix du forfait (XAF)",
+      "bundlePriceHelp": "Ce que paie un vendeur pour un forfait, en francs entiers. Entre {{min}} et {{max}}. Les frais Mobile Money sont pris sur ce montant ; le vendeur paie exactement ce prix.",
+      "bundleDays": "Durée du forfait (jours)",
+      "bundleDaysHelp": "Combien de temps dure un forfait une fois payé. Entre {{min}} et {{max}}. Un forfait déjà acheté garde le prix et la durée de son achat.",
       "save": "Enregistrer",
       "saved": "Règles enregistrées",
-      "problem_free": "Les annonces gratuites doivent être un nombre entier de {{minFree}} à {{maxFree}}.",
-      "problem_days": "Les jours doivent être un nombre entier de {{minDays}} à {{maxDays}}.",
       "problem_failed": "Cela n'a pas marché. Réessayez.",
-      "note": "La limite de demandes de contact par acheteur (30 par heure) est un réglage de sécurité et reste fixe."
+      "note": "La limite de demandes de contact par acheteur (30 par heure) est un réglage de sécurité et reste fixe.",
+      "problem_range": "{{field}} doit être un nombre entier de {{min}} à {{max}}."
     }
   },
   "contact": {

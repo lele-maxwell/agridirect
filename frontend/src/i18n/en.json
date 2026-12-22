@@ -794,12 +794,17 @@
       "freeHelp": "How many listings a seller may have before a bundle is needed. Between {{min}} and {{max}}. A seller with their own limit set by the team keeps it.",
       "days": "Ask \"still available?\" after (days)",
       "daysHelp": "A live listing asks its seller to confirm after this many days. Between {{min}} and {{max}}. If the seller does not confirm, it hides by itself after {{hide}} days.",
+      "bundleSlots": "Listings one bundle adds",
+      "bundleSlotsHelp": "Extra listings a seller gets from one bundle. Between {{min}} and {{max}}.",
+      "bundlePrice": "Bundle price (XAF)",
+      "bundlePriceHelp": "What a seller pays for one bundle, in whole francs. Between {{min}} and {{max}}. The Mobile Money fee comes out of this amount; the seller pays exactly this.",
+      "bundleDays": "Bundle length (days)",
+      "bundleDaysHelp": "How long one bundle lasts after it is paid. Between {{min}} and {{max}}. A bundle already bought keeps the price and length it was bought with.",
       "save": "Save rules",
       "saved": "Rules saved",
-      "problem_free": "Free listings must be a whole number from {{minFree}} to {{maxFree}}.",
-      "problem_days": "Days must be a whole number from {{minDays}} to {{maxDays}}.",
       "problem_failed": "This did not work. Please try again.",
-      "note": "The limit on contact requests per buyer (30 an hour) is a safety setting and stays fixed."
+      "note": "The limit on contact requests per buyer (30 an hour) is a safety setting and stays fixed.",
+      "problem_range": "{{field}} must be a whole number from {{min}} to {{max}}."
     }
   },
   "contact": {
