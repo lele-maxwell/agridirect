@@ -18,15 +18,22 @@ const ink: Record<ApiListingStatus, string> = {
 export function ListingStatus({
   status,
   needsConfirmation = false,
+  noSpace = false,
 }: {
   status: ApiListingStatus;
   needsConfirmation?: boolean;
+  /** Paused because a bundle ended. */
+  noSpace?: boolean;
 }) {
   const { t } = useTranslation();
   const stale = status === 'active' && needsConfirmation;
   return (
     <Text size={14} weight={700} color={stale ? colors.warning : ink[status]}>
-      {t(stale ? 'sell.listingStatus.needs_confirmation' : `sell.listingStatus.${status}`)}
+      {t(
+        stale
+          ? 'sell.listingStatus.needs_confirmation'
+          : `sell.listingStatus.${noSpace ? 'no_space' : status}`,
+      )}
     </Text>
   );
 }

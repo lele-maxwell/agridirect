@@ -49,6 +49,7 @@ export function useBundlePurchase(id: string | null) {
       if (p.status === 'paid') {
         void client.invalidateQueries({ queryKey: ['quota'] });
         void client.invalidateQueries({ queryKey: ['my-listings'] });
+        void client.invalidateQueries({ queryKey: ['alerts'] });
       }
       return p;
     },

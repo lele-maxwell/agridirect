@@ -169,6 +169,8 @@ export interface ApiListingInput {
 export interface ApiMyListing extends ApiListingInput {
   id: string;
   status: ApiListingStatus;
+  /** Paused by us because a bundle ended, not by the seller. */
+  paused_for_space: boolean;
   /** A live listing not confirmed for a while: ask the seller "still available?". */
   needs_confirmation: boolean;
   /** The team asked the seller to confirm this listing. */
@@ -180,11 +182,23 @@ export interface ApiMyListing extends ApiListingInput {
 }
 
 export interface ApiAlert {
-  kind: 'request' | 'rejected' | 'confirm' | 'team_reminder' | 'update';
+  kind:
+    | 'request'
+    | 'rejected'
+    | 'confirm'
+    | 'team_reminder'
+    | 'update'
+    | 'bundle_active'
+    | 'bundle_soon'
+    | 'bundle_paused';
   detail: string;
   who: string;
   title: string | null;
   at: string;
+  /** When a running bundle ends. */
+  until: string | null;
+  /** Active: listings it adds. Soon: live listings that will be paused. Paused: listings paused now. */
+  count: number | null;
 }
 
 export interface ApiAlerts {

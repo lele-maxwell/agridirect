@@ -308,7 +308,8 @@
       "sold": "Vendu",
       "rejected": "Changements demandés",
       "expired": "Expiré",
-      "needs_confirmation": "À confirmer"
+      "needs_confirmation": "À confirmer",
+      "no_space": "En pause : plus d'espace"
     },
     "listingHelp": {
       "draft": "Pas encore envoyée. Modifiez-la, puis envoyez-la pour vérification.",
@@ -317,7 +318,8 @@
       "paused": "Cachée aux acheteurs pour le moment.",
       "sold": "Marquée comme vendue.",
       "rejected": "L'équipe demande des changements. Modifiez-la et renvoyez-la.",
-      "expired": "La date est passée. Les acheteurs ne la voient plus."
+      "expired": "La date est passée. Les acheteurs ne la voient plus.",
+      "no_space": "Votre espace en plus est fini : les acheteurs ne voient plus cette annonce. Prenez plus d'espace pour la remettre en ligne. Ou mettez une autre annonce en pause, puis touchez Reprendre ici."
     },
     "listing": {
       "add": "+ Ajouter un produit",
@@ -393,7 +395,8 @@
       "error": {
         "not_allowed_now": "Cette annonce a changé. Rechargez la page et réessayez.",
         "listing_expired": "La date est dépassée. Renouvelez-la plutôt.",
-        "unknown": "Cela n’a pas marché. Réessayez."
+        "unknown": "Cela n’a pas marché. Réessayez.",
+        "no_live_space": "Toutes vos places en ligne sont prises. Prenez plus d'espace, ou mettez d'abord une autre annonce en pause."
       },
       "stillAsk": "Avez-vous toujours votre {{title}} ?",
       "stillHave": "Oui, j’en ai encore",
@@ -949,7 +952,17 @@
     "rejected": "{{title}} doit être modifiée avant d'être en ligne",
     "confirm": "{{title}} est-elle encore disponible ? Merci de la confirmer.",
     "team_reminder": "L'équipe AgriDirect vous demande de vérifier {{title}}",
-    "update": "Actualité de l'équipe : {{title}}"
+    "update": "Actualité de l'équipe : {{title}}",
+    "bundle_active": "Votre espace en plus est actif",
+    "bundle_active_text": "{{count}} annonces de plus jusqu'au {{date}}.",
+    "bundle_soon": "Votre espace en plus finit le {{date}}",
+    "bundle_soon_text_one": "1 annonce en ligne sera alors mise en pause. Prenez plus d'espace pour la garder en ligne.",
+    "bundle_soon_text_other": "{{count}} annonces en ligne seront alors mises en pause. Prenez plus d'espace pour les garder en ligne.",
+    "bundle_soon_none": "Aucune de vos annonces en ligne ne sera mise en pause.",
+    "bundle_paused_one": "1 annonce est en pause",
+    "bundle_paused_other": "{{count}} annonces sont en pause",
+    "bundle_paused_text_other": "Votre espace en plus est fini : les acheteurs ne les voient plus. Prenez plus d'espace pour les remettre en ligne, les plus anciennes d'abord.",
+    "bundle_paused_text_one": "Votre espace en plus est fini : les acheteurs ne la voient plus. Prenez plus d'espace pour la remettre en ligne."
   },
   "prices": {
     "title": "Prix du marché",

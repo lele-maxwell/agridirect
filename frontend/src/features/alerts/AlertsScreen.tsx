@@ -16,8 +16,10 @@ import { useMe } from '../../hooks/useMe';
 import { isSellerRole } from '../../components/shell/nav';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
+import { BundleSheet } from '../sell/bundle/BundleSheet';
 import { sentAt } from '../sell/requestTime';
 import { ComingSoon } from '../soon/ComingSoon';
+import { BundleAlert, isBundleAlert } from './BundleAlert';
 
 function line(a: ApiAlert, t: TFunction): string {
   const title = a.title ?? t('alerts.noTitle');
@@ -36,6 +38,7 @@ export function AlertsScreen() {
   const seller = auth.status === 'signedIn' && isSellerRole(me.data?.profile?.role);
   const alerts = useAlerts(seller);
   const mark = useMarkAlertsSeen();
+  const [more, setMore] = useState(false);
   // What was new when the page opened stays highlighted while it is read.
   const [opened, setOpened] = useState<string | null | undefined>(undefined);
   if (alerts.data && opened === undefined) setOpened(alerts.data.seen_at);
@@ -67,23 +70,28 @@ export function AlertsScreen() {
             const isNew = Date.parse(sentAt(a.at)) > since;
             return (
               <View key={`${a.kind}-${a.at}-${i}`} style={[styles.row, isNew && styles.new]}>
-                <View style={styles.text}>
-                  <Text size={15} weight={isNew ? 800 : 600}>
-                    {line(a, t)}
-                  </Text>
-                  {a.kind === 'update' ? (
-                    <Text size={14} style={styles.body}>
-                      {a.detail}
+                {isBundleAlert(a) ? (
+                  <BundleAlert alert={a} onMore={() => setMore(true)} />
+                ) : (
+                  <View style={styles.text}>
+                    <Text size={15} weight={isNew ? 800 : 600}>
+                      {line(a, t)}
                     </Text>
-                  ) : null}
-                  <Text size={13} muted>
-                    {formatAge(sentAt(a.at), lang)}
-                  </Text>
-                </View>
+                    {a.kind === 'update' ? (
+                      <Text size={14} style={styles.body}>
+                        {a.detail}
+                      </Text>
+                    ) : null}
+                    <Text size={13} muted>
+                      {formatAge(sentAt(a.at), lang)}
+                    </Text>
+                  </View>
+                )}
               </View>
             );
           })}
         </View>
+        <BundleSheet visible={more} onClose={() => setMore(false)} />
       </Wrap>
     </Page>
   );

@@ -60,7 +60,8 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Mobile Money provider chosen: Notch Pay (`docs/architecture/decisions/0005-notch-pay-for-mobile-money.md`)
 - [x] Bundles with Mobile Money in the Notch Pay sandbox: buy, pay on the phone, bundle added, admin list (`docs/features/bundles-and-payments.md`)
 - [x] Bundle packs with a discount: 5, 15, 30 and 60 listings, editable in Platform rules
-- [ ] Bundles still to do: Alerts lines "bundle active" and "ends soon", pausing the newest listings when a bundle ends, live keys
+- [x] Bundle alerts (active, ends soon, paused), pausing the newest listings when a bundle ends and bringing them back when a new one is paid
+- [ ] Bundles still to do: live keys and one real small payment
 
 ## Phase 5 – Hardening and pilot
 

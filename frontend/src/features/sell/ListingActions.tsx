@@ -125,7 +125,7 @@ export function ListingActions({ listing, stacked = false }: { listing: ApiMyLis
 
 function Problem({ error }: { error: Error }) {
   const { t } = useTranslation();
-  const known = ['not_allowed_now', 'listing_expired'];
+  const known = ['not_allowed_now', 'listing_expired', 'no_live_space'];
   const code = error instanceof ApiError ? error.code : '';
   return (
     <Text size={13} color={colors.danger} style={styles.note}>

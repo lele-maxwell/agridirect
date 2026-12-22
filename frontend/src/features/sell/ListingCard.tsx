@@ -29,7 +29,11 @@ export function ListingCard({ listing: l, actions = true }: { listing: ApiMyList
           <Text size={14} muted style={styles.qty}>
             {t(`unit.${l.unit}`, { count: l.quantity, n: l.quantity })}
           </Text>
-          <ListingStatus status={l.status} needsConfirmation={l.needs_confirmation} />
+          <ListingStatus
+            status={l.status}
+            needsConfirmation={l.needs_confirmation}
+            noSpace={l.paused_for_space}
+          />
           {l.status === 'active' && l.needs_confirmation && l.team_reminded ? (
             <Text size={13} style={styles.reminded}>
               {t('sell.teamReminded')}

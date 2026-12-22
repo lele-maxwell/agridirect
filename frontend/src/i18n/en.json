@@ -308,7 +308,8 @@
       "sold": "Sold",
       "rejected": "Changes needed",
       "expired": "Expired",
-      "needs_confirmation": "Needs confirmation"
+      "needs_confirmation": "Needs confirmation",
+      "no_space": "Paused: no space"
     },
     "listingHelp": {
       "draft": "Not sent yet. Edit it, then send it for review.",
@@ -317,7 +318,8 @@
       "paused": "Hidden from buyers for now.",
       "sold": "Marked as sold.",
       "rejected": "The team asked for changes. Edit it and send it again.",
-      "expired": "The date has passed. Buyers no longer see it."
+      "expired": "The date has passed. Buyers no longer see it.",
+      "no_space": "Your extra space ended, so buyers can't see this listing. Get more space to show it again. Or pause another listing, then tap Resume here."
     },
     "listing": {
       "add": "+ Add produce",
@@ -393,7 +395,8 @@
       "error": {
         "not_allowed_now": "This listing changed. Reload the page and try again.",
         "listing_expired": "The date has passed. Renew it instead.",
-        "unknown": "That did not work. Try again."
+        "unknown": "That did not work. Try again.",
+        "no_live_space": "All your live places are used. Get more space, or pause another listing first."
       },
       "stillAsk": "Do you still have your {{title}}?",
       "stillHave": "Yes, I still have it",
@@ -949,7 +952,17 @@
     "rejected": "{{title}} needs changes before it can go live",
     "confirm": "Is {{title}} still available? Please confirm it.",
     "team_reminder": "The AgriDirect team asked you to check {{title}}",
-    "update": "Team update: {{title}}"
+    "update": "Team update: {{title}}",
+    "bundle_active": "Extra space is active",
+    "bundle_active_text": "{{count}} more listings until {{date}}.",
+    "bundle_soon": "Your extra space ends on {{date}}",
+    "bundle_soon_text_one": "1 live listing will then be paused. Get more space to keep it live.",
+    "bundle_soon_text_other": "{{count}} live listings will then be paused. Get more space to keep them live.",
+    "bundle_soon_none": "None of your live listings will be paused.",
+    "bundle_paused_one": "1 listing is paused",
+    "bundle_paused_other": "{{count}} listings are paused",
+    "bundle_paused_text_other": "Your extra space ended, so buyers can't see them. Get more space to show them again, oldest first.",
+    "bundle_paused_text_one": "Your extra space ended, so buyers can't see it. Get more space to show it again."
   },
   "prices": {
     "title": "Market prices",

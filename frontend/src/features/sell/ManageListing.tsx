@@ -40,11 +40,17 @@ export function ManageListing({ listing, onEdit }: { listing: ApiMyListing; onEd
             {t(`unit.${listing.unit}`, { count: listing.quantity, n: listing.quantity })} ·{' '}
             {t('sell.listing.until').toLowerCase()} {listing.available_until}
           </Text>
-          <ListingStatus status={listing.status} needsConfirmation={listing.needs_confirmation} />
+          <ListingStatus
+            status={listing.status}
+            needsConfirmation={listing.needs_confirmation}
+            noSpace={listing.paused_for_space}
+          />
         </View>
       </View>
       <View style={styles.help}>
-        <Text size={14}>{t(`sell.listingHelp.${listing.status}`)}</Text>
+        <Text size={14}>
+          {t(`sell.listingHelp.${listing.paused_for_space ? 'no_space' : listing.status}`)}
+        </Text>
       </View>
       <View style={styles.stats}>
         <View style={styles.stat}>
