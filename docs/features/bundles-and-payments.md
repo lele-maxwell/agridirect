@@ -37,28 +37,49 @@ items under "Not built yet" are still to do
    number, so refused and failed payments are covered by the status decision tests only.
 5. Live keys and a real small payment.
 
+## The four packs (decided 2026-12-22)
+
+A seller picks one of four packs. Bigger packs cost less per listing. All last the same number of days (30).
+
+| Pack | Listings | Price | Saving | Per listing |
+| --- | --- | --- | --- | --- |
+| Small | 5 | 1,000 XAF | none | 200 XAF |
+| Medium | 15 | 2,700 XAF | 10% | 180 XAF |
+| Large | 30 | 4,800 XAF | 20% | 160 XAF |
+| Cooperative | 60 | 8,400 XAF | 30% | 140 XAF |
+
+- The packs replace the "any multiple of 5" stepper. Packs add up: a seller who needs 45 buys Medium and Large.
+- The team changes the listings and the price of each pack in Platform rules. There are always four packs.
+- The saving is **worked out**, never typed: the pack's price against the same number of listings at the Small
+  pack's price, rounded down. So the app cannot show a discount that is not real.
+- The server refuses packs that are not in growing order (listings and price), or where a bigger pack costs
+  more per listing than a smaller one.
+- The app sends the listings and the price the seller saw. If no pack matches them any more (the team changed the
+  prices meanwhile), the purchase is refused with `price_changed` before any payment, and the app shows the new
+  packs. The amount asked for always comes from the server's own table.
+- Medium is selected when the sheet opens; the seller can pick any other pack.
+
 ## Who needs it and why
 
 Every seller gets **10 free listings with no time limit** (the number is set in Platform rules). A seller who
-needs more can buy a **bundle: 5 extra listings for 30 days, 1,000 XAF**, paid with MTN MoMo or Orange Money.
+needs more can buy a **bundle** (one of the four packs above, from 1,000 XAF), paid with MTN MoMo or Orange Money.
 The bundle is the only thing sold in the app. Buyers never pay through AgriDirect, and the app never touches
 the payment for produce.
 
-The three numbers (5 listings, 1,000 XAF, 30 days) are settings in Platform rules, not fixed in the code.
+The packs and the 30 days are settings in Platform rules, not fixed in the code.
 
 ## The rules in plain words
 
-- A seller's limit is **10 free + 5 for each bundle that is still valid**.
-- In one purchase the seller picks how much space they want: any multiple of 5 listings, from 5 to 100
-  (1 to 20 bundles). The app sends only the number of bundles; the server works out the price (bundles times
-  the bundle price) and the listings, so the amount cannot be changed by the person paying.
+- A seller's limit is **10 free + the listings of each bundle that is still valid**.
+- One purchase is one pack. The price comes from the server's pack table, so the amount cannot be changed by the
+  person paying.
 - A seller can buy more than one bundle. Each one runs for its own 30 days from the moment the payment is
-  confirmed, and each adds 5 listings while it runs.
+  confirmed, and each adds its listings while it runs.
 - Buying again before a bundle ends starts a **new** 30-day bundle; it does not extend the old one.
 - A bundle is added only after the payment is confirmed. A payment that is pending, failed, cancelled or
   expired adds nothing.
 - The seller's own limit set by the team (the per-seller override) still wins over all of this.
-- **The fee comes out of the 1,000 XAF.** The seller pays exactly the price shown, nothing is added, and
+- **The fee comes out of the pack price.** The seller pays exactly the price shown, nothing is added, and
   Notch Pay keeps its fee before paying AgriDirect (decided 2026-12-21). The app and the admin list show the
   price paid (gross). The amount AgriDirect receives after the fee is not known by the app; it is checked
   against Notch Pay's own statements.
@@ -68,8 +89,8 @@ The three numbers (5 listings, 1,000 XAF, 30 days) are settings in Platform rule
 **Seller buys a bundle**
 
 1. The seller reaches the limit (or taps "Get more" on the dashboard, or the free-listings-left line). A
-   sheet shows "5 more listings for 30 days, 1,000 XAF".
-2. The seller chooses how much space (a stepper in steps of 5, or typed and rounded up to a multiple of 5),
+   sheet shows the four packs.
+2. The seller chooses a pack,
    then **MTN MoMo** or **Orange Money** (shown with their real logos), and types the number that will pay (a Cameroon number;
    the app checks it looks right before sending).
 3. The seller taps **Pay 1,000 XAF**. The screen says "Check your phone and enter your PIN". It shows a
@@ -84,7 +105,7 @@ The three numbers (5 listings, 1,000 XAF, 30 days) are settings in Platform rule
 **Seller when a bundle is ending**
 
 1. Three days before the end an Alerts line says "Your bundle ends on …". On the day it ends, the limit drops
-   back by 5. If the seller now has more live listings than the limit, the **newest listings above the limit
+   back by that bundle's listings. If the seller now has more live listings than the limit, the **newest listings above the limit
    are paused** (hidden from buyers, never deleted). The seller can pause others themselves, or buy another
    bundle, and the paused ones can be turned back on.
 
@@ -93,7 +114,7 @@ The three numbers (5 listings, 1,000 XAF, 30 days) are settings in Platform rule
 1. More > Bundles & payments lists every purchase: seller, date, amount, operator, status (confirmed, pending,
    failed, expired), and the end date. A line at the top shows the total confirmed and the number of active
    bundles. A short "Paid but not added" list (should always be empty) shows anything that needs attention.
-2. The three numbers (extra listings, price, days) are changed in Platform rules.
+2. The four packs (listings and price) and the number of days are changed in Platform rules.
 
 ## What is shown (screens, in English and French)
 
@@ -224,8 +245,8 @@ New tables (one migration when built; money is whole XAF):
   `paid_at`, `starts_at`, `ends_at`.
 - `payment_events`: `event_id` (unique), `type`, `received_at`, `purchase_id`. Used to ignore repeats and to
   show the team what arrived. The raw body is not kept.
-- Platform rules gains three numbers: `bundle_slots` (default 5), `bundle_price` (default 1000),
-  `bundle_days` (default 30). The activity log records a bundle purchase and any manual fix by the team.
+- `bundle_packs`: `position` (1 to 4), `slots`, `price`. Platform rules keeps `bundle_days` (default 30); the
+  first version's `bundle_slots` and `bundle_price` are gone. The activity log records a bundle purchase and any manual fix by the team.
 
 The seller's **limit** is worked out when needed: the free limit (or the per-seller override), plus the sum of
 `slots` of purchases that are `paid` and not yet past `ends_at`. Nothing is stored for the limit itself, so it
@@ -239,8 +260,8 @@ they live in `.env` and the server environment, never in the repository, and the
 
 | Call | Who | What it does |
 | --- | --- | --- |
-| `GET /api/v1/bundles/offer` | Seller | The current offer (slots, price, days) from Platform rules |
-| `POST /api/v1/bundles/purchases` | Seller | Starts a purchase (operator, phone, `units` = number of bundles, 1 to 20). Refused if one is already waiting |
+| `GET /api/v1/bundles/offer` | Seller | The four packs (slots, price) and the days |
+| `POST /api/v1/bundles/purchases` | Seller | Starts a purchase (operator, phone, and the `slots` and `price` of the pack seen). Refused if one is already waiting, or with `price_changed` if no pack matches |
 | `GET /api/v1/bundles/purchases/{id}` | Seller | The status of one of the seller's own purchases |
 | `POST /api/v1/webhooks/notchpay` | Notch Pay | Signed webhook; no sign-in, the signature is the proof |
 | `GET /api/v1/admin/bundles` | Admin | All purchases and the totals |
@@ -317,7 +338,7 @@ bundles (the offer, the limit) is cached like other seller data.
 - Automatic refunds and invoices or receipts (the confirmation line in Alerts is the record for now).
 - Card payments, other operators, other countries, other currencies.
 - Subscriptions that renew by themselves: every bundle is bought on purpose.
-- Discounts and coupons, different bundle sizes (one offer, with its three numbers changeable).
+- Coupons and time-limited promotions (the pack discount is the only one).
 - Paying for produce between buyer and seller.
 - SMS receipts (waits for the SMS provider).
 
