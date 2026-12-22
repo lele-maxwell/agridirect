@@ -828,6 +828,24 @@
       "problem_failed": "Cela n'a pas marché. Réessayez.",
       "note": "La limite de demandes de contact par acheteur (30 par heure) est un réglage de sécurité et reste fixe.",
       "problem_range": "{{field}} doit être un nombre entier de {{min}} à {{max}}."
+    },
+    "bundles": {
+      "lead": "Chaque forfait acheté par un vendeur avec Mobile Money, du plus récent au plus ancien.",
+      "confirmed": "Paiements confirmés",
+      "active": "Forfaits en cours",
+      "none": "Aucun achat pour l'instant.",
+      "col_seller": "Vendeur",
+      "col_number": "Numéro",
+      "col_amount": "Montant",
+      "col_status": "Statut",
+      "col_date": "Date",
+      "col_ends": "Fin",
+      "status_pending": "En attente",
+      "status_processing": "En attente",
+      "status_paid": "Payé",
+      "status_failed": "Échoué",
+      "status_expired": "Expiré",
+      "note": "Les montants sont ceux payés par les vendeurs, avant les frais Mobile Money. Les frais et votre solde sont dans le tableau de bord Notch Pay."
     }
   },
   "contact": {

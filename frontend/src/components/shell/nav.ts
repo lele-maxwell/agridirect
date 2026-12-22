@@ -49,7 +49,7 @@ export const adminNav: NavItem[] = [
 /** Which admin item is on: the page after /admin; the extra lists belong to More. */
 export function activeAdmin(segments: string[]): string {
   const page = segments[2] ?? 'overview';
-  return ['stale', 'requests', 'activity', 'catalog', 'prices', 'update', 'rules'].includes(page)
+  return ['stale', 'requests', 'activity', 'catalog', 'prices', 'update', 'rules', 'bundles'].includes(page)
     ? 'more'
     : page;
 }

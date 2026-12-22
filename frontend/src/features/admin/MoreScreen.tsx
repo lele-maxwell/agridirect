@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { useAdminOverview } from '../../hooks/useAdminOverview';
 import { useGo } from '../../hooks/useGo';
 import { useAdminPrices } from '../../hooks/useMarketPrices';
+import { useAdminBundles } from '../../hooks/useBundles';
 import { useRules } from '../../hooks/useRules';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
@@ -21,6 +22,7 @@ export function MoreScreen() {
   const overview = useAdminOverview(true);
   const prices = useAdminPrices(true);
   const rules = useRules(true);
+  const bundles = useAdminBundles(true);
   // Built tools open; the rest are on the roadmap and say so.
   const rows: { key: string; to?: string; value?: string }[] = [
     {
@@ -31,7 +33,7 @@ export function MoreScreen() {
         : '',
     },
     { key: 'update', to: '/admin/update' },
-    { key: 'bundles' },
+    { key: 'bundles', to: '/admin/bundles', value: bundles.data ? String(bundles.data.active) : '' },
     { key: 'stale', to: '/admin/stale', value: overview.data ? String(overview.data.stale_listings) : '' },
     { key: 'requests', to: '/admin/requests' },
     { key: 'activity', to: '/admin/activity' },

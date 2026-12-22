@@ -828,6 +828,24 @@
       "problem_failed": "This did not work. Please try again.",
       "note": "The limit on contact requests per buyer (30 an hour) is a safety setting and stays fixed.",
       "problem_range": "{{field}} must be a whole number from {{min}} to {{max}}."
+    },
+    "bundles": {
+      "lead": "Every bundle a seller bought with Mobile Money, newest first.",
+      "confirmed": "Confirmed payments",
+      "active": "Bundles running",
+      "none": "No purchases yet.",
+      "col_seller": "Seller",
+      "col_number": "Number",
+      "col_amount": "Amount",
+      "col_status": "Status",
+      "col_date": "Date",
+      "col_ends": "Ends",
+      "status_pending": "Waiting",
+      "status_processing": "Waiting",
+      "status_paid": "Paid",
+      "status_failed": "Failed",
+      "status_expired": "Expired",
+      "note": "Amounts are what sellers paid, before the Mobile Money fee. The fee and your balance are in the Notch Pay dashboard."
     }
   },
   "contact": {
