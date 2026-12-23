@@ -10,7 +10,8 @@ import { Text } from '../../components/Text';
 import { useAdminListings, useReviewListing } from '../../hooks/useMyListings';
 import { useAdminSellers, useReview } from '../../hooks/useSeller';
 import { AdminGrid, AdminPage, adminStyles } from './AdminPage';
-import { ListingQueue, ListingRow } from './ListingQueue';
+import { ListingQueue } from './ListingQueue';
+import { ListingRow } from './ListingRow';
 import { SellerRow } from './SellerRow';
 import { SellersQueue } from './SellersQueue';
 

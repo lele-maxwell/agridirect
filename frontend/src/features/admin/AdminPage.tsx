@@ -7,6 +7,7 @@ import { Text } from '../../components/Text';
 import { Wrap } from '../../components/Wrap';
 import { useAuth } from '../../auth/AuthProvider';
 import { colors } from '../../theme/colors';
+import { useBreakpoint } from '../../theme/useBreakpoint';
 import { ComingSoon } from '../soon/ComingSoon';
 
 // The frame every admin page shares: only admins get in, the API checks the role again on every call.
@@ -56,11 +57,12 @@ export function AdminPage({ title, lead, children }: { title: string; lead?: str
 
 // Cards side by side on a wide screen, one under the other on a phone.
 export function AdminGrid({ children }: { children: ReactNode[] | ReactNode }) {
+  const { isWide } = useBreakpoint();
   const items = (Array.isArray(children) ? children : [children]).flat().filter(Boolean);
   return (
     <View style={styles.grid}>
       {items.map((c, i) => (
-        <View key={i} style={styles.cell}>
+        <View key={i} style={[styles.cell, isWide ? styles.half : null]}>
           {c}
         </View>
       ))}
@@ -88,4 +90,5 @@ const styles = StyleSheet.create({
   body: { marginTop: 18 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
   cell: { flexGrow: 1, flexBasis: 440, maxWidth: '100%' },
+  half: { maxWidth: 'calc(50% - 8px)' as '50%' }, // a card alone in its row keeps its size
 });

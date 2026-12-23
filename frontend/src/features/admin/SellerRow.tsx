@@ -80,13 +80,15 @@ export function SellerRow({
           />
         </View>
       ) : (
-        <>
+        <View style={styles.actions}>
           {seller.account_status !== 'active' ? (
             <Button
               label={t('admin.approve')}
               variant="smallPrimary"
+              height={44}
+              size={14}
               disabled={busy}
-              style={styles.action}
+              style={styles.decide}
               onPress={() => onDecide('approve')}
             />
           ) : null}
@@ -94,9 +96,10 @@ export function SellerRow({
             <Button
               label={t('admin.askChanges')}
               variant="small"
-              height={40}
+              height={44}
+              size={14}
               disabled={busy}
-              style={styles.action}
+              style={styles.decide}
               onPress={() => setAsking('changes')}
             />
           ) : null}
@@ -104,13 +107,14 @@ export function SellerRow({
             <Button
               label={t('admin.reject')}
               variant="danger"
-              height={40}
+              height={44}
+              size={14}
               disabled={busy}
-              style={styles.action}
+              style={styles.decide}
               onPress={() => setAsking('reject')}
             />
           ) : null}
-        </>
+        </View>
       )}
     </View>
   );
@@ -128,4 +132,6 @@ const styles = StyleSheet.create({
   name: { marginTop: 3, marginBottom: 4 },
   note: { marginTop: 8, color: colors.warning },
   action: { marginTop: 10 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
+  decide: { flexGrow: 1 },
 });
