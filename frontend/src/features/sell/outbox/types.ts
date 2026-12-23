@@ -15,7 +15,7 @@ export type OutboxOp =
       /** Send it for review after saving. */
       send: boolean;
       /** Photos chosen before the first save, already shrunk. Sent before the listing goes to review. */
-      photos?: { clientId: string; blob: Blob }[];
+      photos?: { clientId: string; blob: Blob; small?: Blob }[];
       queuedAt: number;
     }
   | {
@@ -26,6 +26,8 @@ export type OutboxOp =
       clientId: string;
       /** The photo, already shrunk. */
       blob: Blob;
+      /** Its small copy for lists. */
+      small?: Blob;
       queuedAt: number;
     };
 

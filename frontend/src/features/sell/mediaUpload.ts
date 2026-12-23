@@ -3,7 +3,9 @@
 import { sendJson } from '../../api/client';
 import type { ApiMe } from '../../api/types';
 import { UploadError } from './outbox/run';
-import { preparePhoto } from './photoUpload';
+import { prepareOne } from './photoUpload';
+
+const SHOP_PHOTO_SIDE = 640; // only ever shown as a circle
 
 export type MediaKind = 'photo' | 'certificate';
 
@@ -18,7 +20,7 @@ export async function uploadMedia(
   picked: { uri: string; width: number; height: number },
   token: string,
 ): Promise<ApiMe> {
-  const blob = await preparePhoto(picked);
+  const blob = await prepareOne(picked, kind === 'photo' ? SHOP_PHOTO_SIDE : undefined);
   const form = await sendJson<UploadForm>('POST', `/me/${kind}/upload`, token, {
     content_type: 'image/jpeg',
   });

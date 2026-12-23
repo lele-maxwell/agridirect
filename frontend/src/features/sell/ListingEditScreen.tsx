@@ -57,7 +57,7 @@ export function ListingEditScreen({ id }: { id?: string }) {
           full={save.error instanceof ApiError && save.error.code === 'listing_limit_reached'}
           onSave={(input, send) =>
             save.mutate(
-              { id, input, send, photos: held.map((h) => h.blob) },
+              { id, input, send, photos: held },
               // A new draft opens again so photos can be added; everything else goes back to the list.
               {
                 onSuccess: (saved) => {

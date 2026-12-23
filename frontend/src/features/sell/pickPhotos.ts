@@ -1,13 +1,12 @@
 // The photo chooser: one or several photos at once, shrunk and ready to send.
 import * as ImagePicker from 'expo-image-picker';
 
-import { preparePhoto } from './photoUpload';
+import { preparePhoto, type ReadyPhoto } from './photoUpload';
 
 export const MAX_PHOTOS = 5;
 
-export interface HeldPhoto {
+export interface HeldPhoto extends ReadyPhoto {
   uri: string;
-  blob: Blob;
 }
 
 export interface Picked {
@@ -39,7 +38,7 @@ export async function pickPhotos(room: number): Promise<Picked> {
   // One at a time: a cheap phone runs out of memory shrinking five big photos together.
   for (const asset of kept) {
     try {
-      photos.push({ uri: asset.uri, blob: await preparePhoto(asset) });
+      photos.push({ uri: asset.uri, ...(await preparePhoto(asset)) });
     } catch {
       failed += 1;
     }

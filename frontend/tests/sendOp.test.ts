@@ -1,19 +1,19 @@
 import { ApiError, sendJson } from '../src/api/client';
 import { sendOp } from '../src/features/sell/outbox/send';
 import type { OutboxOp } from '../src/features/sell/outbox/types';
-import { uploadBlob } from '../src/features/sell/photoUpload';
+import { uploadPhoto } from '../src/features/sell/photoUpload';
 import { fitRoom } from '../src/features/sell/pickPhotos';
 
 jest.mock('../src/api/client', () => ({
   ...jest.requireActual('../src/api/client'),
   sendJson: jest.fn(),
 }));
-jest.mock('../src/features/sell/photoUpload', () => ({ uploadBlob: jest.fn(), preparePhoto: jest.fn() }));
+jest.mock('../src/features/sell/photoUpload', () => ({ uploadPhoto: jest.fn(), preparePhoto: jest.fn() }));
 jest.mock('expo-image-picker', () => ({}));
 
 const steps: string[] = [];
 const json = sendJson as jest.Mock;
-const upload = uploadBlob as jest.Mock;
+const upload = uploadPhoto as jest.Mock;
 
 const op = {
   id: 'op1',

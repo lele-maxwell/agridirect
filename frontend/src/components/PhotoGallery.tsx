@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
+import { smallPhoto } from '../api/mapListing';
 import type { ApiPhoto } from '../api/types';
 import { colors } from '../theme/colors';
 import { Photo } from './Photo';
@@ -57,7 +58,7 @@ export function PhotoGallery({ photos, title, empty, radius = 14, children }: Ph
               onPress={() => setAt(i)}
               style={[styles.small, i === shown ? styles.on : null]}
             >
-              <Image source={{ uri: p.url }} style={styles.image} accessibilityIgnoresInvertColors />
+              <Image source={{ uri: smallPhoto(p) }} style={styles.image} accessibilityIgnoresInvertColors />
             </Pressable>
           ))}
         </View>

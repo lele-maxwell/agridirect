@@ -157,5 +157,7 @@ describe('photos', () => {
       { id: 'p2', url: 'http://x/b.jpg' },
     ];
     expect(toListing({ ...api, photos }, 'en').image).toEqual({ uri: 'http://x/a.jpg' });
+    const withSmall = [{ ...photos[0], small: 'http://x/a_s.jpg' }];
+    expect(toListing({ ...api, photos: withSmall }, 'en').image).toEqual({ uri: 'http://x/a_s.jpg' });
   });
 });

@@ -1,4 +1,4 @@
-import { MAX_SIDE, targetSize } from '../src/features/sell/photoUpload';
+import { MAX_SIDE, SMALL_SIDE, targetSize } from '../src/features/sell/photoUpload';
 
 describe('photo size', () => {
   it('leaves small photos alone', () => {
@@ -10,5 +10,10 @@ describe('photo size', () => {
     expect(targetSize(4000, 3000)).toEqual({ width: MAX_SIDE });
     expect(targetSize(3000, 4000)).toEqual({ height: MAX_SIDE });
     expect(targetSize(3000, 3000)).toEqual({ width: MAX_SIDE });
+  });
+
+  it('makes the small copy at most 480', () => {
+    expect(targetSize(1280, 960, SMALL_SIDE)).toEqual({ width: SMALL_SIDE });
+    expect(targetSize(400, 300, SMALL_SIDE)).toEqual({});
   });
 });

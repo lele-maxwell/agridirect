@@ -15,6 +15,8 @@ export interface ApiRegion {
 export interface ApiPhoto {
   id: string;
   url: string;
+  /** The copy for lists. Missing in answers saved by an older version of the app. */
+  small?: string;
 }
 
 export interface ApiListing {

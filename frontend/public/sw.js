@@ -2,7 +2,7 @@
 //
 // 1. The app files are saved when the worker installs, so the app opens with no network.
 // 2. Public listing and seller answers: network first, the last copy when the network fails.
-// 3. Listing photos: saved as they are seen (cache first, the newest 60 kept).
+// 3. Listing photos: saved as they are seen (cache first, the newest 100 kept).
 // 4. Never touched: anything with an Authorization header (signed in), sign-in pages, and every
 //    request that is not a plain GET.
 //
@@ -14,7 +14,7 @@ const FILES = [];
 const SHELL = `agridirect-shell-${VERSION}`;
 const DATA = 'agridirect-data-v1';
 const PHOTOS = 'agridirect-photos-v1';
-const MAX_PHOTOS = 60;
+const MAX_PHOTOS = 100;
 const NETWORK_WAIT_MS = 4000; // on a slow network, show the saved copy after this long
 
 const PUBLIC_API = /^\/api\/v1\/(listings|sellers)(\/|$)/;

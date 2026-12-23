@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
+import { smallPhoto } from '../../api/mapListing';
 import type { ApiMyListing } from '../../api/types';
 import { Button } from '../../components/Button';
 import { Text } from '../../components/Text';
-import { useAddPhoto, useRemovePhoto } from '../../hooks/useMyListings';
+import { useAddPhoto, useOutboxSync, useRemovePhoto } from '../../hooks/useMyListings';
+import { useOnline } from '../../hooks/useOnline';
 import { colors } from '../../theme/colors';
+import { useQueued } from './outbox/queue';
 import { PhotoNotes } from './PhotoNotes';
 import { MAX_PHOTOS } from './pickPhotos';
 
@@ -15,6 +18,9 @@ export function PhotoStrip({ listing, flush = false }: { listing: ApiMyListing; 
   const { t } = useTranslation();
   const add = useAddPhoto(listing.id);
   const remove = useRemovePhoto(listing.id);
+  // Photos kept on this phone go out from here too, and the note goes away once they are sent.
+  useOutboxSync(true, useOnline());
+  const waiting = useQueued().some((o) => o.kind === 'addPhoto' && o.listingId === listing.id);
   const full = listing.photos.length >= MAX_PHOTOS;
   return (
     <View style={flush ? null : styles.box}>
@@ -24,7 +30,7 @@ export function PhotoStrip({ listing, flush = false }: { listing: ApiMyListing; 
       <View style={styles.row}>
         {listing.photos.map((p) => (
           <View key={p.id} style={styles.item}>
-            <Image source={{ uri: p.url }} style={styles.image} accessibilityIgnoresInvertColors />
+            <Image source={{ uri: smallPhoto(p) }} style={styles.image} accessibilityIgnoresInvertColors />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('sell.photos.remove')}
@@ -49,7 +55,7 @@ export function PhotoStrip({ listing, flush = false }: { listing: ApiMyListing; 
       <Text size={12} muted style={styles.hint}>
         {t(full ? 'sell.photos.full' : 'sell.photos.hint')}
       </Text>
-      {add.data?.queued ? (
+      {waiting ? (
         <Text size={13} weight={700} style={styles.queued}>
           {t('sell.outbox.photoKept')}
         </Text>

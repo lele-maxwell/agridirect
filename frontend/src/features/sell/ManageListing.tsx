@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { formatDate } from '../../api/mapListing';
+import { formatDate, smallPhoto } from '../../api/mapListing';
 import type { ApiMyListing } from '../../api/types';
 import { Button } from '../../components/Button';
 import { Photo } from '../../components/Photo';
@@ -28,7 +28,7 @@ export function ManageListing({ listing, onEdit }: { listing: ApiMyListing; onEd
     <View>
       <View style={styles.card}>
         <Photo
-          source={listing.photos[0] ? { uri: listing.photos[0].url } : undefined}
+          source={listing.photos[0] ? { uri: smallPhoto(listing.photos[0]) } : undefined}
           label={t('gallery.none')}
           radius={radii.input}
           style={styles.thumb}

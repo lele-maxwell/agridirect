@@ -2,7 +2,7 @@
 // The API sends facts (12, "tonne", "2027-01-31"); words and date formats belong to the app.
 import i18n, { type Lang } from '../i18n';
 import type { CategoryKey, Listing, ListingSeller, Seller } from '../features/listings/types';
-import type { ApiListing, ApiSeller, ApiUnit } from './types';
+import type { ApiListing, ApiPhoto, ApiSeller, ApiUnit } from './types';
 
 const t = (lang: Lang, key: string, options?: Record<string, unknown>) =>
   i18n.t(key, { lng: lang, ...options });
@@ -76,6 +76,9 @@ function listingSeller(
   };
 }
 
+/** The photo to show where it is small on the screen. */
+export const smallPhoto = (p: ApiPhoto): string => p.small ?? p.url;
+
 export function toListing(a: ApiListing, lang: Lang): Listing {
   const regionName = a.region.name[lang];
   return {
@@ -95,7 +98,7 @@ export function toListing(a: ApiListing, lang: Lang): Listing {
     desc: a.description[lang],
     place: `${a.town}, ${regionName}`,
     demo: a.demo,
-    image: a.photos[0] ? { uri: a.photos[0].url } : undefined,
+    image: a.photos[0] ? { uri: smallPhoto(a.photos[0]) } : undefined,
     photos: a.photos,
   };
 }

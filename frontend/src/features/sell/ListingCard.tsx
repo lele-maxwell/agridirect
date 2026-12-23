@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
+import { smallPhoto } from '../../api/mapListing';
 import type { ApiMyListing } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
@@ -18,7 +19,11 @@ export function ListingCard({ listing: l, actions = true }: { listing: ApiMyList
     <View style={styles.card}>
       <Pressable accessibilityRole="button" onPress={() => go(`/sell/${l.id}`)} style={styles.top}>
         {l.photos[0] ? (
-          <Image source={{ uri: l.photos[0].url }} style={styles.thumb} accessibilityIgnoresInvertColors />
+          <Image
+            source={{ uri: smallPhoto(l.photos[0]) }}
+            style={styles.thumb}
+            accessibilityIgnoresInvertColors
+          />
         ) : (
           <View style={styles.thumb} />
         )}

@@ -15,7 +15,7 @@ import { enqueue, flushQueue, useQueued } from '../features/sell/outbox/queue';
 import { newId } from '../features/sell/outbox/ids';
 import { shouldRetry } from '../features/sell/outbox/run';
 import { sendOp } from '../features/sell/outbox/send';
-import { uploadBlob } from '../features/sell/photoUpload';
+import { uploadPhoto, type ReadyPhoto } from '../features/sell/photoUpload';
 import { pickPhotos } from '../features/sell/pickPhotos';
 
 const RETRY_MS = 15000;
@@ -72,7 +72,7 @@ export function useSaveListing() {
   const withToken = useWithToken();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (v: { id?: string; input: ApiListingInput; send: boolean; photos?: Blob[] }) => {
+    mutationFn: async (v: { id?: string; input: ApiListingInput; send: boolean; photos?: ReadyPhoto[] }) => {
       const op = {
         id: newId(),
         kind: 'saveListing' as const,
@@ -80,7 +80,7 @@ export function useSaveListing() {
         listingId: v.id,
         input: v.input,
         send: v.send,
-        photos: (v.photos ?? []).map((blob) => ({ clientId: newId(), blob })),
+        photos: (v.photos ?? []).map(({ blob, small }) => ({ clientId: newId(), blob, small })),
         queuedAt: Date.now(),
       };
       try {
@@ -126,13 +126,21 @@ export function useAddPhoto(listingId: string) {
       const picked = await pickPhotos(room);
       let failed = picked.failed;
       let queued = false;
-      for (const { blob } of picked.photos) {
+      for (const { blob, small } of picked.photos) {
         const clientId = newId();
         try {
-          await withToken((token) => uploadBlob(listingId, blob, clientId, token));
+          await withToken((token) => uploadPhoto(listingId, { blob, small }, clientId, token));
         } catch (error) {
           if (shouldRetry(error)) {
-            await enqueue({ id: newId(), kind: 'addPhoto', listingId, clientId, blob, queuedAt: Date.now() });
+            await enqueue({
+              id: newId(),
+              kind: 'addPhoto',
+              listingId,
+              clientId,
+              blob,
+              small,
+              queuedAt: Date.now(),
+            });
             queued = true;
           } else {
             failed += 1;
