@@ -10,7 +10,7 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { useBreakpoint, type Breakpoint } from '../../theme/useBreakpoint';
 
-const heroImage = require('../../../assets/heroimage.jpeg');
+const heroImage = require('../../../assets/heroimage.webp');
 
 // Sizes from the prototype for each layout: phone, web, wide.
 const size: Record<

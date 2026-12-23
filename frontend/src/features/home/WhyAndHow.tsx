@@ -8,7 +8,7 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { useBreakpoint } from '../../theme/useBreakpoint';
 
-const handshake = require('../../../assets/handshake.jpeg');
+const handshake = require('../../../assets/handshake.webp');
 
 const points = ['p1', 'p2', 'p3'] as const;
 const steps = ['s1', 's2', 's3'] as const;
