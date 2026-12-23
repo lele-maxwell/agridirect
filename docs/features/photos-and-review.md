@@ -40,3 +40,11 @@ photo has an id made on the device, so a retry never adds it twice. Review needs
 ## Out of scope
 
 Small copies for lists, checking that an upload is really a photo, and removing unused files.
+
+## All photos for buyers and sellers (2026-12-23)
+
+- **Buyer listing page:** showed only the first photo. It now has the same gallery as Review: one big, small
+  ones under it, tap for full size.
+- **Manage listing (live or paused):** all the photos with Add and Remove, without opening Edit details.
+  "No photo" in words when there is none.
+- **"Demo listing"** shows only on demo data; the grade and "Pick-up / delivery" only when they are filled in.
