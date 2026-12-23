@@ -1,13 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { formatDate } from '../../api/mapListing';
 import type { ApiMyListing } from '../../api/types';
 import { Button } from '../../components/Button';
+import { Photo } from '../../components/Photo';
 import { Text } from '../../components/Text';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { ListingActions } from './ListingActions';
 import { ListingStatus } from './ListingStatus';
+import { PhotoStrip } from './PhotoStrip';
 import { sentAt } from './requestTime';
 
 // "Today" or the day, for the Last update box.
@@ -20,25 +23,24 @@ function lastUpdate(iso: string, today: string, lang: string): string {
 // A listing already created: what it is, how it is doing, and what the seller can do with it.
 export function ManageListing({ listing, onEdit }: { listing: ApiMyListing; onEdit: () => void }) {
   const { t, i18n } = useTranslation();
+  const changeable = listing.status === 'active' || listing.status === 'paused';
   return (
     <View>
       <View style={styles.card}>
-        {listing.photos[0] ? (
-          <Image
-            source={{ uri: listing.photos[0].url }}
-            style={styles.thumb}
-            accessibilityIgnoresInvertColors
-          />
-        ) : (
-          <View style={styles.thumb} />
-        )}
+        <Photo
+          source={listing.photos[0] ? { uri: listing.photos[0].url } : undefined}
+          label={t('gallery.none')}
+          radius={radii.input}
+          style={styles.thumb}
+        />
         <View style={styles.info}>
           <Text size={20} weight={800}>
             {listing.title}
           </Text>
           <Text size={14} muted style={styles.line}>
             {t(`unit.${listing.unit}`, { count: listing.quantity, n: listing.quantity })} ·{' '}
-            {t('sell.listing.until').toLowerCase()} {listing.available_until}
+            {t('sell.listing.until').toLowerCase()}{' '}
+            {formatDate(listing.available_until, i18n.language === 'fr' ? 'fr' : 'en')}
           </Text>
           <ListingStatus
             status={listing.status}
@@ -78,7 +80,12 @@ export function ManageListing({ listing, onEdit }: { listing: ApiMyListing; onEd
           </Text>
         </View>
       </View>
-      {listing.status === 'active' || listing.status === 'paused' ? (
+      {changeable ? (
+        <View style={styles.photos}>
+          <PhotoStrip listing={listing} flush />
+        </View>
+      ) : null}
+      {changeable ? (
         <Button
           label={t('sell.edit.details')}
           variant="secondary"
@@ -104,7 +111,15 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: 14,
   },
-  thumb: { width: 96, height: 96, borderRadius: radii.input, backgroundColor: colors.softFill },
+  thumb: { width: 96, height: 96 },
+  photos: {
+    backgroundColor: colors.white,
+    borderRadius: radii.input,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+    marginBottom: 12,
+  },
   info: { flex: 1, justifyContent: 'center' },
   line: { marginTop: 3, marginBottom: 4 },
   help: {

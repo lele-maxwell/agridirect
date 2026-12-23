@@ -10,13 +10,14 @@ import { PhotoNotes } from './PhotoNotes';
 import { MAX_PHOTOS } from './pickPhotos';
 
 // The photos of a listing being edited, with Add and Remove.
-export function PhotoStrip({ listing }: { listing: ApiMyListing }) {
+// `flush`: no space under it, when it sits inside a card.
+export function PhotoStrip({ listing, flush = false }: { listing: ApiMyListing; flush?: boolean }) {
   const { t } = useTranslation();
   const add = useAddPhoto(listing.id);
   const remove = useRemovePhoto(listing.id);
   const full = listing.photos.length >= MAX_PHOTOS;
   return (
-    <View style={styles.box}>
+    <View style={flush ? null : styles.box}>
       <Text size={13} weight={700} style={styles.label}>
         {t('sell.photos.title')}
       </Text>

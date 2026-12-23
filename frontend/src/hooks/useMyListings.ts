@@ -1,5 +1,5 @@
 // A seller's own listings, and the admin's review of listings.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import { getJson, sendJson } from '../api/client';
@@ -19,6 +19,14 @@ import { uploadBlob } from '../features/sell/photoUpload';
 import { pickPhotos } from '../features/sell/pickPhotos';
 
 const RETRY_MS = 15000;
+
+// The seller's own list and the public pages all show the photos.
+const refreshPhotos = (client: QueryClient) =>
+  Promise.all(
+    ['my-listings', 'listing', 'listings', 'seller-listings'].map((key) =>
+      client.invalidateQueries({ queryKey: [key] }),
+    ),
+  );
 
 function useWithToken() {
   const { getAccessToken } = useAuth();
@@ -133,7 +141,7 @@ export function useAddPhoto(listingId: string) {
       }
       return { failed, queued, leftOut: picked.leftOut };
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: ['my-listings'] }),
+    onSuccess: () => refreshPhotos(client),
   });
 }
 
@@ -167,7 +175,7 @@ export function useRemovePhoto(listingId: string) {
       withToken((token) =>
         sendJson<ApiMyListing>('DELETE', `/me/listings/${listingId}/photos/${photoId}`, token),
       ),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['my-listings'] }),
+    onSuccess: () => refreshPhotos(client),
   });
 }
 
