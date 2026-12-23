@@ -871,16 +871,7 @@
       "note": "Amounts are what sellers paid, before the Mobile Money fee. The fee and your balance are in the Notch Pay dashboard."
     },
     "quantity": "Quantity",
-    "price": "Price",
-    "photos": {
-      "none": "No photo",
-      "broken": "Photo did not load",
-      "open": "See the photo of {{title}} full size",
-      "show": "Show photo {{n}} of {{total}}",
-      "previous": "Previous",
-      "next": "Next",
-      "close": "Close the photo"
-    }
+    "price": "Price"
   },
   "contact": {
     "title": "Before you contact the seller",
@@ -994,5 +985,14 @@
     "col_trend": "Trend",
     "note": "\"Price change\" compares with the previous published price. \"Lowest\" is the lowest price in the last 30 days. Tap a row to see listings for that produce.",
     "swipe": "Swipe the table sideways to see all columns →"
+  },
+  "gallery": {
+    "none": "No photo",
+    "broken": "Photo did not load",
+    "open": "See the photo of {{title}} full size",
+    "show": "Show photo {{n}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close the photo"
   }
 }

@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 
-import type { ApiPhoto } from '../../api/types';
-import { Button } from '../../components/Button';
-import { Icon } from '../../components/Icon';
-import { Text } from '../../components/Text';
-import { colors } from '../../theme/colors';
-import { radii } from '../../theme/tokens';
+import type { ApiPhoto } from '../api/types';
+import { Button } from './Button';
+import { Icon } from './Icon';
+import { Text } from './Text';
+import { colors } from '../theme/colors';
+import { radii } from '../theme/tokens';
 
 interface PhotoViewerProps {
   photos: ApiPhoto[];
@@ -25,7 +25,7 @@ export function PhotoViewer({ photos, at, onMove, visible, onClose }: PhotoViewe
       <View style={styles.overlay}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('admin.photos.close')}
+          accessibilityLabel={t('gallery.close')}
           style={StyleSheet.absoluteFill}
           onPress={onClose}
         />
@@ -33,7 +33,7 @@ export function PhotoViewer({ photos, at, onMove, visible, onClose }: PhotoViewe
         {photos.length > 1 ? (
           <View style={styles.bar}>
             <Button
-              label={t('admin.photos.previous')}
+              label={t('gallery.previous')}
               variant="light"
               height={44}
               style={styles.step}
@@ -43,7 +43,7 @@ export function PhotoViewer({ photos, at, onMove, visible, onClose }: PhotoViewe
               {at + 1} / {photos.length}
             </Text>
             <Button
-              label={t('admin.photos.next')}
+              label={t('gallery.next')}
               variant="light"
               height={44}
               style={styles.step}
@@ -53,7 +53,7 @@ export function PhotoViewer({ photos, at, onMove, visible, onClose }: PhotoViewe
         ) : null}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('admin.photos.close')}
+          accessibilityLabel={t('gallery.close')}
           onPress={onClose}
           style={styles.close}
         >

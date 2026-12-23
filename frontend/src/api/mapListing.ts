@@ -96,6 +96,7 @@ export function toListing(a: ApiListing, lang: Lang): Listing {
     place: `${a.town}, ${regionName}`,
     demo: a.demo,
     image: a.photos[0] ? { uri: a.photos[0].url } : undefined,
+    photos: a.photos,
   };
 }
 

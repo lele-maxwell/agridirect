@@ -6,7 +6,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Icon, VerifiedTick, WhatsAppIcon } from '../../components/Icon';
 import { Page } from '../../components/Page';
-import { Photo } from '../../components/Photo';
+import { PhotoGallery } from '../../components/PhotoGallery';
 import { Pill } from '../../components/Pill';
 import { StateNotice } from '../../components/StateNotice';
 import { Text } from '../../components/Text';
@@ -91,16 +91,18 @@ function Details({
         <Pill size={12} color={colors.primaryLightText} background={colors.primaryLight} padH={10} padV={4}>
           {categoryLabel(listing.category)}
         </Pill>
-        <Pill
-          size={12}
-          weight={500}
-          color={colors.textSecondary}
-          background={colors.divider}
-          padH={10}
-          padV={4}
-        >
-          {listing.grade}
-        </Pill>
+        {listing.grade ? (
+          <Pill
+            size={12}
+            weight={500}
+            color={colors.textSecondary}
+            background={colors.divider}
+            padH={10}
+            padV={4}
+          >
+            {listing.grade}
+          </Pill>
+        ) : null}
         <Pill
           size={12}
           weight={500}
@@ -140,12 +142,14 @@ function Details({
       <Text size={14} color={colors.textSecondary} line={1.55}>
         {listing.desc}
       </Text>
-      <Text size={13} color={colors.textSecondary} style={styles.pickup}>
-        <Text size={13} weight={700} color={colors.textSecondary}>
-          {t('listing.pickup')}
-        </Text>{' '}
-        {listing.pickup}
-      </Text>
+      {listing.pickup ? (
+        <Text size={13} color={colors.textSecondary} style={styles.pickup}>
+          <Text size={13} weight={700} color={colors.textSecondary}>
+            {t('listing.pickup')}
+          </Text>{' '}
+          {listing.pickup}
+        </Text>
+      ) : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={seller.shortName}
@@ -231,23 +235,24 @@ export function ListingScreen() {
         />
         <View style={[styles.split, isWeb && styles.splitWeb]}>
           <View style={[styles.half, isWeb && styles.halfWeb]}>
-            <Photo
-              source={listing.image}
-              label={listing.title}
-              aspectRatio={4 / 3}
+            <PhotoGallery
+              photos={listing.photos}
+              title={listing.title}
+              empty={listing.title}
               radius={radii.detailPhoto}
-              labelSize={14}
             >
-              <Pill
-                color={colors.text}
-                background="rgba(255,255,255,.92)"
-                padH={10}
-                padV={4}
-                style={styles.demo}
-              >
-                {t('listing.demoOnly')}
-              </Pill>
-            </Photo>
+              {listing.demo ? (
+                <Pill
+                  color={colors.text}
+                  background="rgba(255,255,255,.92)"
+                  padH={10}
+                  padV={4}
+                  style={styles.demo}
+                >
+                  {t('listing.demoOnly')}
+                </Pill>
+              ) : null}
+            </PhotoGallery>
           </View>
           <View style={[styles.half, isWeb && styles.halfWeb]}>
             <Details listing={listing} onContact={contact.start} onReport={report.start} />

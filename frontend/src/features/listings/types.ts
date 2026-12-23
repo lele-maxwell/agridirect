@@ -1,5 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import type { ApiPhoto } from '../../api/types';
+
 // A category slug: the eight built in, and any the team adds.
 export type CategoryKey = string;
 
@@ -56,7 +58,8 @@ export interface Listing {
   desc: string;
   place: string; // "Mbalmayo, Centre"
   demo: boolean;
-  image?: ImageSourcePropType;
+  image?: ImageSourcePropType; // the first photo, for cards
+  photos: ApiPhoto[];
 }
 
 export type SortKey = 'recent' | 'qty' | 'until';

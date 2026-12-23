@@ -4,13 +4,13 @@ import { StyleSheet, View } from 'react-native';
 import { formatAmount, formatDate, formatPriceUnit } from '../../api/mapListing';
 import type { ApiListingReview, ApiUnit } from '../../api/types';
 import { Button } from '../../components/Button';
+import { PhotoGallery } from '../../components/PhotoGallery';
 import { Text } from '../../components/Text';
 import { useCatalog } from '../../hooks/useCatalog';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/tokens';
 import { useBreakpoint } from '../../theme/useBreakpoint';
 import { money } from '../sell/bundle/format';
-import { ReviewPhotos } from './ReviewPhotos';
 
 // One listing in the review queue: photos first, then the facts, then the decision.
 export function ListingRow({
@@ -41,7 +41,7 @@ export function ListingRow({
   return (
     <View style={[styles.card, isWeb ? styles.side : null]}>
       <View style={isWeb ? styles.photos : null}>
-        <ReviewPhotos photos={l.photos} title={l.title} />
+        <PhotoGallery photos={l.photos} title={l.title} empty={t('gallery.none')} />
       </View>
       <View style={isWeb ? styles.body : styles.bodyPhone}>
         <Text size={12} weight={700} muted>

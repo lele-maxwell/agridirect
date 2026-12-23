@@ -871,16 +871,7 @@
       "note": "Les montants sont ceux payés par les vendeurs, avant les frais Mobile Money. Les frais et votre solde sont dans le tableau de bord Notch Pay."
     },
     "quantity": "Quantité",
-    "price": "Prix",
-    "photos": {
-      "none": "Pas de photo",
-      "broken": "La photo ne s'affiche pas",
-      "open": "Voir la photo de {{title}} en grand",
-      "show": "Voir la photo {{n}} sur {{total}}",
-      "previous": "Précédente",
-      "next": "Suivante",
-      "close": "Fermer la photo"
-    }
+    "price": "Prix"
   },
   "contact": {
     "title": "Avant de contacter le vendeur",
@@ -994,5 +985,14 @@
     "col_trend": "Tendance",
     "note": "« Variation » compare avec le prix publié précédent. « Plus bas » est le prix le plus bas des 30 derniers jours. Touchez une ligne pour voir les annonces de ce produit.",
     "swipe": "Faites glisser le tableau sur le côté pour voir toutes les colonnes →"
+  },
+  "gallery": {
+    "none": "Pas de photo",
+    "broken": "La photo ne s'affiche pas",
+    "open": "Voir la photo de {{title}} en grand",
+    "show": "Voir la photo {{n}} sur {{total}}",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "close": "Fermer la photo"
   }
 }
