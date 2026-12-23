@@ -80,6 +80,9 @@ pub struct UploadRequest {
     /// A UUID the app makes up for this photo; the same one again means the same file.
     #[serde(default)]
     client_id: Option<String>,
+    /// The form is for the photo's small copy.
+    #[serde(default)]
+    small: bool,
 }
 
 #[derive(Deserialize)]
@@ -103,6 +106,7 @@ pub async fn photo_upload(
         &id,
         &req.content_type,
         req.client_id.as_deref(),
+        req.small,
     )
     .await?;
     Ok(Json(form))

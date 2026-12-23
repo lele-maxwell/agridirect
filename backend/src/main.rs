@@ -97,6 +97,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if storage.is_none() {
         tracing::warn!("S3_* not set: listing photos are off");
     }
+    if let (Some(pool), Some(store)) = (&db, &storage) {
+        jobs::start_file_cleanup(pool.clone(), store.clone());
+    }
 
     let device = match (&config.keycloak_issuer_url, config.device_key) {
         (Some(realm), Some(key)) => Some(Arc::new(services::device_sessions::Device {

@@ -8,7 +8,8 @@ use sqlx::PgPool;
 use crate::{
     notchpay::NotchPay,
     repositories::{device_sessions, expiry},
-    services::bundles,
+    services::{bundles, file_cleanup},
+    storage::Storage,
 };
 
 /// Hides live listings nobody confirmed: once when the API starts, then every hour.
@@ -37,6 +38,18 @@ pub fn start_payments(db: PgPool, pay: Arc<NotchPay>) {
         loop {
             tick.tick().await;
             bundles::check_waiting(&db, &pay).await;
+        }
+    });
+}
+
+/// Once a day, first a minute after the API starts: deletes stored files nothing uses.
+pub fn start_file_cleanup(db: PgPool, store: Arc<Storage>) {
+    tokio::spawn(async move {
+        let first = tokio::time::Instant::now() + Duration::from_secs(60);
+        let mut tick = tokio::time::interval_at(first, Duration::from_secs(86_400));
+        loop {
+            tick.tick().await;
+            file_cleanup::run(&db, &store).await;
         }
     });
 }

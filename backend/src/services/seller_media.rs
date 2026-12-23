@@ -12,7 +12,7 @@ use crate::{
     services::{
         audit,
         listings::is_uuid,
-        photos::content_type_ok,
+        photos::{content_type_ok, require_photo},
         profiles::{self, require_admin},
     },
     storage::{MEDIA_BUCKET, PRIVATE_BUCKET, Storage, UploadForm},
@@ -100,9 +100,7 @@ pub async fn record(
     if !key_is_for(key, kind, &user.id) {
         return Err(ApiError::BadRequest("invalid_key"));
     }
-    if !store.exists_in(kind.bucket(), key).await {
-        return Err(ApiError::BadRequest("photo_not_uploaded"));
-    }
+    require_photo(store, kind.bucket(), key).await?;
     match kind {
         Kind::Photo => repo::set_photo(db, &user.id, Some(key)).await?,
         Kind::Certificate => {

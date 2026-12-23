@@ -22,6 +22,8 @@ impl Text {
 pub struct Photo {
     pub id: String,
     pub url: String,
+    /// A small copy for lists; the same as `url` when there is none.
+    pub small: String,
 }
 
 #[derive(Serialize)]

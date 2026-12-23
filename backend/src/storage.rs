@@ -1,12 +1,15 @@
 //! Photo storage in MinIO (any S3 service). The API never touches the file bytes: it hands the
 //! app a signed upload form (an S3 "POST policy"), the app sends the photo straight to the
-//! bucket, and the API then checks that the file is there. The form only works for one file
+//! bucket, and the API then checks that it is there and is a photo (`files.rs`). The form only works for one file
 //! name, one content type and at most 5 MB, for 10 minutes.
 
 use std::collections::BTreeMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use ring::{hmac, rand::SecureRandom};
+
+mod files;
+pub use files::Found;
 
 pub const BUCKET: &str = "listing-photos";
 /// Public-read: profile photos and logos.
@@ -76,6 +79,14 @@ impl Storage {
     /// photo writes the same file instead of a second one).
     pub fn key_for(listing_id: &str, name: &str, extension: &str) -> String {
         format!("listings/{listing_id}/{name}.{extension}")
+    }
+
+    /// The name of a photo's small copy: `<name>_s.<ext>` next to `<name>.<ext>`.
+    pub fn small_key(key: &str) -> String {
+        match key.rsplit_once('.') {
+            Some((name, ext)) => format!("{name}_s.{ext}"),
+            None => format!("{key}_s"),
+        }
     }
 
     pub fn upload_form(&self, key: &str, content_type: &str, now_secs: i64) -> UploadForm {
@@ -151,9 +162,7 @@ impl Storage {
         )
     }
 
-    /// An S3 "presigned URL": the request is allowed because the address itself carries a
-    /// signature over the method, the host, the file and the expiry. `base` is the address the
-    /// caller will use (the signature covers its host).
+    /// A signed address for one file, valid for some seconds.
     fn presign(
         &self,
         method: &str,
@@ -163,16 +172,31 @@ impl Storage {
         now: i64,
         seconds: i64,
     ) -> String {
+        self.presign_path(method, base, &format!("/{bucket}/{key}"), "", now, seconds)
+    }
+
+    /// An S3 "presigned URL": the request is allowed because the address itself carries a
+    /// signature over the method, the host, the path and the expiry. `base` is the address the
+    /// caller will use (the signature covers its host). `extra` is more query, starting with `&`,
+    /// encoded, in name order and with lower-case names (they sort after the X-Amz ones).
+    fn presign_path(
+        &self,
+        method: &str,
+        base: &str,
+        path: &str,
+        extra: &str,
+        now: i64,
+        seconds: i64,
+    ) -> String {
         let t = Stamp::at(now);
         let host = base.split_once("://").map_or(base, |(_, h)| h);
         let scope = format!("{}/{REGION}/s3/aws4_request", t.date);
         let credential = format!("{}/{scope}", self.access_key).replace('/', "%2F");
         let query = format!(
             "X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential={credential}&X-Amz-Date={}\
-             &X-Amz-Expires={seconds}&X-Amz-SignedHeaders=host",
+             &X-Amz-Expires={seconds}&X-Amz-SignedHeaders=host{extra}",
             t.stamp
         );
-        let path = format!("/{bucket}/{key}");
         let canonical = format!("{method}\n{path}\n{query}\nhost:{host}\n\nhost\nUNSIGNED-PAYLOAD");
         let to_sign = format!(
             "AWS4-HMAC-SHA256\n{}\n{scope}\n{}",
@@ -181,28 +205,6 @@ impl Storage {
         );
         let signature = hex(sign(&self.signing_key(&t.date), to_sign.as_bytes()).as_ref());
         format!("{base}{path}?{query}&X-Amz-Signature={signature}")
-    }
-
-    /// Is the file in the bucket (and not bigger than allowed)? The request is signed, so this
-    /// works for the private bucket too.
-    pub async fn exists_in(&self, bucket: &str, key: &str) -> bool {
-        let url = self.presign("HEAD", &self.endpoint, bucket, key, now_secs(), 60);
-        match self.client.head(url).send().await {
-            // For a HEAD request the library's content_length() is the (empty) body, so the
-            // size is read from the header itself.
-            Ok(r) if r.status().is_success() => r
-                .headers()
-                .get(reqwest::header::CONTENT_LENGTH)
-                .and_then(|v| v.to_str().ok())
-                .and_then(|v| v.parse::<u64>().ok())
-                .is_some_and(|n| (1..=MAX_BYTES).contains(&n)),
-            _ => false,
-        }
-    }
-
-    /// The same for a listing photo.
-    pub async fn exists(&self, key: &str) -> bool {
-        self.exists_in(BUCKET, key).await
     }
 
     fn signing_key(&self, date: &str) -> hmac::Tag {

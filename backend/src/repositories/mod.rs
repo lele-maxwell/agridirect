@@ -6,6 +6,7 @@ pub mod catalog;
 pub mod contacts;
 pub mod device_sessions;
 pub mod expiry;
+pub mod files;
 pub mod listing_actions;
 pub mod listing_space;
 pub mod listings;

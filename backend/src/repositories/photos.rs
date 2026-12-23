@@ -4,13 +4,13 @@ use sqlx::PgPool;
 
 pub const MAX_PHOTOS: i64 = 5;
 
-/// (listing id, photo id, file key) for these listings, in display order.
+/// (listing id, photo id, file key, has a small copy) for these listings, in display order.
 pub async fn for_listings(
     db: &PgPool,
     listing_ids: &[String],
-) -> Result<Vec<(String, String, String)>, sqlx::Error> {
-    sqlx::query_as::<_, (String, String, String)>(
-        "SELECT listing_id::text, id::text, object_key FROM listing_images
+) -> Result<Vec<(String, String, String, bool)>, sqlx::Error> {
+    sqlx::query_as::<_, (String, String, String, bool)>(
+        "SELECT listing_id::text, id::text, object_key, has_small FROM listing_images
          WHERE listing_id = ANY($1::uuid[]) ORDER BY position, created_at",
     )
     .bind(listing_ids)
@@ -32,10 +32,11 @@ pub async fn add(
     owner: &str,
     listing_id: &str,
     key: &str,
+    has_small: bool,
 ) -> Result<bool, sqlx::Error> {
     let rows = sqlx::query(
-        "INSERT INTO listing_images (listing_id, object_key, position)
-         SELECT l.id, $3, (SELECT count(*) FROM listing_images i WHERE i.listing_id = l.id)
+        "INSERT INTO listing_images (listing_id, object_key, has_small, position)
+         SELECT l.id, $3, $5, (SELECT count(*) FROM listing_images i WHERE i.listing_id = l.id)
          FROM listings l
          WHERE l.id = $2::uuid AND l.owner_id = $1::uuid AND l.status IN ('draft', 'rejected', 'active', 'paused')
            AND (SELECT count(*) FROM listing_images i WHERE i.listing_id = l.id) < $4
@@ -45,6 +46,7 @@ pub async fn add(
     .bind(listing_id)
     .bind(key)
     .bind(MAX_PHOTOS)
+    .bind(has_small)
     .execute(db)
     .await?
     .rows_affected();

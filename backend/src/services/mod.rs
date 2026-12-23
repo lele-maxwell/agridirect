@@ -5,6 +5,7 @@ pub mod bundles;
 pub mod catalog;
 pub mod contacts;
 pub mod device_sessions;
+pub mod file_cleanup;
 pub mod listing_actions;
 pub mod listings;
 pub mod market_prices;

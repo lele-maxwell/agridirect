@@ -14,7 +14,7 @@ use crate::{
     },
     repositories::{my_listings as listings_repo, photos as repo},
     services::{listings::is_uuid, my_listings},
-    storage::{Storage, UploadForm},
+    storage::{BUCKET, Found, Storage, UploadForm},
 };
 
 const TYPES: [(&str, &str); 3] = [
@@ -22,6 +22,9 @@ const TYPES: [(&str, &str); 3] = [
     ("image/png", "png"),
     ("image/webp", "webp"),
 ];
+
+/// A small copy bigger than this is not one, and is not used.
+const SMALL_MAX_BYTES: u64 = 300 * 1024;
 
 /// Anything that carries photos in an API answer.
 pub trait HasPhotos {
@@ -66,11 +69,17 @@ pub async fn attach<T: HasPhotos>(
     }
     let ids: Vec<String> = items.iter().map(|i| i.listing_id().to_string()).collect();
     let mut by_listing: HashMap<String, Vec<Photo>> = HashMap::new();
-    for (listing, id, key) in repo::for_listings(db, &ids).await? {
-        by_listing.entry(listing).or_default().push(Photo {
-            id,
-            url: store.photo_url(&key),
-        });
+    for (listing, id, key, has_small) in repo::for_listings(db, &ids).await? {
+        let url = store.photo_url(&key);
+        let small = if has_small {
+            store.photo_url(&Storage::small_key(&key))
+        } else {
+            url.clone()
+        };
+        by_listing
+            .entry(listing)
+            .or_default()
+            .push(Photo { id, url, small });
     }
     for item in items {
         item.set_photos(by_listing.remove(item.listing_id()).unwrap_or_default());
@@ -115,7 +124,7 @@ pub fn content_type_ok(content_type: &str) -> Option<&'static str> {
         .map(|(_, e)| *e)
 }
 
-/// A signed upload form for one photo.
+/// A signed upload form for one photo, or (with `small`) for its small copy.
 pub async fn upload_form(
     db: &PgPool,
     store: Option<&Storage>,
@@ -123,6 +132,7 @@ pub async fn upload_form(
     listing_id: &str,
     content_type: &str,
     client_id: Option<&str>,
+    small: bool,
 ) -> Result<UploadForm, ApiError> {
     let store = store.ok_or(ApiError::Unavailable)?;
     let ext = content_type_ok(content_type).ok_or(ApiError::BadRequest("invalid_type"))?;
@@ -136,9 +146,26 @@ pub async fn upload_form(
             Storage::key_for(listing_id, &c.replace('-', "").to_lowercase(), ext)
         }
         Some(_) => return Err(ApiError::BadRequest("invalid_client_id")),
+        // A small copy belongs to a photo, so the app must say which.
+        None if small => return Err(ApiError::BadRequest("invalid_client_id")),
         None => Storage::new_key(listing_id, ext),
     };
+    let key = if small { Storage::small_key(&key) } else { key };
     Ok(store.upload_form_now(&key, content_type))
+}
+
+/// The file must be in storage and be a photo. Anything else is deleted at once.
+pub async fn require_photo(store: &Storage, bucket: &str, key: &str) -> Result<(), ApiError> {
+    match store.check_photo(bucket, key).await? {
+        Found::Photo(_) => Ok(()),
+        Found::Missing => Err(ApiError::BadRequest("photo_not_uploaded")),
+        Found::NotPhoto => {
+            if store.delete(bucket, key).await.is_err() {
+                tracing::warn!(bucket, "a file that is not a photo could not be deleted");
+            }
+            Err(ApiError::BadRequest("not_a_photo"))
+        }
+    }
 }
 
 /// Records an uploaded photo, after checking the file is really in storage.
@@ -154,10 +181,13 @@ pub async fn add(
     if !key_is_for(key, listing_id) {
         return Err(ApiError::BadRequest("invalid_key"));
     }
-    if !store.exists(key).await {
-        return Err(ApiError::BadRequest("photo_not_uploaded"));
-    }
-    if !repo::add(db, &user.id, listing_id, key).await? {
+    require_photo(store, BUCKET, key).await?;
+    // No good small copy? Then lists show the full photo.
+    let has_small = matches!(
+        store.check_photo(BUCKET, &Storage::small_key(key)).await?,
+        Found::Photo(size) if size <= SMALL_MAX_BYTES
+    );
+    if !repo::add(db, &user.id, listing_id, key, has_small).await? {
         // A repeat of a photo already recorded is fine; otherwise the listing is full.
         if !repo::has_key(db, listing_id, key).await? {
             return Err(ApiError::Conflict("too_many_photos"));
