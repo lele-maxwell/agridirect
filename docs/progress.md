@@ -61,6 +61,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Bundles with Mobile Money in the Notch Pay sandbox: buy, pay on the phone, bundle added, admin list (`docs/features/bundles-and-payments.md`)
 - [x] Bundle packs with a discount: 5, 15, 30 and 60 listings, editable in Platform rules
 - [x] Bundle alerts (active, ends soon, paused), pausing the newest listings when a bundle ends and bringing them back when a new one is paid
+- [x] Several photos at once, photos no longer lost when new produce goes straight to review, and photos first in the Review queue (`docs/features/photos-and-review.md`)
 - [ ] Bundles still to do: live keys and one real small payment
 
 ## Phase 5 – Hardening and pilot
