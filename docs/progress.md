@@ -62,6 +62,7 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] Bundle packs with a discount: 5, 15, 30 and 60 listings, editable in Platform rules
 - [x] Bundle alerts (active, ends soon, paused), pausing the newest listings when a bundle ends and bringing them back when a new one is paid
 - [x] Several photos at once, photos no longer lost when new produce goes straight to review, and photos first in the Review queue (`docs/features/photos-and-review.md`)
+- [x] Small photo copies for lists, only real photos accepted, daily clean-up of unused files, lighter home page (`docs/features/photo-storage.md`)
 - [ ] Bundles still to do: live keys and one real small payment
 
 ## Phase 5 – Hardening and pilot
