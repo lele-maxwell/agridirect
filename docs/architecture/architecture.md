@@ -164,7 +164,7 @@ Files live in MinIO through the standard S3 API, and photos are shrunk on the ph
 - **On the phone**: expo-image-manipulator resizes to at most 1280 px on the long side and re-encodes as WebP or JPEG, which also drops location data. Uploads retry from the outbox if the connection drops.
 - **Buckets**: `listing-photos` and `seller-media` (profile photos and logos) are public-read; writes only through presigned URLs that the API issues to the owner, valid for 10 minutes. Any future private files (ID documents for verification) go in a private bucket read only through the API.
 - **Checks in the API**: allowed types JPEG, PNG, WebP; max 5 MB; random file names under the owner’s folder; files with no listing row are removed nightly.
-- **Serving**: Caddy serves photos from MinIO with long cache headers; the API stores a 400 px card size and the full size, both lazy-loaded below the fold.
+- **Serving**: Caddy serves photos from MinIO with long cache headers; lists use a small copy (480 px) that the phone makes and sends with the full size (`docs/features/photo-storage.md`).
 - **MinIO risk**: the free MinIO edition [entered maintenance mode](https://www.infoq.com/news/2025/12/minio-s3-api-alternatives) in late 2025: no new features, security fixes only case by case. Because the app only uses the S3 API, storage can move to Garage, SeaweedFS or a hosted S3 service with a config change. Recommendation: start on MinIO as chosen, pin the version, keep it off the public internet behind Caddy, and review before launch.
 - **Search by photo (later)**: store an image embedding per listing photo (pgvector in the same PostgreSQL) so a buyer’s photo can be matched to similar listings or to a category.
 

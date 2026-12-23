@@ -17,7 +17,7 @@ The architecture ("PWA, offline and weak networks") sets the goal. This note fix
 - Offline: the existing offline banner stays. A page that was never opened and is not cached shows the app with its normal "could not load" notice and "Try again".
 
 ## What is stored on the phone
-- **Cache (service worker):** the app files (precached, so the app opens offline); public listing and seller answers (the last copy is shown when the network fails); listing photos (up to 60). Never cached: anything signed in (`Authorization` header), sign-in pages, and every request that is not a plain GET.
+- **Cache (service worker):** the app files (precached, so the app opens offline); public listing and seller answers (the last copy is shown when the network fails); listing photos (up to 100). Never cached: anything signed in (`Authorization` header), sign-in pages, and every request that is not a plain GET.
 - **Seller's own data:** the account (`/me`), the list of their listings and their free spaces are copied to the device's storage after each successful load and loaded again when the app opens, so the Sell screen works offline. They are removed on sign out. This is the same device that already holds the sign-in token.
 - **Outbox:** unchanged (IndexedDB).
 

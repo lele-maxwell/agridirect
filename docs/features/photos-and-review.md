@@ -39,7 +39,8 @@ photo has an id made on the device, so a retry never adds it twice. Review needs
 
 ## Out of scope
 
-Small copies for lists, checking that an upload is really a photo, and removing unused files.
+Small copies for lists, checking that an upload is really a photo, and removing unused files: built later the
+same day, see `photo-storage.md`.
 
 ## All photos for buyers and sellers (2026-12-23)
 
