@@ -13,8 +13,9 @@ import { useGo } from '../../hooks/useGo';
 import { useMyListings, useSaveListing } from '../../hooks/useMyListings';
 import { ComingSoon } from '../soon/ComingSoon';
 import { ListingForm } from './ListingForm';
-import { NewPhotos, type HeldPhoto } from './NewPhotos';
+import { NewPhotos } from './NewPhotos';
 import { PhotoStrip } from './PhotoStrip';
+import type { HeldPhoto } from './pickPhotos';
 import { ManageListing } from './ManageListing';
 
 // Add produce (no id) or change a draft / rejected listing (id).
@@ -63,7 +64,10 @@ export function ListingEditScreen({ id }: { id?: string }) {
                   if (!editable && saved) {
                     toast(t(saved.status === 'pending_review' ? 'sell.edit.sentToTeam' : 'sell.edit.saved'));
                   }
-                  go(!saved || id || send ? '/sell' : `/sell/${saved.id}`);
+                  // Sent for review but still a draft: a photo was refused.
+                  const unsent = send && saved?.status === 'draft';
+                  if (unsent) toast(t('sell.photos.keptDraft'));
+                  go(!saved || id || (send && !unsent) ? '/sell' : `/sell/${saved.id}`);
                 },
               },
             )

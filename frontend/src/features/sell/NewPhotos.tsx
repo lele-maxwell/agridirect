@@ -1,4 +1,3 @@
-import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
@@ -6,31 +5,25 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { Text } from '../../components/Text';
 import { colors } from '../../theme/colors';
-import { preparePhoto } from './photoUpload';
-
-export interface HeldPhoto {
-  uri: string;
-  blob: Blob;
-}
-
-const MAX_PHOTOS = 5;
+import { PhotoNotes } from './PhotoNotes';
+import { MAX_PHOTOS, pickPhotos, type HeldPhoto } from './pickPhotos';
 
 // Photos chosen while adding new produce, before it is saved: they are sent when the draft is saved.
 export function NewPhotos({ photos, onChange }: { photos: HeldPhoto[]; onChange: (p: HeldPhoto[]) => void }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [notes, setNotes] = useState({ failed: 0, leftOut: 0 });
   const full = photos.length >= MAX_PHOTOS;
 
   const add = async () => {
     setBusy(true);
-    setFailed(false);
+    setNotes({ failed: 0, leftOut: 0 });
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-      const asset = result.canceled ? undefined : result.assets[0];
-      if (asset) onChange([...photos, { uri: asset.uri, blob: await preparePhoto(asset) }]);
+      const picked = await pickPhotos(MAX_PHOTOS - photos.length);
+      onChange([...photos, ...picked.photos]);
+      setNotes(picked);
     } catch {
-      setFailed(true);
+      setNotes({ failed: 1, leftOut: 0 });
     } finally {
       setBusy(false);
     }
@@ -43,7 +36,7 @@ export function NewPhotos({ photos, onChange }: { photos: HeldPhoto[]; onChange:
       </Text>
       <View style={styles.row}>
         {photos.map((p, i) => (
-          <View key={p.uri} style={styles.item}>
+          <View key={`${i}-${p.uri.slice(-40)}`} style={styles.item}>
             <Image source={{ uri: p.uri }} style={styles.image} accessibilityIgnoresInvertColors />
             <Pressable
               accessibilityRole="button"
@@ -59,7 +52,7 @@ export function NewPhotos({ photos, onChange }: { photos: HeldPhoto[]; onChange:
         ))}
       </View>
       <Button
-        label={t('sell.photos.add')}
+        label={t(busy ? 'sell.photos.preparing' : 'sell.photos.add')}
         variant="secondary"
         height={48}
         disabled={busy || full}
@@ -68,11 +61,7 @@ export function NewPhotos({ photos, onChange }: { photos: HeldPhoto[]; onChange:
       <Text size={12} muted style={styles.hint}>
         {t(full ? 'sell.photos.full' : 'sell.photos.hint')}
       </Text>
-      {failed ? (
-        <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">
-          {t('sell.photos.failed')}
-        </Text>
-      ) : null}
+      <PhotoNotes failed={notes.failed} leftOut={notes.leftOut} />
     </View>
   );
 }
@@ -95,5 +84,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hint: { marginTop: 6, lineHeight: 17 },
-  error: { color: colors.danger, marginTop: 8 },
 });

@@ -6,8 +6,8 @@ import { Button } from '../../components/Button';
 import { Text } from '../../components/Text';
 import { useAddPhoto, useRemovePhoto } from '../../hooks/useMyListings';
 import { colors } from '../../theme/colors';
-
-const MAX_PHOTOS = 5;
+import { PhotoNotes } from './PhotoNotes';
+import { MAX_PHOTOS } from './pickPhotos';
 
 // The photos of a listing being edited, with Add and Remove.
 export function PhotoStrip({ listing }: { listing: ApiMyListing }) {
@@ -43,21 +43,17 @@ export function PhotoStrip({ listing }: { listing: ApiMyListing }) {
         variant="secondary"
         height={48}
         disabled={add.isPending || full}
-        onPress={() => add.mutate()}
+        onPress={() => add.mutate(MAX_PHOTOS - listing.photos.length)}
       />
       <Text size={12} muted style={styles.hint}>
         {t(full ? 'sell.photos.full' : 'sell.photos.hint')}
       </Text>
-      {add.data === 'queued' ? (
+      {add.data?.queued ? (
         <Text size={13} weight={700} style={styles.queued}>
           {t('sell.outbox.photoKept')}
         </Text>
       ) : null}
-      {add.isError ? (
-        <Text size={13} weight={700} style={styles.error} accessibilityRole="alert">
-          {t('sell.photos.failed')}
-        </Text>
-      ) : null}
+      <PhotoNotes failed={add.isError ? 1 : (add.data?.failed ?? 0)} leftOut={add.data?.leftOut ?? 0} />
     </View>
   );
 }
@@ -80,6 +76,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hint: { marginTop: 6, lineHeight: 17 },
-  error: { color: colors.danger, marginTop: 8 },
   queued: { color: colors.primaryLightText, marginTop: 8 },
 });

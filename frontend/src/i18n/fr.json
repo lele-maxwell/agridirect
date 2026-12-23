@@ -352,12 +352,17 @@
     },
     "photos": {
       "title": "Photos",
-      "add": "+ Ajouter une photo",
+      "add": "+ Ajouter des photos",
       "sending": "Envoi…",
       "remove": "Retirer la photo",
-      "hint": "Jusqu'à 5 photos. Elles sont réduites avant l'envoi pour économiser vos données.",
+      "hint": "Jusqu'à 5 photos. Vous pouvez en choisir plusieurs à la fois. Elles sont réduites avant l'envoi pour économiser vos données.",
       "full": "Vous avez ajouté le maximum de photos (5).",
-      "failed": "La photo n'a pas été envoyée. Veuillez réessayer."
+      "preparing": "Préparation des photos…",
+      "failed_one": "{{count}} photo n'a pas marché. Veuillez réessayer.",
+      "failed_other": "{{count}} photos n'ont pas marché. Veuillez réessayer.",
+      "leftOut_one": "{{count}} photo n'a pas été gardée : 5 au maximum.",
+      "leftOut_other": "{{count}} photos n'ont pas été gardées : 5 au maximum.",
+      "keptDraft": "Une photo n'a pas été envoyée. Votre produit est gardé en brouillon : ajoutez la photo, puis renvoyez-le."
     },
     "outbox": {
       "title": "En attente d'envoi ({{count}})",
@@ -573,7 +578,7 @@
   "admin": {
     "open": "Vérifier les nouveaux vendeurs",
     "title": "File de vérification",
-    "lead": "Les nouveaux vendeurs attendent ici avant d'être en ligne.",
+    "lead": "Les nouveaux vendeurs et les nouvelles annonces attendent ici votre accord.",
     "tabs": "Afficher",
     "tab_pending": "En attente",
     "tab_active": "Approuvés",
@@ -864,6 +869,17 @@
       "status_failed": "Échoué",
       "status_expired": "Expiré",
       "note": "Les montants sont ceux payés par les vendeurs, avant les frais Mobile Money. Les frais et votre solde sont dans le tableau de bord Notch Pay."
+    },
+    "quantity": "Quantité",
+    "price": "Prix",
+    "photos": {
+      "none": "Pas de photo",
+      "broken": "La photo ne s'affiche pas",
+      "open": "Voir la photo de {{title}} en grand",
+      "show": "Voir la photo {{n}} sur {{total}}",
+      "previous": "Précédente",
+      "next": "Suivante",
+      "close": "Fermer la photo"
     }
   },
   "contact": {

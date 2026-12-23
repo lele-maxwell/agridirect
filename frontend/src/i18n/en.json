@@ -352,12 +352,17 @@
     },
     "photos": {
       "title": "Photos",
-      "add": "+ Add photo",
+      "add": "+ Add photos",
       "sending": "Sending…",
       "remove": "Remove photo",
-      "hint": "Up to 5 photos. They are made smaller before sending, to save your data.",
+      "hint": "Up to 5 photos. You can pick several at once. They are made smaller before sending, to save your data.",
       "full": "You have added the most photos (5).",
-      "failed": "The photo did not send. Please try again."
+      "preparing": "Getting your photos ready…",
+      "failed_one": "{{count}} photo did not work. Please try again.",
+      "failed_other": "{{count}} photos did not work. Please try again.",
+      "leftOut_one": "{{count}} photo was left out: you can have 5 at most.",
+      "leftOut_other": "{{count}} photos were left out: you can have 5 at most.",
+      "keptDraft": "A photo was not sent. Your produce is saved as a draft: add the photo, then send it again."
     },
     "outbox": {
       "title": "Waiting to be sent ({{count}})",
@@ -573,7 +578,7 @@
   "admin": {
     "open": "Review new sellers",
     "title": "Review queue",
-    "lead": "New sellers wait here before going live.",
+    "lead": "New sellers and new listings wait here until you approve them.",
     "tabs": "Show",
     "tab_pending": "Waiting",
     "tab_active": "Approved",
@@ -864,6 +869,17 @@
       "status_failed": "Failed",
       "status_expired": "Expired",
       "note": "Amounts are what sellers paid, before the Mobile Money fee. The fee and your balance are in the Notch Pay dashboard."
+    },
+    "quantity": "Quantity",
+    "price": "Price",
+    "photos": {
+      "none": "No photo",
+      "broken": "Photo did not load",
+      "open": "See the photo of {{title}} full size",
+      "show": "Show photo {{n}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next",
+      "close": "Close the photo"
     }
   },
   "contact": {

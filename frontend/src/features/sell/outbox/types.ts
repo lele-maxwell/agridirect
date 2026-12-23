@@ -14,6 +14,8 @@ export type OutboxOp =
       input: ApiListingInput;
       /** Send it for review after saving. */
       send: boolean;
+      /** Photos chosen before the first save, already shrunk. Sent before the listing goes to review. */
+      photos?: { clientId: string; blob: Blob }[];
       queuedAt: number;
     }
   | {
