@@ -58,7 +58,7 @@ updates:
 
   # Base images in the Dockerfiles and image tags in the Compose files, in one pull request.
   - package-ecosystem: docker
-    directories: ["/frontend", "/backend", "/backend/keycloak"]
+    directories: ["/frontend", "/backend", "/backend/keycloak", "/deploy/backup"]
     target-branch: develop
     schedule: { interval: monthly, day: monday, time: "06:00", timezone: Africa/Douala }
     open-pull-requests-limit: 1
