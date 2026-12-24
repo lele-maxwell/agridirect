@@ -48,6 +48,11 @@
     "prettier": "^3.10.3",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "react-native-svg": {
+      "css-select": "7.0.0"
+    }
+  },
   "jest": {
     "preset": "jest-expo"
   }
