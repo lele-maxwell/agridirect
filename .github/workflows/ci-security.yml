@@ -87,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [agridirect-frontend, agridirect-backend, agridirect-keycloak]
+        name: [agridirect-frontend, agridirect-backend, agridirect-keycloak, agridirect-backup]
     steps:
       - name: Skip until the first release exists
         id: exists

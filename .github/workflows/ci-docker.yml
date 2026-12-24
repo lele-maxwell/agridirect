@@ -1,4 +1,4 @@
-# On pull requests and pushes: build the three images, start them where possible,
+# On pull requests and pushes: build the four images, start them where possible,
 # scan them, and check the Compose and Caddy files. Nothing is pushed.
 # (Pushing to ghcr.io happens only in publish.yml, on merge to main.)
 name: CI Docker
@@ -38,6 +38,10 @@ jobs:
             context: backend/keycloak
             smoke: ""          # needs PostgreSQL to start; started in the compose job instead
             blocking: "0"      # upstream Keycloak image: report, do not block
+          - name: agridirect-backup
+            context: deploy/backup
+            smoke: ""          # tried for real in the stack job
+            blocking: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -123,6 +127,8 @@ jobs:
           done
           curl -fsS http://localhost:8180/auth/realms/agridirect/.well-known/openid-configuration | jq -r .issuer
           curl -fsS -o /dev/null http://localhost:9000/minio/health/live
+      - name: A backup can be restored
+        run: ./scripts/stack.sh backup-test
       - name: Logs on failure
         if: failure()
         run: docker compose logs --tail 200

@@ -5,7 +5,7 @@
 #        feat: ... -> 0.1.0 -> 0.2.0
 #        feat!: or "BREAKING CHANGE" -> 1.0.0 (major)
 #      then creates the git tag vX.Y.Z and a GitHub Release with the changelog.
-#   3. Builds the three images with that version and pushes them to ghcr.io:
+#   3. Builds the four images with that version and pushes them to ghcr.io:
 #        X.Y.Z, X.Y, latest, sha-<commit>   (+ SBOM and signed provenance)
 #   4. deploy.yml then starts automatically (it waits for this workflow).
 name: Publish
@@ -38,6 +38,9 @@ jobs:
           - name: agridirect-keycloak
             context: backend/keycloak
             blocking: "0"     # upstream Keycloak: reported in the log and the nightly scan
+          - name: agridirect-backup
+            context: deploy/backup
+            blocking: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -102,6 +105,8 @@ jobs:
             context: backend
           - name: agridirect-keycloak
             context: backend/keycloak
+          - name: agridirect-backup
+            context: deploy/backup
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
       VERSION: ${{ needs.release.outputs.version }}
