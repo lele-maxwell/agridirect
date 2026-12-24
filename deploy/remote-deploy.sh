@@ -13,6 +13,16 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
+# A copy before anything changes. Code 78 = backups are not set up yet.
+if docker compose ps --status running --services 2>/dev/null | grep -qx backup; then
+  code=0
+  docker compose exec -T backup backup </dev/null || code=$?
+  if [ "$code" -ne 0 ] && [ "$code" -ne 78 ]; then
+    echo "The backup before this release failed, so nothing was deployed." >&2
+    exit 1
+  fi
+fi
+
 # Remember the deployed version in .env, so a manual "docker compose up -d" keeps it.
 if grep -q '^AGRIDIRECT_VERSION=' .env; then
   sed -i "s/^AGRIDIRECT_VERSION=.*/AGRIDIRECT_VERSION=$version/" .env

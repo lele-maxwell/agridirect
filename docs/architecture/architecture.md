@@ -226,7 +226,7 @@ Every part runs as a container on one 4 GB server: frontend, backend, Keycloak, 
 | `keycloak` | quay.io/keycloak/keycloak:26 + our phone-OTP extension, built in optimized mode | Sign-in, tokens, sessions | internal; admin console via SSH tunnel |
 | `postgres` | postgres:17 | Databases `agridirect` and `keycloak`, separate users | internal |
 | `minio` | MinIO, version pinned (see the MinIO risk under File and image storage) | Photo and logo buckets | internal |
-| `backup` | small cron image with pg\_dump and the MinIO client | Nightly database dump and bucket copy to off-site storage, 30 days kept | internal |
+| `backup` | own image: pg\_dump, the MinIO client and restic ([backup-and-restore.md](backup-and-restore.md)) | Nightly database dump and bucket copy to off-site storage, 30 days kept | internal |
 
 Data sits on named Docker volumes; secrets come from an `.env` file on the server that is never committed. GitHub Actions builds and pushes the `frontend` and `backend` images to GitHub Container Registry, then the server pulls and restarts them. Staging runs as a second Compose project on the same server (or a small second instance) with its own databases and buckets.
 
@@ -255,7 +255,7 @@ It fits for a pilot, but it is tight: Keycloak alone is sized by its makers at a
 | `backend` (Rust) | 256 MB | Usually well under 100 MB; DB pool of 10. |
 | `caddy` | 128 MB | Also caches photos and API GET responses briefly. |
 | `frontend` | 64 MB | Static files only. |
-| `backup` | 128 MB | Runs at night only. |
+| `backup` | 256 MB | Works at night only, about 60 MB seen. |
 | OS and Docker | about 350 MB | Plus a 2 GB swap file as a safety net. |
 
 That is about 3.3 GB of limits, leaving around 600 MB for the disk cache. Rules that keep it working: build images in GitHub Actions, never on the server (compiling Rust needs more memory than the server has); restart Keycloak only in quiet hours because it peaks at startup; watch memory in monitoring and move to the 8 GB plan if swap is used for more than short spikes.

@@ -21,6 +21,7 @@ Prices as checked on 2026-12-17 (see architecture.md). Add a 2 GB swap file eith
 | `keycloak` | `agridirect-keycloak` | 127.0.0.1:8180 (SSH tunnel) | 1,100 MB | 2,048 MB |
 | `postgres` | `postgres:17.12-alpine` | internal | 768 MB (`shared_buffers` 192 MB) | 1,536 MB (384 MB) |
 | `minio` | `pgsty/minio` (pinned) | internal | 512 MB | 1,024 MB |
+| `backup` | `agridirect-backup` | none | 256 MB (at night, about 60 MB seen) | 256 MB |
 
 Limits are read from `.env` (`KEYCLOAK_MEM_LIMIT`, `POSTGRES_MEM_LIMIT`, ...), with the 4 GB values as defaults. Keycloak's Java heap follows its limit (65%).
 
@@ -38,9 +39,9 @@ Routing by Caddy (`deploy/Caddyfile`): `/` → frontend, `/api/*` → backend, `
 
 ## How a deploy works
 
-1. A merge into `main` runs Publish: new version, three images on ghcr.io.
+1. A merge into `main` runs Publish: new version, four images on ghcr.io.
 2. Deploy starts by itself when Publish succeeds. It copies `compose.prod.yml` (as `compose.yml`), the Caddyfile and the set-up scripts to `DEPLOY_PATH`.
-3. On the server, `remote-deploy.sh` writes the version into `.env`, runs `docker compose pull` and `docker compose up -d`, and waits for `https://<domain>/api/ready`.
+3. On the server, `remote-deploy.sh` first makes a backup (if set up; when it fails nothing is deployed), then writes the version into `.env`, runs `docker compose pull` and `docker compose up -d`, and waits for `https://<domain>/api/ready`.
 4. To roll back: Actions → Deploy → Run workflow with the previous version.
 
 ## Keycloak admin console
@@ -54,6 +55,6 @@ ssh -L 8180:127.0.0.1:8180 deploy@<server>
 
 ## Still to do
 
-- Nightly backup container: `pg_dump` of both databases and a copy of the buckets to off-site S3, 30 days kept; a restore test.
+- Backups: the container is ready; it needs the outside storage and the warning service ([backup-and-restore.md](backup-and-restore.md)).
 - Monitoring (an external uptime checker on the 4 GB plan).
 - The OTP channel: until `OTP_CHANNEL=sms` and the `SMS_*` provider settings are set, phone sign-in shows an error in production; everything else works.
