@@ -13,7 +13,8 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 - [x] CI: lint, format, tests and builds for API, app and Keycloak extension; Docker builds; security checks
 - [x] CD: images to ghcr.io on every merge to `main`, SSH deploy to the VPS
 - [ ] Rent the VPS (4 or 8 GB), point the domain, add the deploy secrets, first deploy
-- [ ] Nightly backup container (pg_dump + bucket copy to off-site S3)
+- [x] Nightly backup container, with an automatic restore test (`docs/features/backups.md`)
+- [ ] Backups for real: storage at another company, warning emails, first copy from the server
 
 ## Phase 2 – Public marketplace
 
@@ -68,4 +69,4 @@ Follows the phased plan in [architecture.md](architecture/architecture.md#phased
 ## Phase 5 – Hardening and pilot
 
 - [ ] Admin second factor (TOTP) in Keycloak
-- [ ] Permission tests, backups restore test, 3G performance, bilingual QA, launch
+- [ ] Permission tests, restore of a real copy, 3G performance, bilingual QA, launch
