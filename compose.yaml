@@ -150,6 +150,34 @@ services:
       - "8081:8081"
     mem_limit: 1g
 
+  # Makes a copy of the databases and files, then exits. Started by ./scripts/stack.sh backup,
+  # never by "up". The copies go to ./backups (not in git). See docs/features/backups.md.
+  backup:
+    profiles: ["backup"]
+    build:
+      context: ./deploy/backup
+    user: "${DEV_UID:-1000}:${DEV_GID:-1000}"   # same owner as your files (id -u, id -g)
+    command: ["backup"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      PGHOST: postgres
+      AGRIDIRECT_DB_PASSWORD: ${AGRIDIRECT_DB_PASSWORD}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      RESTIC_REPOSITORY: /backups
+      RESTIC_PASSWORD: development-only   # production sets its own
+      GOMEMLIMIT: 200MiB
+    volumes:
+      - backupwork:/work
+      - ./backups:/backups
+    mem_limit: ${BACKUP_MEM_LIMIT:-256m}
+
 volumes:
   pgdata:
   miniodata:
+  backupwork:

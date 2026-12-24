@@ -14,6 +14,8 @@
 #   status          List containers with their state and memory use.
 #   pull            Download newer images (production: the published release).
 #   dev             Development only: start the frontend with hot reload on http://localhost:8081.
+#   backup          Make an encrypted copy of the databases and files now (development: in ./backups).
+#   backup-test     Development only: make a copy, restore it into a separate empty set, compare.
 #   codes           Development only: show the latest sign-in codes from the Keycloak log.
 #
 # Options
@@ -87,8 +89,8 @@ set_compose() {
   if $prod; then
     compose=(docker compose --env-file .env -f deploy/compose.prod.yml)
   else
-    # --profile dev: down, logs and status also see the hot-reload frontend
-    compose=(docker compose -f compose.yaml --profile dev)
+    # --profile: down, logs and status also see the hot-reload frontend and the backup
+    compose=(docker compose -f compose.yaml --profile dev --profile backup)
   fi
 }
 set_compose
@@ -150,6 +152,18 @@ run_command() {
     pull)
       "${compose[@]}" pull "${services[@]}"
       ;;
+    backup)
+      if $prod; then "${compose[@]}" exec backup backup
+      else
+        mkdir -p backups   # made here, so it belongs to you and not to root
+        export DEV_UID="${DEV_UID:-$(id -u)}" DEV_GID="${DEV_GID:-$(id -g)}"
+        "${compose[@]}" run --rm --build backup
+      fi
+      ;;
+    backup-test)
+      $prod && { echo "The test is for development only." >&2; exit 1; }
+      ./scripts/test-backup.sh
+      ;;
     codes)
       $prod && { echo "Codes are only logged in development." >&2; exit 1; }
       "${compose[@]}" logs keycloak 2>/dev/null | grep 'one-time code' | tail -5 || echo "No codes yet."
@@ -195,6 +209,8 @@ show_menu() {
   echo "  6) Show status"
   echo "  7) Show logs"
   echo "  8) Show sign-in codes (development)"
+  echo "  b) Make a backup now"
+  echo "  t) Test the backup: restore it apart and compare (development)"
   echo "  9) Delete all data and start fresh"
   echo "  d) Frontend with hot reload (development)"
   echo "  p) Switch development / production"
@@ -219,6 +235,8 @@ menu() {
          [[ "$f" =~ ^[Yy] ]] && follow=true ;;
       8) cmd=codes ;;
       9) cmd=reset ;;
+      b|B) cmd=backup ;;
+      t|T) cmd=backup-test ;;
       d|D) cmd=dev ;;
       p|P) if $prod; then prod=false; else prod=true; fi; set_compose; continue ;;
       q|Q|0) echo "Bye."; return 0 ;;
