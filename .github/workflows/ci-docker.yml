@@ -49,6 +49,7 @@ jobs:
           load: true
           tags: ${{ matrix.name }}:ci
           build-args: VERSION=ci-${{ github.sha }}
+          no-cache-filters: serve   # the app image installs security fixes there: always fresh
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
@@ -75,7 +76,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Make a throwaway .env from .env.example
-        run: sed 's/=change-me$/=ci0only0value/' .env.example > .env
+        run: |
+          sed -e 's/=change-me$/=ci0only0value/' \
+              -e "s/^DEVICE_TOKEN_KEY=$/DEVICE_TOKEN_KEY=$(openssl rand -hex 32)/" .env.example > .env
       - name: Development compose file is valid
         run: docker compose -f compose.yaml config -q
       - name: Production compose file is valid

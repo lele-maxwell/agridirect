@@ -50,7 +50,7 @@ Commit titles decide the next version (Semantic Versioning):
 
 Tags: `X.Y.Z`, `X.Y`, `latest`, `sha-<commit>`. The three images of one release share the version. PostgreSQL, MinIO and Caddy use their upstream images, pinned in the Compose files.
 
-Base images are pinned to exact versions. Vulnerabilities we checked and accept go in `.trivyignore`, one per line, with a reason and a review date.
+Base images are pinned to exact versions. The last stage of the app image installs the newest Alpine security fixes and is never taken from the build cache. `overrides` in `frontend/package.json` holds fixed versions of libraries whose parent has no fixed release yet (now `css-select`, for `react-native-svg`); remove an entry once the parent has caught up. Vulnerabilities we checked and accept go in `.trivyignore`, one per line, with a reason and a review date.
 
 ## Secrets and variables (names only)
 

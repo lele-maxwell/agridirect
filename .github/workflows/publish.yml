@@ -47,6 +47,7 @@ jobs:
           context: ${{ matrix.context }}
           load: true
           tags: ${{ matrix.name }}:scan
+          no-cache-filters: serve   # the app image installs security fixes there: always fresh
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
       - name: Scan (Trivy)
@@ -138,6 +139,7 @@ jobs:
           build-args: VERSION=${{ env.VERSION }}
           sbom: true            # list of everything inside the image, stored on ghcr.io
           provenance: mode=max
+          no-cache-filters: serve   # the app image installs security fixes there: always fresh
           cache-from: type=gha,scope=${{ matrix.name }}
 
       - name: Sign where the image came from

@@ -28,9 +28,10 @@ RUN xcaddy build v2.11.9 \
       --output /usr/bin/caddy
 
 # 3. Serve them. Only Caddy and the built files end up in the final image.
-FROM caddy:2.11.9-alpine
+FROM caddy:2.11.9-alpine AS serve
 COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
 # Take the Alpine security fixes released since the base image was built (busybox, openssl...).
+# GitHub Actions never takes this stage from its cache (no-cache-filters: serve), or the fixes would be old.
 RUN apk upgrade --no-cache \
  && addgroup -S agridirect && adduser -S -G agridirect agridirect \
  && mkdir -p /data /config && chown -R agridirect:agridirect /data /config
