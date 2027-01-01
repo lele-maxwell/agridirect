@@ -13,7 +13,7 @@
 
   <properties>
     <!-- Keep in step with the image tag in backend/keycloak/Dockerfile. -->
-    <keycloak.version>26.8.3</keycloak.version>
+    <keycloak.version>26.8.4</keycloak.version>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>6.1.3</junit.version>
