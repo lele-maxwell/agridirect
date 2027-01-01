@@ -3,7 +3,7 @@
 # non-root user. Fewer libraries inside = fewer vulnerabilities to patch.
 
 # 1. Build.
-FROM rust:1.91.1-alpine3.23 AS build
+FROM rust:1.100.1-alpine3.23 AS build
 RUN apk add --no-cache musl-dev
 WORKDIR /src
 # Build the dependencies first, so they are cached when only our code changes.
